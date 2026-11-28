@@ -116,10 +116,10 @@ import java.util.Locale
 
 private val MOUNT_DIRS = setOf("system", "vendor", "product", "system_ext", "odm")
 private val SCRIPT_FILES = setOf("service.sh", "post-fs-data.sh", "boot-completed.sh")
-private const val KEY_OPT_BANNERS = "opt_banners"
-private const val DEFAULT_OPT_BANNERS = true
-private const val KEY_OPT_BLEND = "opt_blend_banners"
-private const val DEFAULT_OPT_BLEND = false
+internal const val KEY_OPT_BANNERS = "opt_banners"
+internal const val DEFAULT_OPT_BANNERS = true
+internal const val KEY_OPT_BLEND = "opt_blend_banners"
+internal const val DEFAULT_OPT_BLEND = false
 private const val KEY_SORT = "sort_"
 private const val NEUTRAL_LUMA = 0.5f
 private const val KEY_BANNER_ALPHA = "banner_alpha_"
@@ -376,7 +376,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             return@setOnApplyWindowInsetsListener insets
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.drawerPanel) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.drawer.findViewById<View>(R.id.drawer_panel)) { v, insets ->
             val b = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
@@ -668,64 +668,20 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 drawerBack.isEnabled = false
             }
         })
-        binding.themeGroup.check(
-            when (themeMode(prefs)) {
-                THEME_SYSTEM -> R.id.btn_system
-                THEME_DARK -> R.id.btn_dark
-                else -> R.id.btn_light
-            }
+        bindSettingsDrawer(
+            binding.root, prefs,
+            DrawerCallbacks(
+                tabCount = ::tabCount,
+                onTabsFull = { showMessage(getString(R.string.nav_tabs_full)) },
+                onInfo = { showInfoDialog(binding.root) },
+                onStyle = { refresh() },
+                onVisibility = {
+                    pushNavCounts()
+                    applyFilter()
+                },
+                onNavMode = { updateNavMode() },
+            )
         )
-        binding.themeGroup.addOnButtonCheckedListener { _, id, checked ->
-            val mode = when (id) {
-                R.id.btn_system -> THEME_SYSTEM
-                R.id.btn_dark -> THEME_DARK
-                else -> THEME_LIGHT
-            }
-            if (!checked || mode == themeMode(prefs)) return@addOnButtonCheckedListener
-            prefs.edit { putInt("theme_mode", mode) }
-            AppCompatDelegate.setDefaultNightMode(nightMode(mode))
-        }
-        binding.drawerInfo.setOnClickListener { showInfoDialog() }
-        binding.swBanners.bindPref(KEY_OPT_BANNERS, DEFAULT_OPT_BANNERS) {
-            binding.swBlendBanners.isVisible = it
-            refresh()
-        }
-        binding.swBlendBanners.bindPref(KEY_OPT_BLEND, DEFAULT_OPT_BLEND) { refresh() }
-        binding.swBlendBanners.isVisible = binding.swBanners.isChecked
-        binding.swIcons.bindPref(KEY_OPT_ICONS, true) { refresh() }
-        binding.swDisabled.bindPref(KEY_OPT_DISABLED, true) {
-            pushNavCounts()
-            applyFilter()
-        }
-        binding.swHidden.bindPref(KEY_OPT_HIDDEN, false) {
-            pushNavCounts()
-            applyFilter()
-        }
-        binding.swWebuiSplit.bindNavPref(KEY_OPT_SPLIT, true) { updateNavMode() }
-        binding.swFavouriteView.bindNavPref(KEY_OPT_FAVOURITE, false) { updateNavMode() }
-        binding.swGridView.bindNavPref(KEY_OPT_GRID, DEFAULT_OPT_GRID) { updateNavMode() }
-        binding.swDisabledMode.bindNavPref(KEY_OPT_DISABLED_MODE, false) { updateNavMode() }
-    }
-
-    private fun CompoundButton.bindNavPref(key: String, default: Boolean, onChange: (Boolean) -> Unit = {}) {
-        isChecked = prefs.getBoolean(key, default)
-        setOnCheckedChangeListener { button, on ->
-            prefs.edit { putBoolean(key, on) }
-            if (on && tabCount() > MAX_NAV_TABS) {
-                button.isChecked = false
-                showMessage(getString(R.string.nav_tabs_full))
-                return@setOnCheckedChangeListener
-            }
-            onChange(on)
-        }
-    }
-
-    private fun CompoundButton.bindPref(key: String, default: Boolean, onChange: (Boolean) -> Unit = {}) {
-        isChecked = prefs.getBoolean(key, default)
-        setOnCheckedChangeListener { _, on ->
-            prefs.edit { putBoolean(key, on) }
-            onChange(on)
-        }
     }
 
     private var fetchingRelease = false
@@ -1803,132 +1759,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun showInfoDialog() {
-        val dialog = DialogInfoBinding.inflate(layoutInflater)
-        val neutral = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant)
-        val primary = ContextCompat.getColor(this, R.color.accent)
-        val red = ContextCompat.getColor(this, R.color.status_red)
-        var card: LinearLayout? = null
-
-        fun header(title: Int) {
-            val h = ItemInfoHeaderBinding.inflate(layoutInflater, dialog.content, false)
-            h.root.setText(title)
-            dialog.content.addView(h.root)
-            card = null
-        }
-        fun note(body: Int) {
-            val n = ItemInfoNoteBinding.inflate(layoutInflater, dialog.content, false)
-            n.root.setText(body)
-            dialog.content.addView(n.root)
-        }
-        fun row(title: Int, body: Int, icon: Int = 0, tint: Int = neutral, tagBg: Int = 0, tagFg: Int = 0) {
-            val group = card ?: ItemInfoCardBinding.inflate(layoutInflater, dialog.content, false).root.also {
-                dialog.content.addView(it)
-                card = it
-            }
-            val r = ItemInfoRowBinding.inflate(layoutInflater, group, false)
-            val d = resources.displayMetrics.density
-            r.title.setText(title)
-            r.body.setText(body)
-            if (tagBg != 0) {
-                r.title.setBackgroundResource(R.drawable.bg_tag_pill)
-                r.title.backgroundTintList = ColorStateList.valueOf(tagBg)
-                r.title.setTextColor(tagFg)
-                r.title.textSize = 11f
-                r.title.setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
-            }
-            if (icon != 0) {
-                r.icon.setImageResource(icon)
-                r.icon.imageTintList = ColorStateList.valueOf(tint)
-            } else {
-                r.icon.isVisible = false
-                (r.body.layoutParams as ViewGroup.MarginLayoutParams).marginStart = 0
-            }
-            r.root.setOnClickListener {
-                val open = !r.body.isVisible
-                TransitionManager.beginDelayedTransition(dialog.content, AutoTransition().setDuration(160))
-                r.body.isVisible = open
-                r.chevron.animate().rotation(if (open) 180f else 0f).setDuration(160).start()
-            }
-            group.addView(r.root)
-        }
-
-        header(R.string.info_section_navigation)
-        row(R.string.info_tabs_title, R.string.info_tabs_body, R.drawable.ic_modules)
-        row(R.string.search, R.string.info_search_body, R.drawable.ic_search)
-        row(R.string.sort_by, R.string.info_sort_body, R.drawable.ic_sort)
-        row(R.string.power_menu, R.string.info_power_body, R.drawable.ic_power)
-        row(R.string.info_refresh_title, R.string.info_refresh_body, R.drawable.ic_update)
-        row(R.string.info_install_title, R.string.info_install_body, R.drawable.ic_add)
-        row(R.string.info_app_update_title, R.string.info_app_update_body, R.drawable.ic_download)
-
-        header(R.string.settings)
-        row(R.string.info_theme_title, R.string.info_theme_body, R.drawable.ic_theme)
-        row(R.string.opt_banners, R.string.info_banners_body, R.drawable.ic_image)
-        row(R.string.opt_blend_banners, R.string.info_blend_banners_body, R.drawable.ic_opacity)
-        row(R.string.opt_icons, R.string.info_icons_body, R.drawable.ic_extension)
-        row(R.string.opt_disabled, R.string.info_disabled_body, R.drawable.ic_block)
-        row(R.string.opt_hidden, R.string.info_hidden_body, R.drawable.ic_visibility_off)
-        row(R.string.opt_webui_split, R.string.info_webui_split_body, R.drawable.ic_web)
-        row(R.string.opt_favourite_view, R.string.info_favourite_view_body, R.drawable.ic_star)
-        row(R.string.opt_grid_view, R.string.info_grid_view_body, R.drawable.ic_grid)
-        row(R.string.opt_disabled_mode, R.string.info_disabled_mode_body, R.drawable.ic_block)
-
-        header(R.string.info_section_cards)
-        note(R.string.info_cards_note)
-        row(R.string.module_settings, R.string.info_gear_body, R.drawable.ic_settings)
-        row(R.string.action_run, R.string.info_action_body, R.drawable.ic_action_circle)
-        row(R.string.open_webui, R.string.info_webui_body, R.drawable.ic_web)
-        row(R.string.info_size_date_title, R.string.info_size_date_body, R.drawable.ic_file)
-        row(R.string.module_toggle, R.string.info_switch_body, R.drawable.ic_toggle)
-        row(R.string.info_pinned_title, R.string.info_pinned_body, R.drawable.ic_push_pin)
-        row(R.string.info_favourite_badge_title, R.string.info_favourite_badge_body, R.drawable.ic_star, primary)
-
-        header(R.string.info_section_favourites)
-        row(R.string.favourite_add, R.string.info_favourite_toggle_body, R.drawable.ic_star_outline, primary)
-        row(R.string.info_favourite_sort_title, R.string.info_favourite_sort_body, R.drawable.ic_sort)
-        row(R.string.info_favourite_enable_title, R.string.info_favourite_enable_body, R.drawable.ic_toggle)
-        row(R.string.info_favourite_unmark_title, R.string.info_favourite_unmark_body, R.drawable.ic_star_outline)
-
-        header(R.string.info_section_module_settings)
-        row(R.string.update_module, R.string.info_ms_update_body, R.drawable.ic_update, ContextCompat.getColor(this, R.color.update_chip))
-        row(R.string.pin, R.string.info_ms_pin_body, R.drawable.ic_push_pin)
-        row(R.string.favourite_add, R.string.info_favourite_toggle_body, R.drawable.ic_star_outline, primary)
-        row(R.string.add_to_home, R.string.info_ms_home_body, R.drawable.ic_add)
-        row(R.string.hide, R.string.info_ms_hide_body, R.drawable.ic_visibility_off)
-        row(R.string.info_ms_appearance_title, R.string.info_ms_appearance_body, R.drawable.ic_image)
-        row(R.string.console_enable, R.string.info_ms_console_body, R.drawable.ic_terminal)
-        row(R.string.clear_module_data, R.string.info_ms_clear_body, R.drawable.ic_delete, red)
-
-        header(R.string.info_section_marking)
-        row(R.string.info_mark_title, R.string.info_mark_body, R.drawable.ic_check)
-        row(R.string.info_marked_actions_title, R.string.info_marked_actions_body, R.drawable.ic_all_modules)
-        row(R.string.info_grid_tile_title, R.string.info_grid_tile_body, R.drawable.ic_grid)
-
-        header(R.string.info_section_status)
-        note(R.string.info_status_icons_note)
-        row(R.string.module_disabled, R.string.info_status_disabled_body, R.drawable.ic_block, red)
-        row(R.string.module_hidden, R.string.info_status_hidden_body, R.drawable.ic_visibility_off, red)
-        row(R.string.badge_reboot_required, R.string.info_status_reboot_body, R.drawable.ic_reboot, ContextCompat.getColor(this, R.color.status_amber))
-        row(R.string.badge_pending_removal, R.string.info_status_removing_body, R.drawable.ic_delete, red)
-        row(R.string.module_update_available, R.string.info_status_update_body, R.drawable.ic_update, ContextCompat.getColor(this, R.color.update_chip))
-
-        header(R.string.info_section_tags)
-        row(R.string.tag_zygisk_impl, R.string.info_tag_zygisk_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_zygisk_based, R.string.info_tag_zygisk_based_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_based_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_meta_impl, R.string.info_tag_meta_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_meta_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_meta_based, R.string.info_tag_meta_based_body, tagBg = ContextCompat.getColor(this, R.color.tag_meta_based_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on_meta_based))
-        row(R.string.tag_system, R.string.info_tag_system_body, tagBg = ContextCompat.getColor(this, R.color.tag_system_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_script, R.string.info_tag_script_body, tagBg = ContextCompat.getColor(this, R.color.tag_script_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_hosts, R.string.info_tag_hosts_body, tagBg = ContextCompat.getColor(this, R.color.tag_hosts_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-        row(R.string.tag_susfs, R.string.info_tag_susfs_body, tagBg = ContextCompat.getColor(this, R.color.tag_susfs_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-
-        MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
-            .setView(dialog.root)
-            .setPositiveButton(R.string.info_close, null)
-            .showBlurred(this)
-    }
-
     private fun checkModuleUpdates(mods: List<Module>) {
         moduleUpdates.clear()
         lifecycleScope.launch(Dispatchers.IO) {
@@ -2051,10 +1881,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (openingStore) return
         openingStore = true
         TabAxis.incoming = direction
-        binding.tabContent.axisExit(direction) {
-            startActivity(Intent(this, StoreActivity::class.java))
-            noTransition()
-        }
+        binding.tabContent.axisExit(direction)
+        startActivity(Intent(this, StoreActivity::class.java))
+        fadeTransition()
     }
 
     private fun showNavItems() {

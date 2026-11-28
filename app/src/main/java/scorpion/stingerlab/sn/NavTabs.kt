@@ -7,7 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.view.ViewConfiguration
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
@@ -77,6 +77,9 @@ fun SharedPreferences.selectTab(id: Int) = edit {
 @Suppress("DEPRECATION")
 fun Activity.noTransition() = overridePendingTransition(0, 0)
 
+@Suppress("DEPRECATION")
+fun Activity.fadeTransition() = overridePendingTransition(R.anim.tab_fade_in, R.anim.tab_fade_out)
+
 object TabAxis {
     @Volatile
     var incoming = 0
@@ -84,15 +87,17 @@ object TabAxis {
     fun consume() = incoming.also { incoming = 0 }
 }
 
-private const val AXIS_SHIFT = 0.25f
+private const val AXIS_SHIFT = 0.1f
 
-fun View.axisExit(direction: Int, end: () -> Unit) {
+private val EMPHASIZED_DECELERATE = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
+
+fun View.axisExit(direction: Int, end: () -> Unit = {}) {
     animate().cancel()
     animate()
         .translationX(width * AXIS_SHIFT * direction)
         .alpha(0f)
-        .setDuration(90)
-        .setInterpolator(AccelerateInterpolator())
+        .setDuration(110)
+        .setInterpolator(AccelerateInterpolator(1.4f))
         .withLayer()
         .withEndAction(end)
         .start()
@@ -105,8 +110,8 @@ fun View.axisEnter(direction: Int) {
     animate()
         .translationX(0f)
         .alpha(1f)
-        .setDuration(160)
-        .setInterpolator(DecelerateInterpolator())
+        .setDuration(280)
+        .setInterpolator(EMPHASIZED_DECELERATE)
         .withLayer()
         .start()
 }
