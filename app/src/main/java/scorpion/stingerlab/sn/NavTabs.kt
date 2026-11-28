@@ -38,6 +38,25 @@ fun navTabs(prefs: SharedPreferences): List<NavTab> = buildList {
     if (prefs.getBoolean(KEY_OPT_DISABLED_MODE, false)) add(NavTab(R.id.nav_disabled, R.string.nav_disabled, R.drawable.ic_block))
 }.take(MAX_NAV_TABS - 1)
 
+class NavItem(val id: String, val hasWebUI: Boolean, val disabled: Boolean)
+
+fun moduleNavCounts(prefs: SharedPreferences, items: List<NavItem>): Map<Int, Int> {
+    val showHidden = prefs.getBoolean(KEY_OPT_HIDDEN, false)
+    val showDisabled = prefs.getBoolean(KEY_OPT_DISABLED, true)
+    val hidden = prefs.getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
+    val favourites = prefs.getStringSet(KEY_FAVOURITES, emptySet()).orEmpty()
+    val shown = items.filter { showHidden || it.id !in hidden }
+    val listed = if (showDisabled) shown else shown.filter { !it.disabled }
+    return mapOf(
+        R.id.nav_webui to listed.count { it.hasWebUI },
+        R.id.nav_non_webui to listed.count { !it.hasWebUI },
+        R.id.nav_modules to listed.size,
+        R.id.nav_favourite to listed.count { it.id in favourites },
+        R.id.nav_grid to listed.size,
+        R.id.nav_disabled to shown.count { it.disabled }
+    )
+}
+
 fun LiftedNavBar.setNavTabs(tabs: List<NavTab>) {
     setTabs(tabs + NavTab(R.id.nav_store, R.string.nav_store, R.drawable.ic_store))
 }

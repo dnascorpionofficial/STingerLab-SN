@@ -31,6 +31,7 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.CenteredSizeSpan
 import scorpion.stingerlab.sn.TITLE_NAME_SCALE
 import scorpion.stingerlab.sn.TITLE_VERSION_SCALE
+import scorpion.stingerlab.sn.NavItem
 import scorpion.stingerlab.sn.NavTab
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
@@ -42,6 +43,7 @@ import scorpion.stingerlab.sn.attachContent
 import scorpion.stingerlab.sn.floatOverSystemBars
 import scorpion.stingerlab.sn.noTransition
 import scorpion.stingerlab.sn.UpdateChecker
+import scorpion.stingerlab.sn.moduleNavCounts
 import scorpion.stingerlab.sn.navTabs
 import scorpion.stingerlab.sn.selectTab
 import scorpion.stingerlab.sn.setNavTabs
@@ -75,6 +77,7 @@ class StoreActivity : AppCompatActivity() {
     private var filter = Filter.ALL
     private var sort = Sort.NAME_ASC
     private var loaded = false
+    private var filterCount = 0
     private var tabs: List<NavTab> = emptyList()
     private var leaving = false
     private val tabSwipe by lazy { TabSwipe(this, binding.swipe, enabled = { true }, onSwipe = ::onTabSwipe) }
@@ -185,7 +188,7 @@ class StoreActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (loaded && LabState.modulesChanged) loadInstalled()
+        if (loaded && LabState.modulesChanged) loadInstalled() else if (loaded) pushNavCounts()
     }
 
     private fun load() {
@@ -248,21 +251,39 @@ class StoreActivity : AppCompatActivity() {
 
     private fun applyFilter() {
         val q = normalize(searchText)
-        shown = catalog.filter { m ->
-            val passes = when (filter) {
+        val inFilter = catalog.filter { m ->
+            when (filter) {
                 Filter.ALL -> true
                 Filter.INSTALLED -> installedFor(m) != null
                 Filter.UPDATES -> hasUpdate(m)
             }
-            passes && (q.isEmpty() || normalize(m.name + m.id + m.author + m.description + m.category).contains(q))
+        }
+        shown = inFilter.filter { m ->
+            q.isEmpty() || normalize(m.name + m.id + m.author + m.description + m.category).contains(q)
         }.sortedWith(comparator())
         binding.toolbar.menu.findItem(R.id.sort)?.isVisible = filter == Filter.ALL
+        filterCount = inFilter.size
+        val count = if (catalog.isEmpty()) "" else " ${inFilter.size}"
+        binding.chipAll.text = getString(R.string.store_filter_all) + if (filter == Filter.ALL) count else ""
+        binding.chipInstalled.text = getString(R.string.store_filter_installed) + if (filter == Filter.INSTALLED) count else ""
+        binding.chipUpdates.text = getString(R.string.store_filter_updates) + if (filter == Filter.UPDATES) count else ""
         adapter.notifyDataSetChanged()
+        pushNavCounts()
         val noRepos = RepoStore.repos().none { it.enabled }
         binding.empty.isVisible = loaded && shown.isEmpty()
         binding.emptyTitle.setText(if (noRepos) R.string.store_empty_title else R.string.store_no_results)
         binding.emptyMessage.isVisible = noRepos
         binding.btnAdd.isVisible = noRepos
+    }
+
+    private fun pushNavCounts() {
+        val prefs = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE)
+        val counts = HashMap<Int, Int>()
+        if (installed.isNotEmpty()) {
+            counts.putAll(moduleNavCounts(prefs, installed.values.map { NavItem(it.id, it.hasWebUI, it.disabled) }))
+        }
+        if (catalog.isNotEmpty()) counts[R.id.nav_store] = filterCount
+        binding.bottomNav.setCounts(counts)
     }
 
     private fun comparator(): Comparator<StoreModule> {

@@ -125,13 +125,13 @@ private const val KEY_BANNER_ALPHA = "banner_alpha_"
 private const val BANNER_PCT_MIN_BLEND = 5
 private const val BANNER_PCT_MAX = 80
 private const val KEY_OPT_ICONS = "opt_icons"
-private const val KEY_OPT_DISABLED = "opt_disabled"
-private const val KEY_OPT_HIDDEN = "opt_hidden"
+internal const val KEY_OPT_DISABLED = "opt_disabled"
+internal const val KEY_OPT_HIDDEN = "opt_hidden"
 private const val KEY_PINNED = "pinned_modules"
-private const val KEY_FAVOURITES = "favourite_modules"
+internal const val KEY_FAVOURITES = "favourite_modules"
 internal const val TITLE_NAME_SCALE = 0.86f
 internal const val TITLE_VERSION_SCALE = 0.5f
-private const val KEY_HIDDEN = "hidden_modules"
+internal const val KEY_HIDDEN = "hidden_modules"
 private const val KEY_PENDING_REBOOT = "pending_reboot"
 private const val KEY_PENDING_BOOT = "pending_boot_id"
 private const val DISABLED_RED = 0xFFE53935.toInt()
@@ -1116,20 +1116,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         body.addView(row.root)
     }
 
-    private fun navCounts(): Map<Int, Int> {
-        val showHidden = prefs.getBoolean(KEY_OPT_HIDDEN, false)
-        val showDisabled = prefs.getBoolean(KEY_OPT_DISABLED, true)
-        val shown = allModules.filter { showHidden || !it.hidden }
-        val listed = if (showDisabled) shown else shown.filter { !it.disabled }
-        return mapOf(
-            R.id.nav_webui to listed.count { it.hasWebUI },
-            R.id.nav_non_webui to listed.count { !it.hasWebUI },
-            R.id.nav_modules to listed.size,
-            R.id.nav_favourite to listed.count { it.id in favourites },
-            R.id.nav_grid to listed.size,
-            R.id.nav_disabled to shown.count { it.disabled }
-        )
-    }
+    private fun navCounts(): Map<Int, Int> =
+        moduleNavCounts(prefs, allModules.map { NavItem(it.id, it.hasWebUI, it.disabled) })
 
     private fun pushNavCounts() {
         if (!::binding.isInitialized) return
