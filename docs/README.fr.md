@@ -1,0 +1,65 @@
+# STingerLab-SN
+
+[English](../README.md) | [العربية](README.ar.md) | **Français** | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+
+Un gestionnaire de modules pour Magisk, KernelSU et APatch avec un hôte [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) intégré.
+
+## Aperçu
+
+- **Modules :** tous les modules installés dans une seule liste. Activez, désactivez, désinstallez, épinglez, masquez et ouvrez la WebUI.
+- **Store :** parcourez les dépôts, installez et mettez à jour les modules. Format des dépôts : [REPOSITORY.fr.md](REPOSITORY.fr.md).
+- **Installer :** installation depuis un dépôt ou depuis le stockage, avec un journal d'installation en direct. Un module fraîchement installé ou mis à jour est marqué **Reboot required** et sa WebUI ainsi que son Action restent bloquées jusqu'au redémarrage (voir [REPOSITORY.fr.md](REPOSITORY.fr.md#après-linstallation)).
+- **WebUI :** console par module, explorateur de fichiers, éditeur et rechargement en direct. L'hôte est construit à partir de mon propre [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
+
+## Scripts de module
+
+Ces variables sont exportées vers les scripts d'installation, `action.sh` et les commandes de la WebUI :
+
+| Variable | Valeur |
+| --- | --- |
+| `STINGERLAB` | `true` |
+| `STINGERLAB_VER` | nom de version de l'application, p. ex. `1.0` |
+| `STINGERLAB_VER_CODE` | code de version de l'application |
+| `STINGERLAB_WEBUI` | composant d'activité de la WebUI, p. ex. `scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity` |
+
+Ouvrez la WebUI propre à un module depuis `action.sh`. `id` correspond à la ligne `id=` de `module.prop` ; `name` est facultatif et ne définit que le titre :
+```module.prop
+id=test_module
+name=Black Sheep
+version=1
+versionCode=1
+author=you
+description=Just an example
+banner=banner.png
+```
+```sh
+MODID="test_module"
+MODNAME="Black Sheep"
+
+if [ -n "$STINGERLAB_WEBUI" ]; then
+  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
+  exit 0
+fi
+```
+
+Placez ceci avant toute vérification qui quitte prématurément, comme `[ -n "$MAGISKTMP" ] || exit 0`
+
+## Bannière et icône
+
+À définir pour chaque module dans sa feuille de paramètres, ou à fournir avec le module :
+
+- Bannière : `banner=` ou `cover=` dans `module.prop`, ou une image `banner`/`cover` dans le dossier du module ou dans `webroot`.
+- Icône : `icon=` dans `module.prop`, ou une image `icon` dans le dossier du module ou dans `webroot`.
+
+## Traduction
+
+L'anglais (`app/src/main/res/values/strings.xml`) est la source. Tout se trouve dans un seul script :
+
+```
+python3 scripts/language_extension.py --add    # ajouter une langue (ou poursuivre une langue inachevée)
+python3 scripts/language_extension.py --edit   # modifier une traduction existante
+python3 scripts/language_extension.py --check  # vérifier que toutes les chaînes sont correctes
+python3 scripts/language_extension.py          # sans option : choisir 1 / 2 / 3 dans un menu
+```
+
+La CI exécute `--check --warn-only`, qui signale les problèmes sous forme d'avertissements sans faire échouer la compilation.

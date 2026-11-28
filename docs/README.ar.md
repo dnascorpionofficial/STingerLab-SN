@@ -1,0 +1,65 @@
+# STingerLab-SN
+
+[English](../README.md) | **العربية** | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+
+مدير وحدات (Modules) لـ Magisk وKernelSU وAPatch مع مضيف [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) مدمج.
+
+## نظرة عامة
+
+- **Modules:** جميع الوحدات المثبّتة في قائمة واحدة. يمكنك التفعيل والتعطيل والإزالة والتثبيت في الأعلى والإخفاء وفتح WebUI.
+- **Store:** تصفّح المستودعات، وثبّت الوحدات وحدّثها. صيغة المستودعات: [REPOSITORY.ar.md](REPOSITORY.ar.md).
+- **Installer:** التثبيت من مستودع أو من وحدة التخزين مع سجل تثبيت مباشر. تُوسَم الوحدة المثبّتة أو المحدّثة حديثًا بعلامة **Reboot required**، ويبقى WebUI وAction الخاصان بها محظورين حتى تعيد التشغيل (انظر [REPOSITORY.ar.md](REPOSITORY.ar.md#بعد-التثبيت)).
+- **WebUI:** وحدة تحكم لكل وحدة، ومستعرض ملفات، ومحرّر، وإعادة تحميل مباشرة. المضيف مبني من مشروعي [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
+
+## سكربتات الوحدات
+
+تُصدَّر هذه المتغيرات إلى سكربتات التثبيت و`action.sh` وأوامر WebUI:
+
+| المتغير | القيمة |
+| --- | --- |
+| `STINGERLAB` | `true` |
+| `STINGERLAB_VER` | اسم إصدار التطبيق، مثل `1.0` |
+| `STINGERLAB_VER_CODE` | رمز إصدار التطبيق |
+| `STINGERLAB_WEBUI` | مكوّن نشاط WebUI، مثل `scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity` |
+
+افتح WebUI الخاص بوحدة ما من `action.sh`. المعرّف `id` هو سطر `id=` في `module.prop`؛ أما `name` فاختياري ويحدد العنوان فقط:
+```module.prop
+id=test_module
+name=Black Sheep
+version=1
+versionCode=1
+author=you
+description=Just an example
+banner=banner.png
+```
+```sh
+MODID="test_module"
+MODNAME="Black Sheep"
+
+if [ -n "$STINGERLAB_WEBUI" ]; then
+  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
+  exit 0
+fi
+```
+
+ضع هذا قبل أي فحص ينهي السكربت مبكرًا مثل `[ -n "$MAGISKTMP" ] || exit 0`
+
+## البانر والأيقونة
+
+تُضبط لكل وحدة من ورقة إعداداتها، أو تُشحن مع الوحدة:
+
+- البانر: `banner=` أو `cover=` في `module.prop`، أو صورة `banner`/`cover` في مجلد الوحدة أو في `webroot`.
+- الأيقونة: `icon=` في `module.prop`، أو صورة `icon` في مجلد الوحدة أو في `webroot`.
+
+## الترجمة
+
+الإنجليزية (`app/src/main/res/values/strings.xml`) هي المصدر. كل شيء موجود في سكربت واحد:
+
+```
+python3 scripts/language_extension.py --add    # إضافة لغة (أو متابعة لغة غير مكتملة)
+python3 scripts/language_extension.py --edit   # تعديل ترجمة موجودة
+python3 scripts/language_extension.py --check  # التحقق من سلامة جميع النصوص
+python3 scripts/language_extension.py          # بدون خيار: اختر 1 / 2 / 3 من قائمة
+```
+
+يشغّل CI الأمر `--check --warn-only` الذي يبلّغ عن المشكلات كتحذيرات دون إفشال البناء.

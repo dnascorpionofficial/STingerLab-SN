@@ -1,0 +1,65 @@
+# STingerLab-SN
+
+[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | **Polski** | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+
+Menedżer modułów dla Magisk, KernelSU i APatch z wbudowanym hostem [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html).
+
+## Przegląd
+
+- **Modules:** wszystkie zainstalowane moduły na jednej liście. Włączaj, wyłączaj, odinstalowuj, przypinaj, ukrywaj i otwieraj WebUI.
+- **Store:** przeglądaj repozytoria, instaluj i aktualizuj moduły. Format repozytoriów: [REPOSITORY.pl.md](REPOSITORY.pl.md).
+- **Installer:** instalacja z repozytorium lub z pamięci urządzenia, z dziennikiem instalacji na żywo. Świeżo zainstalowany lub zaktualizowany moduł jest oznaczony jako **Reboot required**, a jego WebUI i Action pozostają zablokowane do czasu ponownego uruchomienia (zobacz [REPOSITORY.pl.md](REPOSITORY.pl.md#po-instalacji)).
+- **WebUI:** konsola dla każdego modułu, przeglądarka plików, edytor i przeładowanie na żywo. Host jest zbudowany z mojego własnego [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
+
+## Skrypty modułów
+
+Te zmienne są eksportowane do skryptów instalacyjnych, `action.sh` i poleceń WebUI:
+
+| Zmienna | Wartość |
+| --- | --- |
+| `STINGERLAB` | `true` |
+| `STINGERLAB_VER` | nazwa wersji aplikacji, np. `1.0` |
+| `STINGERLAB_VER_CODE` | kod wersji aplikacji |
+| `STINGERLAB_WEBUI` | komponent aktywności WebUI, np. `scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity` |
+
+Otwórz własne WebUI modułu z `action.sh`. `id` to linia `id=` w `module.prop`; `name` jest opcjonalne i ustawia tylko tytuł:
+```module.prop
+id=test_module
+name=Black Sheep
+version=1
+versionCode=1
+author=you
+description=Just an example
+banner=banner.png
+```
+```sh
+MODID="test_module"
+MODNAME="Black Sheep"
+
+if [ -n "$STINGERLAB_WEBUI" ]; then
+  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
+  exit 0
+fi
+```
+
+Umieść to przed każdym sprawdzeniem, które kończy skrypt wcześniej, np. `[ -n "$MAGISKTMP" ] || exit 0`
+
+## Baner i ikona
+
+Ustawiane dla każdego modułu w jego arkuszu ustawień lub dołączane do modułu:
+
+- Baner: `banner=` lub `cover=` w `module.prop`, albo obraz `banner`/`cover` w folderze modułu lub w `webroot`.
+- Ikona: `icon=` w `module.prop`, albo obraz `icon` w folderze modułu lub w `webroot`.
+
+## Tłumaczenie
+
+Źródłem jest angielski (`app/src/main/res/values/strings.xml`). Wszystko znajduje się w jednym skrypcie:
+
+```
+python3 scripts/language_extension.py --add    # dodaj język (lub dokończ niedokończony)
+python3 scripts/language_extension.py --edit   # edytuj istniejące tłumaczenie
+python3 scripts/language_extension.py --check  # sprawdź, czy wszystkie ciągi są poprawne
+python3 scripts/language_extension.py          # bez flagi: wybierz 1 / 2 / 3 z menu
+```
+
+CI uruchamia `--check --warn-only`, co zgłasza problemy jako ostrzeżenia bez przerywania kompilacji.
