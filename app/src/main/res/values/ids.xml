@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nav_webui" type="id" />
+    <item name="nav_non_webui" type="id" />
+    <item name="nav_modules" type="id" />
+    <item name="nav_store" type="id" />
+    <item name="nav_favourite" type="id" />
+    <item name="nav_grid" type="id" />
+    <item name="nav_disabled" type="id" />
+    <item name="nav_reserve_base" type="id" />
+</resources>

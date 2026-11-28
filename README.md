@@ -1,2 +1,63 @@
 # STingerLab-SN
-Advanced module manager
+
+A module manager for Magisk, KernelSU and APatch with a built-in [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) host.
+
+## Overview
+
+- **Modules:** all installed modules in one list. Enable, disable, uninstall, pin, hide, and open the WebUI.
+- **Store:** browse repositories, install and update modules. Repository format: [docs/REPOSITORY.md](docs/REPOSITORY.md).
+- **Installer:** install from a repository or from storage, with a live install log. A freshly installed or updated module is marked **Reboot required** and its WebUI and Action stay blocked until you reboot (see [docs/REPOSITORY.md](docs/REPOSITORY.md#after-installing)).
+- **WebUI:** per-module console, file browser, editor and live reload. The host is built from my own [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
+
+## Module scripts
+
+These variables are exported to install scripts, `action.sh` and WebUI commands:
+
+| Variable | Value |
+| --- | --- |
+| `STINGERLAB` | `true` |
+| `STINGERLAB_VER` | app version name, e.g. `1.0` |
+| `STINGERLAB_VER_CODE` | app version code |
+| `STINGERLAB_WEBUI` | WebUI activity component, e.g. `scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity` |
+
+Open a module's own WebUI from `action.sh`. `id` is the `id=` line of `module.prop`; `name` is optional and only sets the title:
+```module.prop
+id=test_module
+name=Black Sheep
+version=1
+versionCode=1
+author=you
+description=Just an example
+banner=banner.png
+```
+```sh
+MODID="test_module"
+MODNAME="Black Sheep"
+
+if [ -n "$STINGERLAB_WEBUI" ]; then
+  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
+  exit 0
+fi
+```
+
+Put this before any check that exits early such as `[ -n "$MAGISKTMP" ] || exit 0`
+
+## Banner and icon
+
+Set per module in its settings sheet, or ship them with the module:
+
+- Banner: `banner=` or `cover=` in `module.prop`, or a `banner`/`cover` image in the module folder or `webroot`.
+- Icon: `icon=` in `module.prop`, or an `icon` image in the module folder or `webroot`.
+
+## Translating
+
+English (`app/src/main/res/values/strings.xml`) is the source. Everything lives in one script:
+
+```
+python3 scripts/language_extension.py --add     # add a language (or continue an unfinished one)
+python3 scripts/language_extension.py --edit    # edit an existing translation
+python3 scripts/language_extension.py --check   # verify all strings are okay
+python3 scripts/language_extension.py           # no flag: pick 1 / 2 / 3 from a menu
+```
+
+CI runs `--check --warn-only`, which reports problems as warnings without failing the build.

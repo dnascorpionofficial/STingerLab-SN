@@ -1,0 +1,79 @@
+package scorpion.stingerlab.sn.store
+
+import com.topjohnwu.superuser.Shell
+import scorpion.stingerlab.sn.ShEnv
+import java.io.File
+import java.util.zip.ZipFile
+
+enum class Manager(val label: String) {
+    MAGISK("Magisk"),
+    KERNELSU("KernelSU"),
+    APATCH("APatch"),
+}
+
+class ManagerInfo(val type: Manager, val bin: String)
+
+object ModuleInstaller {
+    private const val MODULES_DIR = "/data/adb/modules"
+
+    private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
+
+    fun detect(): ManagerInfo? {
+        val script = "if [ -x /data/adb/ksud ]; then echo \"ksu /data/adb/ksud\"; " +
+            "elif command -v ksud >/dev/null 2>&1; then echo \"ksu \$(command -v ksud)\"; fi; " +
+            "if [ -x /data/adb/apd ]; then echo \"ap /data/adb/apd\"; " +
+            "elif command -v apd >/dev/null 2>&1; then echo \"ap \$(command -v apd)\"; fi; " +
+            "if command -v magisk >/dev/null 2>&1; then echo \"magisk \$(command -v magisk)\"; fi"
+        val lines = Shell.cmd(script).exec().out
+
+        fun find(tag: String): String? =
+            lines.firstOrNull { it.startsWith("$tag ") }?.substringAfter(' ')?.trim()?.takeIf { it.isNotEmpty() }
+
+        find("ksu")?.let { return ManagerInfo(Manager.KERNELSU, it) }
+        find("ap")?.let { return ManagerInfo(Manager.APATCH, it) }
+        find("magisk")?.let { return ManagerInfo(Manager.MAGISK, it) }
+        return null
+    }
+
+    fun command(info: ManagerInfo, zip: String): String {
+        val bin = quote(info.bin)
+        val path = quote(zip)
+        val install = when (info.type) {
+            Manager.MAGISK -> "$bin --install-module $path"
+            Manager.KERNELSU -> "$bin module install $path"
+            Manager.APATCH -> "$bin module install $path"
+        }
+        return "${ShEnv.EXPORT}; $install"
+    }
+
+    fun actionCommand(info: ManagerInfo?, id: String): String {
+        val dir = quote("$MODULES_DIR/$id")
+        if (info != null && info.type != Manager.MAGISK) {
+            return "${ShEnv.EXPORT}; ${quote(info.bin)} module action ${quote(id)}"
+        }
+        return "${ShEnv.EXPORT}; cd $dir && if [ -x /data/adb/magisk/busybox ]; then " +
+            "ASH_STANDALONE=1 /data/adb/magisk/busybox sh ./action.sh; else sh ./action.sh; fi"
+    }
+
+    fun readProps(zip: File): Map<String, String>? = try {
+        ZipFile(zip).use { z ->
+            val entry = z.getEntry("module.prop") ?: return@use null
+            val props = HashMap<String, String>()
+            z.getInputStream(entry).bufferedReader().useLines { lines ->
+                lines.forEach { line ->
+                    val i = line.indexOf('=')
+                    if (i > 0) props[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
+                }
+            }
+            props
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun removeMarker(id: String) = quote("$MODULES_DIR/$id/remove")
+
+    fun scheduleRemoval(id: String): Boolean = Shell.cmd("touch ${removeMarker(id)}").exec().isSuccess
+
+    fun cancelRemoval(id: String): Boolean = Shell.cmd("rm -f ${removeMarker(id)}").exec().isSuccess
+}

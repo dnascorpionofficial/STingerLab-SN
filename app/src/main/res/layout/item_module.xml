@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?attr/materialCardViewOutlinedStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="8dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/card"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/card_stroke"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:layout_marginBottom="-8dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="16dp">
+
+                <ImageView
+                    android:id="@+id/icon"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="20dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="8dp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        app:drawableEndCompat="@drawable/ic_push_pin" />
+
+                    <TextView
+                        android:id="@+id/author"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/version"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/version_code"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="10dp" />
+
+            <TextView
+                android:id="@+id/desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="4"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/actions_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-20dp"
+                android:layout_marginEnd="-20dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="16dp">
+
+                <ImageButton
+                    android:id="@+id/settings"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/module_settings"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_settings" />
+
+                <ImageButton
+                    android:id="@+id/action"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/action_run"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_action_circle" />
+
+                <ImageButton
+                    android:id="@+id/webui"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/open_webui"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_web" />
+
+                <LinearLayout
+                    android:id="@+id/size_date_chip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_size_date_chip"
+                    android:gravity="center"
+                    android:minHeight="@dimen/chip_meta_height"
+                    android:orientation="horizontal"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/size"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/chip_meta_text_size" />
+
+                    <View
+                        android:id="@+id/size_date_divider"
+                        android:layout_width="1dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="?attr/colorOutline" />
+
+                    <scorpion.stingerlab.sn.DateTextView
+                        android:id="@+id/date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/chip_meta_text_size" />
+
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/toggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="-4dp"
+                    android:contentDescription="@string/module_toggle"
+                    android:scaleX="0.85"
+                    android:scaleY="0.85" />
+
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/chips_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-22dp"
+                android:layout_marginBottom="6dp"
+                android:fadingEdgeLength="16dp"
+                android:overScrollMode="never"
+                android:requiresFadingEdge="horizontal"
+                android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chips_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="0dp"
+                app:chipSpacingVertical="0dp"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_reboot"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:contentDescription="@string/badge_reboot_required"
+                    android:focusable="false"
+                    android:minWidth="@dimen/chip_tag_height"
+                    android:text="@string/badge_reboot_required"
+                    android:textColor="@color/status_amber"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    app:chipBackgroundColor="@android:color/transparent"
+                    app:chipEndPadding="4dp"
+                    app:chipIcon="@drawable/ic_reboot"
+                    app:chipIconSize="12dp"
+                    app:chipIconTint="@color/status_amber"
+                    app:chipIconVisible="true"
+                    app:chipMinHeight="@dimen/chip_tag_height"
+                    app:chipStartPadding="4dp"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipSurfaceColor="@android:color/transparent"
+                    app:ensureMinTouchTargetSize="false"
+                    app:iconEndPadding="0dp"
+                    app:iconStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:textStartPadding="2dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_removing"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:contentDescription="@string/badge_pending_removal"
+                    android:focusable="false"
+                    android:minWidth="@dimen/chip_tag_height"
+                    android:visibility="gone"
+                    app:chipBackgroundColor="@android:color/transparent"
+                    app:chipEndPadding="4dp"
+                    app:chipIcon="@drawable/ic_delete"
+                    app:chipIconSize="12dp"
+                    app:chipIconTint="@color/status_red"
+                    app:chipIconVisible="true"
+                    app:chipMinHeight="@dimen/chip_tag_height"
+                    app:chipStartPadding="4dp"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipSurfaceColor="@android:color/transparent"
+                    app:ensureMinTouchTargetSize="false"
+                    app:iconEndPadding="0dp"
+                    app:iconStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:textStartPadding="0dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_disabled"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:contentDescription="@string/module_disabled"
+                    android:focusable="false"
+                    android:minWidth="@dimen/chip_tag_height"
+                    android:visibility="gone"
+                    app:chipBackgroundColor="@android:color/transparent"
+                    app:chipEndPadding="4dp"
+                    app:chipIcon="@drawable/ic_block"
+                    app:chipIconSize="12dp"
+                    app:chipIconTint="@color/status_red"
+                    app:chipIconVisible="true"
+                    app:chipMinHeight="@dimen/chip_tag_height"
+                    app:chipStartPadding="4dp"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipSurfaceColor="@android:color/transparent"
+                    app:ensureMinTouchTargetSize="false"
+                    app:iconEndPadding="0dp"
+                    app:iconStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:textStartPadding="0dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_hidden"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:contentDescription="@string/module_hidden"
+                    android:focusable="false"
+                    android:minWidth="@dimen/chip_tag_height"
+                    android:visibility="gone"
+                    app:chipBackgroundColor="@android:color/transparent"
+                    app:chipEndPadding="4dp"
+                    app:chipIcon="@drawable/ic_visibility_off"
+                    app:chipIconSize="12dp"
+                    app:chipIconTint="@color/status_red"
+                    app:chipIconVisible="true"
+                    app:chipMinHeight="@dimen/chip_tag_height"
+                    app:chipStartPadding="4dp"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipSurfaceColor="@android:color/transparent"
+                    app:ensureMinTouchTargetSize="false"
+                    app:iconEndPadding="0dp"
+                    app:iconStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:textStartPadding="0dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_update"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:contentDescription="@string/module_update_available"
+                    android:focusable="false"
+                    android:minWidth="@dimen/chip_tag_height"
+                    android:visibility="gone"
+                    app:chipBackgroundColor="@color/update_chip_solid"
+                    app:chipEndPadding="4dp"
+                    app:chipIcon="@drawable/ic_update"
+                    app:chipIconSize="12dp"
+                    app:chipIconTint="@color/update_chip_on"
+                    app:chipIconVisible="true"
+                    app:chipMinHeight="@dimen/chip_tag_height"
+                    app:chipStartPadding="4dp"
+                    app:chipStrokeColor="@color/update_chip_solid"
+                    app:chipSurfaceColor="@android:color/transparent"
+                    app:ensureMinTouchTargetSize="false"
+                    app:iconEndPadding="0dp"
+                    app:iconStartPadding="0dp"
+                    app:textEndPadding="0dp"
+                    app:textStartPadding="0dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_zygisk_impl"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_zygisk_impl"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_zygisk_impl_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_zygisk_based"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_zygisk_based"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_zygisk_based_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_meta_impl"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_meta_impl"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_meta_impl_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_meta_based"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_meta_based"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on_meta_based"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_meta_based_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_system"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_system"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_system_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_script"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_script"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_script_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_hosts"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_hosts"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_hosts_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tag_susfs"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:maxLines="1"
+                        android:text="@string/tag_susfs"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="@color/tag_on"
+                        android:textSize="@dimen/chip_tag_text_size"
+                        android:visibility="gone"
+                        app:chipBackgroundColor="@color/tag_susfs_bg"
+                        app:chipEndPadding="4dp"
+                        app:chipMinHeight="@dimen/chip_tag_height"
+                        app:chipStartPadding="4dp"
+                        app:chipStrokeWidth="0dp"
+                        app:chipSurfaceColor="@android:color/transparent"
+                        app:ensureMinTouchTargetSize="false"
+                        app:textEndPadding="2dp"
+                        app:textStartPadding="2dp" />
+
+            </com.google.android.material.chip.ChipGroup>
+
+            </HorizontalScrollView>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/favourite"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp"
+        android:background="@drawable/bg_fav_badge"
+        android:importantForAccessibility="no"
+        android:padding="4dp"
+        android:src="@drawable/ic_star"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/mark"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="10dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check_circle"
+        android:visibility="gone" />
+
+</com.google.android.material.card.MaterialCardView>

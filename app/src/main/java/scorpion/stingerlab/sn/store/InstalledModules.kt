@@ -1,0 +1,72 @@
+package scorpion.stingerlab.sn.store
+
+import com.topjohnwu.superuser.Shell
+
+object InstalledModules {
+    private const val DIR = "/data/adb/modules"
+
+    fun key(id: String) = id.trimStart('.')
+
+    fun read(): List<InstalledModule> {
+        val script = "for d in $DIR/*/ $DIR/.[!.]*/; do [ -f \"\$d/module.prop\" ] || continue; " +
+            "echo \"@@ID:\$(basename \"\$d\")\"; " +
+            "[ -e \"\$d/disable\" ] && echo '@@DISABLED'; " +
+            "[ -e \"\$d/remove\" ] && echo '@@REMOVE'; " +
+            "[ -d \"\$d/webroot\" ] && echo '@@WEBUI'; " +
+            "u=\$(stat -c %Y \"\$d/update\" \"${PendingReboot.STAGING_DIR}/\$(basename \"\$d\")\" 2>/dev/null | sort -n | tail -n 1); " +
+            "[ -n \"\$u\" ] && echo \"@@UPDATED:\$u\"; " +
+            "cat \"\$d/module.prop\"; echo; done"
+        val lines = Shell.cmd(script).exec().out
+        val result = ArrayList<InstalledModule>()
+        var id: String? = null
+        var props = HashMap<String, String>()
+        var disabled = false
+        var removing = false
+        var webui = false
+        var updated = 0L
+
+        fun flush() {
+            val cur = id ?: return
+            result.add(
+                InstalledModule(
+                    id = cur,
+                    name = props["name"].orEmpty().ifEmpty { cur },
+                    author = props["author"].orEmpty(),
+                    description = props["description"].orEmpty(),
+                    version = props["version"].orEmpty(),
+                    versionCode = props["versioncode"]?.toLongOrNull() ?: 0L,
+                    updateJson = props["updatejson"].orEmpty(),
+                    disabled = disabled,
+                    removing = removing,
+                    pendingReboot = PendingReboot.isFreshSeconds(updated),
+                    hasWebUI = webui,
+                )
+            )
+            id = null
+            props = HashMap()
+            disabled = false
+            removing = false
+            webui = false
+            updated = 0L
+        }
+
+        for (line in lines) {
+            when {
+                line.startsWith("@@ID:") -> {
+                    flush()
+                    id = line.removePrefix("@@ID:").trim()
+                }
+                line == "@@DISABLED" -> disabled = true
+                line == "@@REMOVE" -> removing = true
+                line == "@@WEBUI" -> webui = true
+                line.startsWith("@@UPDATED:") -> updated = line.removePrefix("@@UPDATED:").trim().toLongOrNull() ?: 0L
+                else -> {
+                    val i = line.indexOf('=')
+                    if (i > 0) props[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
+                }
+            }
+        }
+        flush()
+        return result
+    }
+}
