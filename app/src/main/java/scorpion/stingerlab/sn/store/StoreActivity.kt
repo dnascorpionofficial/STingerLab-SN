@@ -192,6 +192,17 @@ class StoreActivity : AppCompatActivity() {
         binding.swipe.isRefreshing = true
         App.executor.execute {
             val inst = readInstalled()
+            if (!loaded) {
+                RepoStore.cachedAll()?.let { snapshot ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed || loaded) return@runOnUiThread
+                        catalog = snapshot
+                        installed = inst
+                        localIcons.clear()
+                        applyFilter()
+                    }
+                }
+            }
             val result = RepoStore.loadAll()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread

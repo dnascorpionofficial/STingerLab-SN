@@ -182,9 +182,21 @@ object RepoStore {
         }
     }
 
+    private fun merge(lists: List<List<StoreModule>>): List<StoreModule> {
+        val byKey = LinkedHashMap<String, StoreModule>()
+        for (modules in lists) {
+            for (m in modules) {
+                val key = m.id + "|" + ModuleSource.fingerprint(m)
+                val cur = byKey[key]
+                if (cur == null || (m.latest?.versionCode ?: 0L) > (cur.latest?.versionCode ?: 0L)) byKey[key] = m
+            }
+        }
+        return byKey.values.sortedBy { it.sortName }
+    }
+
     fun loadAll(): Catalog {
         val tasks = repos().filter { it.enabled }.map { r -> r to App.executor.submit(Callable { load(r) }) }
-        val byKey = LinkedHashMap<String, StoreModule>()
+        val lists = ArrayList<List<StoreModule>>()
         var failed = 0
         var cached = false
         for ((_, task) in tasks) {
@@ -195,13 +207,22 @@ object RepoStore {
                 continue
             }
             if (loaded.cached) cached = true
-            for (m in loaded.modules) {
-                val key = m.id + "|" + ModuleSource.fingerprint(m)
-                val cur = byKey[key]
-                if (cur == null || (m.latest?.versionCode ?: 0L) > (cur.latest?.versionCode ?: 0L)) byKey[key] = m
+            lists.add(loaded.modules)
+        }
+        return Catalog(merge(lists), failed, cached)
+    }
+
+    fun cachedAll(): List<StoreModule>? {
+        val lists = repos().filter { it.enabled }.mapNotNull { r ->
+            val f = cacheFile(r.url)
+            if (!f.isFile) return@mapNotNull null
+            try {
+                RepoParser.parse(f.readText(), r.url, r.name).modules
+            } catch (e: Exception) {
+                null
             }
         }
-        return Catalog(byKey.values.sortedBy { it.sortName }, failed, cached)
+        return if (lists.isEmpty()) null else merge(lists)
     }
 
     fun cachedModule(id: String, accept: (StoreModule) -> Boolean = { true }): StoreModule? {
