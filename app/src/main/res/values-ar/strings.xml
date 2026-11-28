@@ -108,6 +108,8 @@
     <string name="info_icons_body">عرض أيقونة كل إضافة بجانب اسمها.</string>
     <string name="info_disabled_body">عرض الإضافات المعطّلة في القائمة. أوقف هذا الخيار لإخفائها.</string>
     <string name="info_hidden_body">عرض الإضافات التي أخفيتها. الخيار متوقف افتراضيًا، لذا تبقى الإضافات المخفية خارج القائمة.</string>
+    <string name="opt_nav_labels">تسميات التنقل</string>
+    <string name="info_nav_labels_body">عرض أسماء علامات التبويب أسفل أيقونات الشريط السفلي. أوقف هذا الخيار للحصول على شريط مدمج دون مساحة إضافية.</string>
     <string name="info_section_cards">بطاقات الإضافات</string>
     <string name="info_status_disabled_body">الإضافة معطّلة. استخدم المفتاح في البطاقة لتفعيلها.</string>
     <string name="info_status_hidden_body">الإضافة مخفية من القائمة العادية. افتح إعداداتها لإظهارها.</string>

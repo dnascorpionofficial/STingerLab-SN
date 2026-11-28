@@ -108,6 +108,8 @@
     <string name="info_icons_body">Show each module\'s icon next to its name.</string>
     <string name="info_disabled_body">Show modules that are turned off in the list. Turn this off to hide them.</string>
     <string name="info_hidden_body">Show modules you have hidden. Off by default, so hidden modules stay out of the list.</string>
+    <string name="opt_nav_labels">Navigation Labels</string>
+    <string name="info_nav_labels_body">Show the tab names under the bottom bar icons. Turn this off for a compact bar without the extra space.</string>
     <string name="info_section_cards">Module cards</string>
     <string name="info_cards_note">Tap a module card to open its details. The buttons and switch on the card are explained below.</string>
     <string name="info_action_body">Runs the module\'s action. Dimmed when the module has no action.</string>

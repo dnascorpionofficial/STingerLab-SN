@@ -108,6 +108,8 @@
   <string name="info_icons_body">Pokazuje ikonę każdego modułu obok jego nazwy.</string>
   <string name="info_disabled_body">Pokazuje na liście wyłączone moduły. Wyłącz tę opcję, aby je ukryć.</string>
   <string name="info_hidden_body">Pokazuje moduły, które ukryłeś. Domyślnie wyłączone, więc ukryte moduły nie pojawiają się na liście.</string>
+  <string name="opt_nav_labels">Etykiety nawigacji</string>
+  <string name="info_nav_labels_body">Pokazuje nazwy kart pod ikonami dolnego paska. Wyłącz, aby uzyskać kompaktowy pasek bez dodatkowego miejsca.</string>
   <string name="info_section_cards">Karty modułów</string>
   <string name="info_status_disabled_body">Moduł jest wyłączony. Użyj przełącznika na karcie, aby go włączyć.</string>
   <string name="info_status_hidden_body">Moduł jest ukryty na zwykłej liście. Otwórz jego ustawienia, aby go odkryć.</string>

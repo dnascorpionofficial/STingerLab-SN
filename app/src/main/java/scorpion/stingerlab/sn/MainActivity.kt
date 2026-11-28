@@ -653,6 +653,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 onInfo = { showInfoDialog(binding.root) },
                 onStyle = { refresh() },
                 onVisibility = {
+                    showNavItems()
                     pushNavCounts()
                     applyFilter()
                 },
@@ -1862,7 +1863,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun showNavItems() {
-        binding.bottomNav.setNavTabs(navTabs(prefs))
+        binding.bottomNav.setNavTabs(navTabs(prefs), prefs)
     }
 
     private fun currentNavId() = when (activeMode) {

@@ -168,7 +168,7 @@ class StoreActivity : AppCompatActivity() {
         val prefs = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE)
         sort = Sort.entries.firstOrNull { it.id == prefs.getString(KEY_STORE_SORT, null) } ?: Sort.NAME_ASC
         tabs = navTabs(prefs)
-        binding.bottomNav.setNavTabs(tabs)
+        binding.bottomNav.setNavTabs(tabs, prefs)
         binding.bottomNav.floatOverSystemBars()
         binding.bottomNav.attachContent(binding.tabContent, listOf(binding.list), listOf(binding.empty))
         binding.bottomNav.selectedItemId = R.id.nav_store
@@ -191,11 +191,14 @@ class StoreActivity : AppCompatActivity() {
                 onTabsFull = { showToast(this, R.string.nav_tabs_full) },
                 onInfo = { showInfoDialog(binding.root) },
                 onStyle = ::syncIcons,
-                onVisibility = ::pushNavCounts,
+                onVisibility = {
+                    binding.bottomNav.setNavTabs(tabs, prefs)
+                    pushNavCounts()
+                },
                 onNavMode = {
                     tabs = navTabs(prefs)
                     settingTabs = true
-                    binding.bottomNav.setNavTabs(tabs)
+                    binding.bottomNav.setNavTabs(tabs, prefs)
                     binding.bottomNav.selectedItemId = R.id.nav_store
                     settingTabs = false
                     pushNavCounts()

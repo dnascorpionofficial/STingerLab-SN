@@ -108,6 +108,8 @@
   <string name="info_icons_body">各モジュールのアイコンを名前の横に表示します。</string>
   <string name="info_disabled_body">無効化されたモジュールを一覧に表示します。オフにすると非表示になります。</string>
   <string name="info_hidden_body">非表示にしたモジュールを表示します。デフォルトではオフで、非表示のモジュールは一覧に出ません。</string>
+  <string name="opt_nav_labels">ナビゲーションラベル</string>
+  <string name="info_nav_labels_body">下部バーのアイコンの下にタブ名を表示します。オフにすると余白のないコンパクトなバーになります。</string>
   <string name="info_section_cards">モジュールカード</string>
   <string name="info_status_disabled_body">モジュールは無効になっています。カードのスイッチで有効にできます。</string>
   <string name="info_status_hidden_body">モジュールは通常の一覧から非表示になっています。モジュール設定から再表示できます。</string>

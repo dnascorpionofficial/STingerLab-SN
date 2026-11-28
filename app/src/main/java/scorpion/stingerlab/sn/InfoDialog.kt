@@ -186,6 +186,7 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.opt_icons, R.string.info_icons_body, R.drawable.ic_extension)
     row(R.string.opt_disabled, R.string.info_disabled_body, R.drawable.ic_block)
     row(R.string.opt_hidden, R.string.info_hidden_body, R.drawable.ic_visibility_off)
+    row(R.string.opt_nav_labels, R.string.info_nav_labels_body, R.drawable.ic_visibility)
     row(R.string.opt_webui_split, R.string.info_webui_split_body, R.drawable.ic_web)
     row(R.string.opt_favourite_view, R.string.info_favourite_view_body, R.drawable.ic_star)
     row(R.string.opt_grid_view, R.string.info_grid_view_body, R.drawable.ic_grid)

@@ -28,12 +28,19 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     private val density = resources.displayMetrics.density
     private val fontScale = resources.configuration.fontScale.coerceAtMost(1.15f)
 
+    var showLabels = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     private val topSpace = 24 * density
     val headroom: Int get() = topSpace.toInt()
     private val barHeight = 64 * density
     private val bubbleRadius = 22 * density
     private val ringWidth = 3 * density
-    private val bubbleRestY = 2 * density
+    private val bubbleRestY get() = (if (showLabels) 2 else 16) * density
     private val iconHalf = 12 * density
     private val countBaseline = 37 * density
     private val labelBaseline = 52 * density
@@ -293,8 +300,9 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
                 if (count != null) {
                     countPaint.color = colorCount
                     countPaint.alpha = alpha
-                    canvas.drawText(countText(count), cx, topSpace + countBaseline + rise, countPaint)
+                    canvas.drawText(countText(count), cx, topSpace + (if (showLabels) countBaseline else labelBaseline) + rise, countPaint)
                 }
+                if (!showLabels) continue
                 labelPaint.color = colorText
                 labelPaint.alpha = alpha
                 val edge = 14 * density
