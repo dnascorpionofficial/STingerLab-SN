@@ -10,7 +10,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
+import android.graphics.Typeface
 import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -23,7 +26,9 @@ import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
+import com.topjohnwu.superuser.nio.FileSystemManager
 import scorpion.stingerlab.sn.App
+import scorpion.stingerlab.sn.FileSystemService
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
@@ -42,6 +47,7 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_URI = "uri"
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
+        private const val EXTRA_PATHS = "paths"
         private val MODULE_ID = Regex("[A-Za-z0-9._-]{1,128}")
         private val token = java.util.UUID.randomUUID().toString()
         private const val REBOOT_CMD = "svc power reboot || reboot"
@@ -62,6 +68,11 @@ class InstallActivity : AppCompatActivity() {
                 .putExtra(EXTRA_NAME, name)
                 .putExtra(EXTRA_TOKEN, token)
 
+        fun fromPaths(context: Context, paths: ArrayList<String>): Intent =
+            Intent(context, InstallActivity::class.java)
+                .putStringArrayListExtra(EXTRA_PATHS, paths)
+                .putExtra(EXTRA_TOKEN, token)
+
         fun fromUri(context: Context, uri: Uri): Intent =
             Intent(context, InstallActivity::class.java)
                 .putExtra(EXTRA_URI, uri.toString())
@@ -71,6 +82,8 @@ class InstallActivity : AppCompatActivity() {
     }
 
     private enum class Phase { PREPARE, INSTALL, DONE }
+
+    private enum class LogStyle { NORMAL, HEADER, SUBTLE, SUCCESS, ERROR }
 
     private lateinit var binding: ActivityInstallBinding
     private val plainLog = StringBuilder()
@@ -82,6 +95,12 @@ class InstallActivity : AppCompatActivity() {
 
     @Volatile
     private var cancelled = false
+
+    @Volatile
+    private var abortRequested = false
+
+    @Volatile
+    private var currentName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -118,6 +137,7 @@ class InstallActivity : AppCompatActivity() {
         }
         binding.btnClose.setOnClickListener { finish() }
         binding.btnCopy.setOnClickListener { copyLog() }
+        binding.btnAbort.setOnClickListener { requestAbort() }
         binding.btnReboot.setOnClickListener {
             App.executor.execute { Shell.cmd(REBOOT_CMD).exec() }
         }
@@ -136,12 +156,18 @@ class InstallActivity : AppCompatActivity() {
         val progress = old.progress.progress
         val progressVisible = old.progress.isVisible
         val rebootVisible = old.btnReboot.isVisible
+        val abortVisible = old.btnAbort.isVisible
+        val abortEnabled = old.btnAbort.isEnabled
+        val abortText = old.btnAbort.text
         val scrollY = old.logScroll.scrollY
         reapplyTheme()
         setupViews()
         binding.title.text = title
         binding.log.text = log
         binding.btnReboot.isVisible = rebootVisible
+        binding.btnAbort.isVisible = abortVisible
+        binding.btnAbort.isEnabled = abortEnabled
+        binding.btnAbort.text = abortText
         binding.progress.isVisible = progressVisible
         if (indeterminate) binding.progress.isIndeterminate = true
         else {
@@ -156,6 +182,11 @@ class InstallActivity : AppCompatActivity() {
         val external = intent.action == Intent.ACTION_VIEW
         if (!external && intent.getStringExtra(EXTRA_TOKEN) != token) {
             finish()
+            return
+        }
+        val paths = if (external) null else intent.getStringArrayListExtra(EXTRA_PATHS)
+        if (!paths.isNullOrEmpty()) {
+            beginQueue(paths)
             return
         }
         val actionId = if (external) null else intent.getStringExtra(EXTRA_ACTION)
@@ -307,6 +338,161 @@ class InstallActivity : AppCompatActivity() {
         }
     }
 
+    private fun beginQueue(paths: List<String>) {
+        phase = Phase.INSTALL
+        val bulk = paths.size > 1
+        binding.title.text = getString(if (bulk) R.string.bulk_install_title else R.string.install_title)
+        setStatus(getString(R.string.install_preparing), busy = true)
+        binding.btnAbort.isVisible = bulk
+        App.executor.execute { runQueue(paths) }
+    }
+
+    private fun requestAbort() {
+        if (abortRequested || phase != Phase.INSTALL) return
+        abortRequested = true
+        binding.btnAbort.isEnabled = false
+        binding.btnAbort.setText(R.string.bulk_aborting_btn)
+        setStatus(getString(R.string.bulk_aborting, currentName), busy = true)
+    }
+
+    private fun awaitFs(): FileSystemManager? {
+        var result: FileSystemManager? = null
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val listener = object : FileSystemService.Listener {
+            override fun onServiceAvailable(fs: FileSystemManager) {
+                result = fs
+                latch.countDown()
+            }
+
+            override fun onLaunchFailed() {
+                latch.countDown()
+            }
+        }
+        runOnUiThread { FileSystemService.start(listener) }
+        latch.await(15, java.util.concurrent.TimeUnit.SECONDS)
+        FileSystemService.removeListener(listener)
+        return result
+    }
+
+    private fun runQueue(paths: List<String>) {
+        if (!Shell.getShell().isRoot) {
+            fail(getString(R.string.please_grant_root))
+            return
+        }
+        val manager = ModuleInstaller.detect()
+        if (manager == null) {
+            fail(getString(R.string.install_no_manager))
+            return
+        }
+        val fs = awaitFs()
+        if (fs == null) {
+            fail(getString(R.string.please_grant_root))
+            return
+        }
+        val total = paths.size
+        var installed = 0
+        var failed = 0
+        var skipped = 0
+        var lastCode = 0
+        val bulk = total > 1
+        appendLog("# ${manager.type.label}", LogStyle.SUBTLE)
+        for ((index, path) in paths.withIndex()) {
+            val fileName = path.substringAfterLast('/')
+            if (abortRequested) {
+                skipped++
+                appendLog("\u2013 " + getString(R.string.bulk_skipped, fileName), LogStyle.SUBTLE)
+                continue
+            }
+            currentName = fileName
+            runOnUiThread {
+                if (!abortRequested) {
+                    setStatus(
+                        if (bulk) getString(R.string.bulk_progress, index + 1, total, fileName) else getString(R.string.install_running),
+                        busy = true
+                    )
+                }
+            }
+            val zip = try {
+                workFile().also { dest ->
+                    fs.getFile(path).newInputStream().use { src -> dest.outputStream().use { out -> src.copyTo(out) } }
+                }
+            } catch (e: Exception) {
+                if (bulk) logHeader(index, total, fileName)
+                appendLog("\u2717 " + getString(R.string.install_copy_failed, e.message.orEmpty()), LogStyle.ERROR)
+                failed++
+                continue
+            }
+            val props = ModuleInstaller.readProps(zip)
+            if (props == null) {
+                zip.delete()
+                if (bulk) logHeader(index, total, fileName)
+                appendLog("\u2717 " + getString(R.string.install_not_module), LogStyle.ERROR)
+                failed++
+                continue
+            }
+            val modName = props["name"].orEmpty().ifEmpty { fileName }
+            currentName = modName
+            runOnUiThread {
+                if (!bulk) binding.title.text = modName
+                if (abortRequested) setStatus(getString(R.string.bulk_aborting, modName), busy = true)
+            }
+            if (bulk) {
+                logHeader(index, total, modName)
+                val meta = listOfNotNull(
+                    fileName,
+                    props["version"]?.takeIf { it.isNotEmpty() },
+                    props["author"]?.takeIf { it.isNotEmpty() }
+                ).joinToString(" \u00b7 ")
+                appendLog(meta, LogStyle.SUBTLE)
+                appendLog("")
+            }
+            val out = object : CallbackList<String>() {
+                override fun onAddElement(e: String) {
+                    appendLog(e)
+                }
+            }
+            val result = Shell.cmd(ModuleInstaller.command(manager, zip.absolutePath)).to(out).exec()
+            zip.delete()
+            LabState.modulesChanged = true
+            lastCode = result.code
+            if (result.isSuccess) {
+                installed++
+                props["id"].orEmpty().takeIf { it.isNotEmpty() }?.let { ModuleSource.remember(it, "") }
+                if (bulk) {
+                    appendLog("")
+                    appendLog("\u2713 " + getString(R.string.bulk_result_ok), LogStyle.SUCCESS)
+                }
+            } else {
+                failed++
+                appendLog("")
+                appendLog("\u2717 " + getString(R.string.install_failed, result.code), LogStyle.ERROR)
+            }
+        }
+        if (bulk) {
+            appendLog("")
+            appendLog("\u2500".repeat(32), LogStyle.SUBTLE)
+            appendLog(getString(R.string.bulk_log_summary), LogStyle.HEADER)
+            appendLog("\u2713 " + getString(R.string.bulk_log_installed, installed), if (installed > 0) LogStyle.SUCCESS else LogStyle.SUBTLE)
+            appendLog("\u2717 " + getString(R.string.bulk_log_failed, failed), if (failed > 0) LogStyle.ERROR else LogStyle.SUBTLE)
+            if (skipped > 0) appendLog("\u2013 " + getString(R.string.bulk_log_skipped, skipped), LogStyle.SUBTLE)
+        }
+        val rebootHint = if (installed > 0) " " + getString(R.string.bulk_reboot_hint) else ""
+        runOnUiThread {
+            phase = Phase.DONE
+            binding.btnAbort.isVisible = false
+            when {
+                total == 1 && installed == 1 -> setStatus(getString(R.string.install_success), busy = false)
+                total == 1 -> setStatus(
+                    if (lastCode != 0) getString(R.string.install_failed, lastCode) else getString(R.string.install_not_module),
+                    busy = false, error = true
+                )
+                skipped > 0 -> setStatus(getString(R.string.bulk_summary_aborted, installed, failed, skipped) + rebootHint, busy = false, error = failed > 0)
+                else -> setStatus(getString(R.string.bulk_summary_done, installed, failed) + rebootHint, busy = false, error = failed > 0)
+            }
+            binding.btnReboot.isVisible = installed > 0
+        }
+    }
+
     private fun runAction(id: String) {
         if (!Shell.getShell().isRoot) {
             fail(getString(R.string.please_grant_root))
@@ -353,13 +539,36 @@ class InstallActivity : AppCompatActivity() {
         binding.progress.isVisible = busy
     }
 
-    private fun appendLog(raw: String) {
+    private fun logHeader(index: Int, total: Int, title: String) {
+        appendLog("")
+        appendLog("\u2500".repeat(32), LogStyle.SUBTLE)
+        appendLog("[${index + 1}/$total]  $title", LogStyle.HEADER)
+    }
+
+    private fun appendLog(raw: String, style: LogStyle = LogStyle.NORMAL) {
         val line = ANSI.replace(raw, "")
         runOnUiThread {
             plainLog.append(line).append('\n')
             val span = SpannableString(line + "\n")
-            if (ERROR_WORDS.containsMatchIn(line)) {
-                span.setSpan(ForegroundColorSpan(Color.parseColor("#E53935")), 0, span.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val end = span.length
+            fun color(c: Int) = span.setSpan(ForegroundColorSpan(c), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            fun bold() = span.setSpan(StyleSpan(Typeface.BOLD), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            when (style) {
+                LogStyle.NORMAL -> if (ERROR_WORDS.containsMatchIn(line)) color(Color.parseColor("#E53935"))
+                LogStyle.HEADER -> {
+                    color(com.google.android.material.color.MaterialColors.getColor(binding.log, android.R.attr.colorPrimary))
+                    bold()
+                    span.setSpan(RelativeSizeSpan(1.25f), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                LogStyle.SUBTLE -> color(com.google.android.material.color.MaterialColors.getColor(binding.log, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                LogStyle.SUCCESS -> {
+                    color(Color.parseColor("#43A047"))
+                    bold()
+                }
+                LogStyle.ERROR -> {
+                    color(Color.parseColor("#E53935"))
+                    bold()
+                }
             }
             binding.log.append(span)
             binding.logScroll.post { binding.logScroll.fullScroll(View.FOCUS_DOWN) }

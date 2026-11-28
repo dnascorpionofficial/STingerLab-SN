@@ -66,6 +66,17 @@
         android:padding="16dp">
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_abort"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/bulk_abort"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_reboot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

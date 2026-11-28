@@ -93,6 +93,7 @@ import scorpion.stingerlab.sn.databinding.SheetModulesRebootBinding
 import scorpion.stingerlab.sn.store.LabState
 import scorpion.stingerlab.sn.store.ModuleIcons
 import scorpion.stingerlab.sn.store.InstallActivity
+import scorpion.stingerlab.sn.store.ZipPickerActivity
 import scorpion.stingerlab.sn.store.ModuleInstaller
 import scorpion.stingerlab.sn.store.PendingReboot
 import scorpion.stingerlab.sn.store.ModuleDetailActivity
@@ -227,9 +228,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val normalText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant) }
     private val strongText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface) }
     private var shouldRefresh = false
-    private val pickZip = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) startActivity(InstallActivity.fromUri(this, uri))
-    }
     private var pickTarget: Pair<String, Boolean>? = null
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val (id, isBanner) = pickTarget ?: return@registerForActivityResult
@@ -2162,7 +2160,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.fabMarked.setOnClickListener { showMarkedActions() }
         binding.fabMarkAll.setOnClickListener { markAll() }
         binding.fabInstall.setOnClickListener {
-            pickZip.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+            startActivity(Intent(this, ZipPickerActivity::class.java))
         }
     }
 
