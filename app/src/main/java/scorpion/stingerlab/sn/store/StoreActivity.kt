@@ -65,6 +65,7 @@ class StoreActivity : AppCompatActivity() {
         NAME_DESC("name_desc", R.string.sort_name_desc),
         UPDATED("updated", R.string.sort_recently_updated),
         INSTALLED_FIRST("installed_first", R.string.sort_installed_first),
+        STARS("stars", R.string.sort_star_count),
     }
 
     private lateinit var binding: ActivityStoreBinding
@@ -294,6 +295,7 @@ class StoreActivity : AppCompatActivity() {
             Sort.NAME_DESC -> byName.reversed()
             Sort.UPDATED -> compareByDescending<StoreModule> { it.latest?.timestamp ?: 0L }.then(byName)
             Sort.INSTALLED_FIRST -> compareBy<StoreModule> { if (installedFor(it) != null) 0 else 1 }.then(byName)
+            Sort.STARS -> compareByDescending<StoreModule> { it.stars }.then(byName)
         }
     }
 

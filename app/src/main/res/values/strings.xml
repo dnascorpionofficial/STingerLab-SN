@@ -234,6 +234,7 @@
     <string name="detail_homepage">Homepage</string>
     <string name="sort_recently_updated">Recently updated</string>
     <string name="sort_installed_first">Installed first</string>
+    <string name="sort_star_count">Star count</string>
     <string name="open_homepage">Open homepage</string>
     <string name="choose_package">Choose a package</string>
     <string name="package_cancel">Cancel</string>
