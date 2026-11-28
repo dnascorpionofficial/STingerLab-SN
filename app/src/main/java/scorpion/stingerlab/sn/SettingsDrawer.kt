@@ -3,12 +3,11 @@ package scorpion.stingerlab.sn
 import android.content.SharedPreferences
 import android.view.View
 import android.widget.CompoundButton
-import androidx.appcompat.app.AppCompatDelegate
+import android.app.Activity
+import android.content.ContextWrapper
 import androidx.core.content.edit
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButtonToggleGroup
-
-private const val THEME_APPLY_DELAY_MS = 200L
 
 class DrawerCallbacks(
     val tabCount: () -> Int,
@@ -44,9 +43,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         if (!checked || mode == themeMode(prefs)) return@addOnButtonCheckedListener
         prefs.edit { putInt("theme_mode", mode) }
-        root.postDelayed({
-            if (themeMode(prefs) == mode) AppCompatDelegate.setDefaultNightMode(nightMode(mode))
-        }, THEME_APPLY_DELAY_MS)
+        root.context.findActivity()?.switchNightMode(mode)
     }
     id<View>(R.id.drawer_info).setOnClickListener { cb.onInfo() }
 
@@ -86,4 +83,13 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
     id<CompoundButton>(R.id.sw_favourite_view).bindNavPref(KEY_OPT_FAVOURITE, false) { cb.onNavMode() }
     id<CompoundButton>(R.id.sw_grid_view).bindNavPref(KEY_OPT_GRID, DEFAULT_OPT_GRID) { cb.onNavMode() }
     id<CompoundButton>(R.id.sw_disabled_mode).bindNavPref(KEY_OPT_DISABLED_MODE, false) { cb.onNavMode() }
+}
+
+private fun android.content.Context.findActivity(): Activity? {
+    var c = this
+    while (c is ContextWrapper) {
+        if (c is Activity) return c
+        c = c.baseContext
+    }
+    return null
 }

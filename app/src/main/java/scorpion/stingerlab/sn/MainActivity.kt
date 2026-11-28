@@ -366,6 +366,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         setupMenu(binding.toolbar.menu)
         setupDrawer()
+        playThemeSnapshot()
         if (savedInstanceState == null) prefs.edit {
             putBoolean(KEY_TAB_WEBUI, true)
             remove(KEY_TAB_MODE)

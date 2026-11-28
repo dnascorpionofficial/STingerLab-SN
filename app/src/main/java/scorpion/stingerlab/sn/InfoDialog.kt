@@ -2,69 +2,172 @@ package scorpion.stingerlab.sn
 
 import android.app.Activity
 import android.content.res.ColorStateList
-import android.transition.ChangeBounds
-import android.transition.TransitionManager
+import android.graphics.Canvas
+import android.util.TypedValue
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import scorpion.stingerlab.sn.databinding.DialogInfoBinding
-import scorpion.stingerlab.sn.databinding.ItemInfoCardBinding
 import scorpion.stingerlab.sn.databinding.ItemInfoHeaderBinding
 import scorpion.stingerlab.sn.databinding.ItemInfoNoteBinding
 import scorpion.stingerlab.sn.databinding.ItemInfoRowBinding
+import scorpion.stingerlab.sn.databinding.ItemInfoTitleBinding
+
+private sealed interface InfoItem {
+    object Title : InfoItem
+    class Header(val title: Int) : InfoItem
+    class Note(val body: Int) : InfoItem
+    class Row(
+        val title: Int,
+        val body: Int,
+        val icon: Int,
+        val tint: Int,
+        val tagBg: Int,
+        val tagFg: Int,
+    ) : InfoItem
+}
+
+private const val TYPE_TITLE = 0
+private const val TYPE_HEADER = 1
+private const val TYPE_NOTE = 2
+private const val TYPE_ROW = 3
+private const val PAYLOAD_TOGGLE = "toggle"
+private const val INFO_LIST_HEIGHT_FRACTION = 0.62f
+
+private class InfoAdapter(
+    private val items: List<InfoItem>,
+    private val neutral: Int,
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    private val expanded = HashSet<Int>()
+
+    fun isRowAt(position: Int) = items.getOrNull(position) is InfoItem.Row
+
+    override fun getItemCount() = items.size
+
+    override fun getItemViewType(position: Int) = when (items[position]) {
+        InfoItem.Title -> TYPE_TITLE
+        is InfoItem.Header -> TYPE_HEADER
+        is InfoItem.Note -> TYPE_NOTE
+        is InfoItem.Row -> TYPE_ROW
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return when (viewType) {
+            TYPE_TITLE -> Simple(ItemInfoTitleBinding.inflate(inflater, parent, false).root)
+            TYPE_HEADER -> Simple(ItemInfoHeaderBinding.inflate(inflater, parent, false).root)
+            TYPE_NOTE -> Simple(ItemInfoNoteBinding.inflate(inflater, parent, false).root)
+            else -> RowHolder(ItemInfoRowBinding.inflate(inflater, parent, false))
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (val item = items[position]) {
+            is InfoItem.Header -> (holder.itemView as android.widget.TextView).setText(item.title)
+            is InfoItem.Note -> (holder.itemView as android.widget.TextView).setText(item.body)
+            is InfoItem.Row -> (holder as RowHolder).bind(item, expanded.contains(position), animate = false)
+            else -> Unit
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && holder is RowHolder) {
+            holder.setExpanded(expanded.contains(position), animate = true)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
+    private class Simple(view: View) : RecyclerView.ViewHolder(view)
+
+    private inner class RowHolder(val b: ItemInfoRowBinding) : RecyclerView.ViewHolder(b.root) {
+        private val defaultTitleColor = b.title.currentTextColor
+        private val defaultTitleSizePx = b.title.textSize
+        private val defaultBodyStart = (b.body.layoutParams as ViewGroup.MarginLayoutParams).marginStart
+
+        init {
+            b.root.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+                if (!expanded.add(pos)) expanded.remove(pos)
+                notifyItemChanged(pos, PAYLOAD_TOGGLE)
+            }
+        }
+
+        fun bind(item: InfoItem.Row, open: Boolean, animate: Boolean) {
+            val d = b.root.resources.displayMetrics.density
+            b.title.setText(item.title)
+            b.body.setText(item.body)
+            if (item.tagBg != 0) {
+                b.title.setBackgroundResource(R.drawable.bg_tag_pill)
+                b.title.backgroundTintList = ColorStateList.valueOf(item.tagBg)
+                b.title.setTextColor(item.tagFg)
+                b.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                b.title.setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+            } else {
+                b.title.background = null
+                b.title.backgroundTintList = null
+                b.title.setTextColor(defaultTitleColor)
+                b.title.setTextSize(TypedValue.COMPLEX_UNIT_PX, defaultTitleSizePx)
+                b.title.setPadding(0, 0, 0, 0)
+            }
+            val bodyLp = b.body.layoutParams as ViewGroup.MarginLayoutParams
+            if (item.icon != 0) {
+                b.icon.isVisible = true
+                b.icon.setImageResource(item.icon)
+                b.icon.imageTintList = ColorStateList.valueOf(item.tint)
+                bodyLp.marginStart = defaultBodyStart
+            } else {
+                b.icon.isVisible = false
+                bodyLp.marginStart = 0
+            }
+            b.body.layoutParams = bodyLp
+            setExpanded(open, animate)
+        }
+
+        fun setExpanded(open: Boolean, animate: Boolean) {
+            b.body.isVisible = open
+            val target = if (open) 180f else 0f
+            b.chevron.animate().cancel()
+            if (animate) b.chevron.animate().rotation(target).setDuration(160).start() else b.chevron.rotation = target
+        }
+    }
+}
+
+private class InfoDividers(private val adapter: InfoAdapter, private val divider: android.graphics.drawable.Drawable) :
+    RecyclerView.ItemDecoration() {
+    override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        for (i in 0 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            val pos = parent.getChildAdapterPosition(child)
+            if (pos <= 0 || !adapter.isRowAt(pos) || !adapter.isRowAt(pos - 1)) continue
+            val top = child.top + child.translationY.toInt()
+            divider.setBounds(child.left, top, child.right, top + divider.intrinsicHeight.coerceAtLeast(1))
+            divider.alpha = (child.alpha * 255).toInt()
+            divider.draw(c)
+        }
+    }
+}
 
 fun Activity.showInfoDialog(anchor: View) {
-    val dialog = DialogInfoBinding.inflate(layoutInflater)
     val neutral = MaterialColors.getColor(anchor, com.google.android.material.R.attr.colorOnSurfaceVariant)
     val primary = ContextCompat.getColor(this, R.color.accent)
     val red = ContextCompat.getColor(this, R.color.status_red)
-    var card: LinearLayout? = null
+    val items = ArrayList<InfoItem>(80)
+    items.add(InfoItem.Title)
 
-    fun header(title: Int) {
-        val h = ItemInfoHeaderBinding.inflate(layoutInflater, dialog.content, false)
-        h.root.setText(title)
-        dialog.content.addView(h.root)
-        card = null
-    }
-    fun note(body: Int) {
-        val n = ItemInfoNoteBinding.inflate(layoutInflater, dialog.content, false)
-        n.root.setText(body)
-        dialog.content.addView(n.root)
-    }
+    fun header(title: Int) { items.add(InfoItem.Header(title)) }
+    fun note(body: Int) { items.add(InfoItem.Note(body)) }
     fun row(title: Int, body: Int, icon: Int = 0, tint: Int = neutral, tagBg: Int = 0, tagFg: Int = 0) {
-        val group = card ?: ItemInfoCardBinding.inflate(layoutInflater, dialog.content, false).root.also {
-            dialog.content.addView(it)
-            card = it
-        }
-        val r = ItemInfoRowBinding.inflate(layoutInflater, group, false)
-        val d = resources.displayMetrics.density
-        r.title.setText(title)
-        r.body.setText(body)
-        if (tagBg != 0) {
-            r.title.setBackgroundResource(R.drawable.bg_tag_pill)
-            r.title.backgroundTintList = ColorStateList.valueOf(tagBg)
-            r.title.setTextColor(tagFg)
-            r.title.textSize = 11f
-            r.title.setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
-        }
-        if (icon != 0) {
-            r.icon.setImageResource(icon)
-            r.icon.imageTintList = ColorStateList.valueOf(tint)
-        } else {
-            r.icon.isVisible = false
-            (r.body.layoutParams as ViewGroup.MarginLayoutParams).marginStart = 0
-        }
-        r.root.setOnClickListener {
-            val open = !r.body.isVisible
-            TransitionManager.beginDelayedTransition(dialog.content, ChangeBounds().setDuration(160))
-            r.body.isVisible = open
-            r.chevron.animate().rotation(if (open) 180f else 0f).setDuration(160).start()
-        }
-        group.addView(r.root)
+        items.add(InfoItem.Row(title, body, icon, tint, tagBg, tagFg))
     }
 
     header(R.string.info_section_navigation)
@@ -137,8 +240,26 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.tag_hosts, R.string.info_tag_hosts_body, tagBg = ContextCompat.getColor(this, R.color.tag_hosts_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
     row(R.string.tag_susfs, R.string.info_tag_susfs_body, tagBg = ContextCompat.getColor(this, R.color.tag_susfs_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
 
+    val binding = DialogInfoBinding.inflate(layoutInflater)
+    val adapter = InfoAdapter(items, neutral)
+    binding.list.apply {
+        layoutManager = LinearLayoutManager(this@showInfoDialog)
+        this.adapter = adapter
+        setHasFixedSize(false)
+        itemAnimator = DefaultItemAnimator().apply {
+            supportsChangeAnimations = false
+            moveDuration = 160
+        }
+        ContextCompat.getDrawable(this@showInfoDialog, R.drawable.divider_info)?.let {
+            addItemDecoration(InfoDividers(adapter, it))
+        }
+        layoutParams = layoutParams.also {
+            it.height = (resources.displayMetrics.heightPixels * INFO_LIST_HEIGHT_FRACTION).toInt()
+        }
+    }
+
     MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
-        .setView(dialog.root)
+        .setView(binding.root)
         .setPositiveButton(R.string.info_close, null)
         .showBlurred(this)
 }
