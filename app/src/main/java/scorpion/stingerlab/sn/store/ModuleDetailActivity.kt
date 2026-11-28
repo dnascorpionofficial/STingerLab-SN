@@ -21,7 +21,9 @@ import com.topjohnwu.superuser.Shell
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.ChangelogHtml
+import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.ModuleUpdateChecker
+import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.changelogWebView
 import scorpion.stingerlab.sn.databinding.ActivityModuleDetailBinding
@@ -138,8 +140,12 @@ class ModuleDetailActivity : AppCompatActivity() {
         val desc = (st?.description?.takeIf { it.isNotEmpty() } ?: inst?.description).orEmpty()
         binding.desc.text = desc
         binding.desc.isVisible = desc.isNotEmpty()
+        val iconsOn = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getBoolean(KEY_OPT_ICONS, true)
+        binding.icon.isVisible = iconsOn
         val localIcon = moduleIcon
-        if (localIcon != null) {
+        if (!iconsOn) {
+            binding.icon.tag = null
+        } else if (localIcon != null) {
             binding.icon.tag = null
             binding.icon.setImageBitmap(localIcon)
         } else {

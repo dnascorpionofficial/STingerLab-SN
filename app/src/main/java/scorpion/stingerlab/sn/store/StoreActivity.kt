@@ -33,6 +33,7 @@ import scorpion.stingerlab.sn.TITLE_NAME_SCALE
 import scorpion.stingerlab.sn.TITLE_VERSION_SCALE
 import scorpion.stingerlab.sn.NavItem
 import scorpion.stingerlab.sn.NavTab
+import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.TabSwipe
@@ -78,6 +79,7 @@ class StoreActivity : AppCompatActivity() {
     private var filter = Filter.ALL
     private var sort = Sort.NAME_ASC
     private var loaded = false
+    private var iconsOn = true
     private var filterCount = 0
     private var tabs: List<NavTab> = emptyList()
     private var leaving = false
@@ -189,6 +191,11 @@ class StoreActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val icons = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getBoolean(KEY_OPT_ICONS, true)
+        if (icons != iconsOn) {
+            iconsOn = icons
+            adapter.notifyDataSetChanged()
+        }
         if (loaded && LabState.modulesChanged) loadInstalled() else if (loaded) pushNavCounts()
     }
 
@@ -433,14 +440,16 @@ class StoreActivity : AppCompatActivity() {
             b.meta.text = listOfNotNull(ver, m.author.ifEmpty { null }).joinToString(" \u00b7 ")
             b.desc.text = m.description
             b.desc.isVisible = m.description.isNotEmpty()
-            val placeholder = ModuleIcons.placeholder(cur?.hasWebUI ?: m.webui ?: false)
-            b.icon.isVisible = true
+            b.iconFrame.isVisible = iconsOn
             b.icon.tag = null
-            b.icon.setImageResource(placeholder)
-            if (m.icon.isNotEmpty()) {
-                IconLoader.load(b.icon, m.icon, placeholder)
-            } else if (cur != null) {
-                showLocalIcon(b, cur.id)
+            if (iconsOn) {
+                val placeholder = ModuleIcons.placeholder(cur?.hasWebUI ?: m.webui ?: false)
+                b.icon.setImageResource(placeholder)
+                if (m.icon.isNotEmpty()) {
+                    IconLoader.load(b.icon, m.icon, placeholder)
+                } else if (cur != null) {
+                    showLocalIcon(b, cur.id)
+                }
             }
             b.stars.isVisible = m.stars > 0
             if (m.stars > 0) b.stars.text = NumberFormat.getIntegerInstance().format(m.stars)
