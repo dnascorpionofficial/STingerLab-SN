@@ -2,7 +2,6 @@ package scorpion.stingerlab.sn
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Color
 import android.text.TextUtils
 import android.view.View
@@ -330,6 +329,6 @@ fun changelogWebView(context: Context, height: Int, scrollable: Boolean): WebVie
 
 fun WebView.loadChangelog(body: String, title: String = "") {
     val textColor = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE)
-    val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    val dark = context.isNightMode()
     loadDataWithBaseURL("https://github.com/", changelogPage(body, title, textColor, dark), "text/html", "utf-8", null)
 }

@@ -8,6 +8,8 @@ import androidx.core.content.edit
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButtonToggleGroup
 
+private const val THEME_APPLY_DELAY_MS = 200L
+
 class DrawerCallbacks(
     val tabCount: () -> Int,
     val onTabsFull: () -> Unit,
@@ -42,7 +44,9 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         if (!checked || mode == themeMode(prefs)) return@addOnButtonCheckedListener
         prefs.edit { putInt("theme_mode", mode) }
-        AppCompatDelegate.setDefaultNightMode(nightMode(mode))
+        root.postDelayed({
+            if (themeMode(prefs) == mode) AppCompatDelegate.setDefaultNightMode(nightMode(mode))
+        }, THEME_APPLY_DELAY_MS)
     }
     id<View>(R.id.drawer_info).setOnClickListener { cb.onInfo() }
 

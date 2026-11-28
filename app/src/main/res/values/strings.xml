@@ -249,7 +249,6 @@
     <string name="detail_license">License</string>
     <string name="detail_category">Category</string>
     <string name="detail_repository">Repository</string>
-    <string name="detail_homepage">Homepage</string>
     <string name="sort_recently_updated">Recently updated</string>
     <string name="sort_installed_first">Installed first</string>
     <string name="sort_star_count">Star count</string>

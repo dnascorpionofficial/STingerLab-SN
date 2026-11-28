@@ -16,13 +16,10 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.Shader
-import android.os.Build
 import android.os.SystemClock
 import android.os.Bundle
 import android.os.Looper
 import android.animation.ValueAnimator
-import android.transition.AutoTransition
-import android.transition.TransitionManager
 import android.text.style.RelativeSizeSpan
 import android.view.animation.LinearInterpolator
 import android.view.LayoutInflater
@@ -31,8 +28,6 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.widget.CompoundButton
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -45,9 +40,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -75,12 +68,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import com.topjohnwu.superuser.nio.FileSystemManager
 import scorpion.stingerlab.sn.databinding.ActivityMainBinding
-import scorpion.stingerlab.sn.databinding.DialogInfoBinding
-import scorpion.stingerlab.sn.databinding.ItemInfoCardBinding
-import scorpion.stingerlab.sn.databinding.ItemInfoHeaderBinding
-import scorpion.stingerlab.sn.databinding.ItemInfoNoteBinding
 import scorpion.stingerlab.sn.databinding.ItemGridModuleBinding
-import scorpion.stingerlab.sn.databinding.ItemInfoRowBinding
 import scorpion.stingerlab.sn.databinding.ItemModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModulePickBinding
 import scorpion.stingerlab.sn.databinding.ItemPowerRowBinding
@@ -101,6 +89,7 @@ import scorpion.stingerlab.sn.store.AssetPicker
 import scorpion.stingerlab.sn.store.InstalledModules
 import scorpion.stingerlab.sn.store.RepoStore
 import scorpion.stingerlab.sn.store.StoreActivity
+import scorpion.stingerlab.sn.store.StorePrefetch
 import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.StoreVersion
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -142,6 +131,7 @@ private const val BANNER_INK_DARK = 0xFF121212.toInt()
 private const val BUSY_SCRIM = 0.55f
 private const val REBOOT_CMD = "svc power reboot || reboot"
 private const val MAX_VISIBLE_MODULES = 5
+private const val STORE_OPEN_DELAY_MS = 160L
 private const val MODULE_ROW_HEIGHT_DP = 60
 private const val SOFT_REBOOT_CMD = "setprop ctl.restart zygote || killall zygote"
 
@@ -291,10 +281,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        enableClearEdgeToEdge()
 
         super.onCreate(savedInstanceState)
 
@@ -329,14 +316,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
         binding.toolbar.inflateMenu(R.menu.main_menu)
-        binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
-        binding.toolbar.setNavigationContentDescription(R.string.open_menu)
-        binding.toolbar.children.filterIsInstance<ImageButton>().firstOrNull()?.let { nav ->
-            val d = resources.displayMetrics.density
-            nav.minimumWidth = (48 * d).toInt()
-            nav.setPaddingRelative((8 * d).toInt(), nav.paddingTop, 0, nav.paddingBottom)
-        }
-        binding.toolbar.setNavigationOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
+        binding.toolbar.setDrawerButton(binding.drawer)
         setRootUi(false)
         onBackPressedDispatcher.addCallback(this, markBack)
         onBackPressedDispatcher.addCallback(this, searchBack)
@@ -494,6 +474,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun blurTargets(): List<View> = listOf(binding.swipeRefresh, binding.bottomNav)
 
+    private fun showSheet(dialog: BottomSheetDialog, root: View) {
+        dialog.setContentView(root)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.showBlurred(this, blurTargets())
+    }
+
     private class PowerOption(val icon: Int, val label: Int, val desc: Int, val run: () -> Unit)
 
     private fun showPowerSheet() {
@@ -530,10 +517,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
             sheet.list.addView(row.root)
         }
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.showBlurred(this, blurTargets())
+        showSheet(dialog, sheet.root)
     }
 
     private class PickModule(val id: String, val name: String, val disabled: Boolean)
@@ -659,15 +643,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun setupDrawer() {
-        binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
-            override fun onDrawerOpened(drawerView: View) {
-                drawerBack.isEnabled = true
-            }
-
-            override fun onDrawerClosed(drawerView: View) {
-                drawerBack.isEnabled = false
-            }
-        })
+        binding.drawer.enableBackWhileOpen(drawerBack)
         bindSettingsDrawer(
             binding.root, prefs,
             DrawerCallbacks(
@@ -690,15 +666,23 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.toolbar.menu.findItem(R.id.update)?.isVisible = visible
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) titleAnim?.resume() else titleAnim?.pause()
+    }
+
     override fun onPause() {
         super.onPause()
+        binding.bottomNav.backdropPaused = true
         titleAnim?.pause()
     }
 
     override fun onResume() {
         super.onResume()
+        binding.bottomNav.backdropPaused = false
         titleAnim?.resume()
         openingStore = false
+        App.handler.postDelayed({ StorePrefetch.warm() }, 600)
         val axis = TabAxis.consume()
         if (axis != 0) binding.tabContent.axisEnter(axis) else binding.tabContent.axisReset()
         val savedTab = prefs.getBoolean(KEY_TAB_WEBUI, true)
@@ -1042,10 +1026,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
             group.addView(row.root)
         }
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.showBlurred(this, blurTargets())
+        showSheet(dialog, sheet.root)
     }
 
     private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: Int): LinearLayout {
@@ -1291,10 +1272,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
 
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.showBlurred(this, blurTargets())
+        showSheet(dialog, sheet.root)
     }
 
     private fun addToHomeScreen(item: Module) {
@@ -1664,10 +1642,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (item.removing) action(R.drawable.ic_undo, R.string.uninstall_cancel) { cancelUninstall(listOf(item)) }
         action(R.drawable.ic_check, R.string.mark) { toggleMark(item.id) }
 
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.showBlurred(this, blurTargets())
+        showSheet(dialog, sheet.root)
     }
 
     private fun showMarkedActions() {
@@ -1698,10 +1673,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (!inFavourites && mods.any { it.id in favouriteIds }) action(R.drawable.ic_star_outline, R.string.unmark_favourites) { unmarkFavourites() }
         action(R.drawable.ic_close, R.string.clear_marks) { clearMarks() }
 
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.showBlurred(this, blurTargets())
+        showSheet(dialog, sheet.root)
     }
 
     private fun setMarkedEnabled(mods: List<Module>, enable: Boolean) {
@@ -1882,8 +1854,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         openingStore = true
         TabAxis.incoming = direction
         binding.tabContent.axisExit(direction)
-        startActivity(Intent(this, StoreActivity::class.java))
-        fadeTransition()
+        App.handler.postDelayed({
+            startActivity(Intent(this, StoreActivity::class.java))
+            fadeTransition()
+        }, STORE_OPEN_DELAY_MS)
     }
 
     private fun showNavItems() {
@@ -1943,7 +1917,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
         binding.bottomNav.setOnItemSelectedListener {
-            val id = it.itemId
+            val id = it.id
             if (suppressNav) return@setOnItemSelectedListener true
             when (id) {
                 R.id.nav_store -> {

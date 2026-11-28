@@ -2,13 +2,13 @@ package scorpion.stingerlab.sn
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,15 +20,30 @@ import scorpion.stingerlab.sn.databinding.ActivityFileBrowserBinding
 import scorpion.stingerlab.sn.databinding.ItemFileBinding
 import java.io.File
 
-private class Entry(val name: String, val path: String, val directory: Boolean, val size: Long)
+internal class FileEntry(val name: String, val path: String, val directory: Boolean, val size: Long)
 
-private class FileAdapter(private val onClick: (Entry) -> Unit) : RecyclerView.Adapter<FileAdapter.Holder>() {
-    private var items: List<Entry> = emptyList()
+internal fun File.toEntry(): FileEntry {
+    val directory = isDirectory
+    return FileEntry(name, path, directory, if (directory) 0L else length())
+}
+
+internal fun Iterable<FileEntry>.sortedForListing(): List<FileEntry> =
+    sortedWith(compareByDescending<FileEntry> { it.directory }.thenBy { it.name.lowercase() })
+
+internal fun bindFileEntry(entry: FileEntry, icon: ImageView, name: TextView, meta: TextView) {
+    icon.setImageResource(if (entry.directory) R.drawable.ic_folder else R.drawable.ic_file)
+    name.text = entry.name
+    meta.isVisible = !entry.directory
+    if (!entry.directory) meta.text = Formatter.formatShortFileSize(meta.context, entry.size)
+}
+
+private class FileAdapter(private val onClick: (FileEntry) -> Unit) : RecyclerView.Adapter<FileAdapter.Holder>() {
+    private var items: List<FileEntry> = emptyList()
 
     class Holder(val binding: ItemFileBinding) : RecyclerView.ViewHolder(binding.root)
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submit(list: List<Entry>) {
+    fun submit(list: List<FileEntry>) {
         items = list
         notifyDataSetChanged()
     }
@@ -40,12 +55,7 @@ private class FileAdapter(private val onClick: (Entry) -> Unit) : RecyclerView.A
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val entry = items[position]
-        holder.binding.icon.setImageResource(if (entry.directory) R.drawable.ic_folder else R.drawable.ic_file)
-        holder.binding.name.text = entry.name
-        holder.binding.meta.isVisible = !entry.directory
-        if (!entry.directory) {
-            holder.binding.meta.text = Formatter.formatShortFileSize(holder.itemView.context, entry.size)
-        }
+        bindFileEntry(entry, holder.binding.icon, holder.binding.name, holder.binding.meta)
         holder.itemView.setOnClickListener { onClick(entry) }
     }
 }
@@ -64,10 +74,7 @@ class FileBrowserActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        enableClearEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityFileBrowserBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -89,9 +96,7 @@ class FileBrowserActivity : AppCompatActivity(), FileSystemService.Listener {
             ?.takeIf { !it.contains("..") && (it == rootPath || it.startsWith("$rootPath/")) }
             ?.let { currentPath = it }
 
-        binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
-        binding.toolbar.setNavigationContentDescription(R.string.navigate_back)
-        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.toolbar.setBackButton(this)
         binding.list.adapter = adapter
         onBackPressedDispatcher.addCallback(this, upCallback)
         updateTitle()
@@ -138,7 +143,7 @@ class FileBrowserActivity : AppCompatActivity(), FileSystemService.Listener {
         load(currentPath)
     }
 
-    private fun open(entry: Entry) {
+    private fun open(entry: FileEntry) {
         if (entry.directory) {
             currentPath = entry.path
             updateTitle()
@@ -156,10 +161,7 @@ class FileBrowserActivity : AppCompatActivity(), FileSystemService.Listener {
         val manager = fs ?: return
         App.executor.submit {
             val entries = try {
-                manager.getFile(path).listFiles().orEmpty().map { file ->
-                    val directory = file.isDirectory
-                    Entry(file.name, file.path, directory, if (directory) 0L else file.length())
-                }.sortedWith(compareByDescending<Entry> { it.directory }.thenBy { it.name.lowercase() })
+                manager.getFile(path).listFiles().orEmpty().map { it.toEntry() }.sortedForListing()
             } catch (e: Exception) {
                 null
             }

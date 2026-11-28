@@ -82,20 +82,10 @@ public final class RemoteFsPathHandler implements WebViewAssetLoader.PathHandler
             if (mOnInsetsRequestedListener != null) {
                 mOnInsetsRequestedListener.onInsetsRequested(true);
             }
-            String css = mInsetsSupplier.get().getCss();
-            return new WebResourceResponse(
-                "text/css",
-                "utf-8",
-                new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8))
-            );
+            return cssResponse(mInsetsSupplier.get().getCss());
         }
         if ("internal/colors.css".equals(path)) {
-            String css = MonetColorsProvider.INSTANCE.getColorsCss();
-            return new WebResourceResponse(
-                "text/css",
-                "utf-8",
-                new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8))
-            );
+            return cssResponse(MonetColorsProvider.INSTANCE.getColorsCss());
         }
         try {
             File file = getCanonicalFileIfChild(mDirectory, path);
@@ -112,6 +102,14 @@ public final class RemoteFsPathHandler implements WebViewAssetLoader.PathHandler
             Log.e(TAG, "Error opening the requested path: " + path, e);
         }
         return new WebResourceResponse(null, null, null);
+    }
+
+    private static WebResourceResponse cssResponse(@NonNull String css) {
+        return new WebResourceResponse(
+            "text/css",
+            "utf-8",
+            new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8))
+        );
     }
 
     private static String getCanonicalDirPath(@NonNull File file) throws IOException {

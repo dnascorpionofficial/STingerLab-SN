@@ -1,13 +1,10 @@
 package scorpion.stingerlab.sn.store
 
 import android.annotation.SuppressLint
-import android.os.Build
 import android.os.Bundle
-import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,7 +13,13 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.topjohnwu.superuser.nio.FileSystemManager
 import scorpion.stingerlab.sn.App
+import scorpion.stingerlab.sn.setBackButton
+import scorpion.stingerlab.sn.enableClearEdgeToEdge
 import scorpion.stingerlab.sn.FileSystemService
+import scorpion.stingerlab.sn.FileEntry
+import scorpion.stingerlab.sn.bindFileEntry
+import scorpion.stingerlab.sn.sortedForListing
+import scorpion.stingerlab.sn.toEntry
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.databinding.ActivityZipPickerBinding
 import scorpion.stingerlab.sn.databinding.ItemZipBinding
@@ -24,15 +27,13 @@ import java.io.File
 
 class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
 
-    private class Entry(val name: String, val path: String, val directory: Boolean, val size: Long)
-
     private inner class Adapter : RecyclerView.Adapter<Adapter.Holder>() {
-        private var items: List<Entry> = emptyList()
+        private var items: List<FileEntry> = emptyList()
 
         inner class Holder(val binding: ItemZipBinding) : RecyclerView.ViewHolder(binding.root)
 
         @SuppressLint("NotifyDataSetChanged")
-        fun submit(list: List<Entry>) {
+        fun submit(list: List<FileEntry>) {
             items = list
             notifyDataSetChanged()
         }
@@ -45,10 +46,7 @@ class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val entry = items[position]
             val b = holder.binding
-            b.icon.setImageResource(if (entry.directory) R.drawable.ic_folder else R.drawable.ic_file)
-            b.name.text = entry.name
-            b.meta.isVisible = !entry.directory
-            if (!entry.directory) b.meta.text = Formatter.formatShortFileSize(holder.itemView.context, entry.size)
+            bindFileEntry(entry, b.icon, b.name, b.meta)
             b.check.isVisible = !entry.directory
             b.check.isChecked = entry.path in selected
             holder.itemView.setOnClickListener {
@@ -80,10 +78,7 @@ class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        enableClearEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityZipPickerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -97,9 +92,7 @@ class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
                 ?.let { currentPath = it }
             state.getStringArrayList(STATE_SELECTED)?.let { selected.addAll(it) }
         }
-        binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
-        binding.toolbar.setNavigationContentDescription(R.string.navigate_back)
-        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.toolbar.setBackButton(this)
         binding.list.adapter = adapter
         binding.btnInstall.setOnClickListener {
             if (selected.isEmpty()) return@setOnClickListener
@@ -163,11 +156,8 @@ class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
                 if (!dir.isDirectory) throw java.io.IOException("Not a directory")
                 dir.listFiles().orEmpty()
                     .filter { !it.name.startsWith(".") && (it.isDirectory || it.name.endsWith(".zip", ignoreCase = true)) }
-                    .map { file ->
-                        val directory = file.isDirectory
-                        Entry(file.name, file.path, directory, if (directory) 0L else file.length())
-                    }
-                    .sortedWith(compareByDescending<Entry> { it.directory }.thenBy { it.name.lowercase() })
+                    .map { it.toEntry() }
+                    .sortedForListing()
             } catch (e: Exception) {
                 null
             }

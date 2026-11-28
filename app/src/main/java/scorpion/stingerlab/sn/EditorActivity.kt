@@ -3,7 +3,6 @@ package scorpion.stingerlab.sn
 import android.content.res.Configuration
 import android.graphics.Color
 import android.view.inputmethod.EditorInfo
-import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.Spanned
@@ -12,7 +11,6 @@ import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -103,10 +101,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        enableClearEdgeToEdge()
         super.onCreate(savedInstanceState)
         night = isNightMode()
 
@@ -499,9 +494,6 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         for (span in editable.getSpans(0, editable.length, CurrentMatchSpan::class.java)) editable.removeSpan(span)
     }
 
-    private fun isDark(): Boolean =
-        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-
     private fun colorFor(kind: TokenKind, dark: Boolean): Int = when (kind) {
         TokenKind.COMMENT -> Color.parseColor(if (dark) "#7F848E" else "#6A737D")
         TokenKind.STRING -> Color.parseColor(if (dark) "#98C379" else "#0B7A3E")
@@ -568,7 +560,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
             to = (visibleTo + WINDOW_MARGIN).coerceAtMost(editable.length)
         }
         clearSpans(editable)
-        val dark = isDark()
+        val dark = isNightMode()
         var index = firstTokenIndex(from)
         while (index < tokens.size) {
             val token = tokens[index]

@@ -3,7 +3,6 @@ package scorpion.stingerlab.sn.store
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Bundle
 import android.text.format.Formatter
 import android.text.style.RelativeSizeSpan
@@ -11,9 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.widget.ImageButton
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.text.buildSpannedString
@@ -21,11 +18,9 @@ import androidx.core.text.inSpans
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.RecyclerView
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -34,6 +29,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import scorpion.stingerlab.sn.App
+import scorpion.stingerlab.sn.enableBackWhileOpen
+import scorpion.stingerlab.sn.setDrawerButton
+import scorpion.stingerlab.sn.enableClearEdgeToEdge
 import scorpion.stingerlab.sn.CenteredSizeSpan
 import scorpion.stingerlab.sn.TITLE_NAME_SCALE
 import scorpion.stingerlab.sn.TITLE_VERSION_SCALE
@@ -81,9 +79,6 @@ class StoreActivity : AppCompatActivity() {
 
     private companion object {
         const val ENTER_FALLBACK_MS = 220L
-
-        @Volatile
-        var installedMemo: Map<String, InstalledModule>? = null
     }
 
     private lateinit var binding: ActivityStoreBinding
@@ -96,6 +91,7 @@ class StoreActivity : AppCompatActivity() {
     private var filter = Filter.ALL
     private var sort = Sort.NAME_ASC
     private var loaded = false
+    private var noRepos = RepoStore.repos().none { it.enabled }
     private var iconsOn = true
     private var filterCount = 0
     private var tabs: List<NavTab> = emptyList()
@@ -109,10 +105,7 @@ class StoreActivity : AppCompatActivity() {
     private val tabSwipe by lazy { TabSwipe(this, binding.swipe, enabled = { !binding.drawer.isDrawerOpen(GravityCompat.START) }, onSwipe = ::onTabSwipe) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        enableClearEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityStoreBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -122,14 +115,7 @@ class StoreActivity : AppCompatActivity() {
             inSpans(CenteredSizeSpan(TITLE_VERSION_SCALE, TITLE_NAME_SCALE)) { append(UpdateChecker.installedLabel()) }
         }
         binding.toolbar.inflateMenu(R.menu.store_menu)
-        binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
-        binding.toolbar.setNavigationContentDescription(R.string.open_menu)
-        binding.toolbar.children.filterIsInstance<ImageButton>().firstOrNull()?.let { nav ->
-            val d = resources.displayMetrics.density
-            nav.minimumWidth = (48 * d).toInt()
-            nav.setPaddingRelative((8 * d).toInt(), nav.paddingTop, 0, nav.paddingBottom)
-        }
-        binding.toolbar.setNavigationOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
+        binding.toolbar.setDrawerButton(binding.drawer)
         onBackPressedDispatcher.addCallback(this, drawerBack)
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
@@ -187,25 +173,17 @@ class StoreActivity : AppCompatActivity() {
         binding.bottomNav.attachContent(binding.tabContent, listOf(binding.list), listOf(binding.empty))
         binding.bottomNav.selectedItemId = R.id.nav_store
         binding.bottomNav.setOnItemSelectedListener {
-            if (it.itemId == R.id.nav_store) {
+            if (it.id == R.id.nav_store) {
                 true
             } else {
-                prefs.selectTab(it.itemId)
+                prefs.selectTab(it.id)
                 leave(1)
                 false
             }
         }
         binding.bottomNav.setOnItemReselectedListener { if (!settingTabs) binding.list.smoothScrollToPosition(0) }
 
-        binding.drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
-            override fun onDrawerOpened(drawerView: View) {
-                drawerBack.isEnabled = true
-            }
-
-            override fun onDrawerClosed(drawerView: View) {
-                drawerBack.isEnabled = false
-            }
-        })
+        binding.drawer.enableBackWhileOpen(drawerBack)
         bindSettingsDrawer(
             binding.root, prefs,
             DrawerCallbacks(
@@ -226,12 +204,8 @@ class StoreActivity : AppCompatActivity() {
         )
 
         iconsOn = prefs.getBoolean(KEY_OPT_ICONS, true)
-        installedMemo?.let { installed = it }
-        try {
-            RepoStore.cachedAll()?.let { catalog = it }
-        } catch (e: Throwable) {
-            catalog = emptyList()
-        }
+        StorePrefetch.installed?.let { installed = it }
+        StorePrefetch.catalog?.let { catalog = it }
         if (catalog.isNotEmpty()) applyFilter()
 
         val axis = TabAxis.consume()
@@ -281,39 +255,52 @@ class StoreActivity : AppCompatActivity() {
         leave(direction)
     }
 
+    override fun onPause() {
+        super.onPause()
+        binding.bottomNav.backdropPaused = true
+    }
+
     override fun onResume() {
         super.onResume()
+        binding.bottomNav.backdropPaused = false
         syncIcons()
         if (loaded && LabState.modulesChanged) loadInstalled() else if (loaded) pushNavCounts()
     }
 
     private fun load(spinner: Boolean = true) {
+        noRepos = RepoStore.repos().none { it.enabled }
         if (spinner) binding.swipe.isRefreshing = true else binding.refreshBar.show()
         App.executor.execute {
-            val inst = readInstalled()
             if (!loaded && catalog.isEmpty()) {
                 RepoStore.cachedAll()?.let { snapshot ->
                     runOnUiThread {
                         if (isFinishing || isDestroyed || loaded) return@runOnUiThread
                         catalog = snapshot
-                        installed = inst
                         localIcons.clear()
                         applyFilter()
                     }
                 }
             }
+            val inst = readInstalled()
             val result = RepoStore.loadAll()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
+                val changed = result.modules != catalog || inst != installed
                 loaded = true
                 binding.refreshBar.hide()
+                StorePrefetch.catalog = result.modules
                 catalog = result.modules
                 installed = inst
-                localIcons.clear()
                 binding.swipe.isRefreshing = false
                 if (result.failed > 0) showToast(this, R.string.store_load_failed)
                 else if (result.cached) showToast(this, R.string.store_cached)
-                applyFilter()
+                if (changed) {
+                    localIcons.clear()
+                    applyFilter()
+                } else {
+                    updateEmptyState()
+                    if (!entered) playEnter()
+                }
             }
         }
     }
@@ -331,7 +318,7 @@ class StoreActivity : AppCompatActivity() {
     }
 
     private fun readInstalled(): Map<String, InstalledModule> = try {
-        InstalledModules.read().associateBy { it.key }.also { installedMemo = it }
+        InstalledModules.read().associateBy { it.key }.also { StorePrefetch.installed = it }
     } catch (e: Throwable) {
         emptyMap()
     }
@@ -366,12 +353,15 @@ class StoreActivity : AppCompatActivity() {
         binding.chipUpdates.text = getString(R.string.store_filter_updates) + if (filter == Filter.UPDATES) count else ""
         adapter.notifyDataSetChanged()
         pushNavCounts()
-        val noRepos = RepoStore.repos().none { it.enabled }
+        updateEmptyState()
+        if (!entered && (catalog.isNotEmpty() || loaded)) playEnter()
+    }
+
+    private fun updateEmptyState() {
         binding.empty.isVisible = loaded && shown.isEmpty()
         binding.emptyTitle.setText(if (noRepos) R.string.store_empty_title else R.string.store_no_results)
         binding.emptyMessage.isVisible = noRepos
         binding.btnAdd.isVisible = noRepos
-        if (!entered && (catalog.isNotEmpty() || loaded)) playEnter()
     }
 
     private fun pushNavCounts() {
@@ -483,7 +473,12 @@ class StoreActivity : AppCompatActivity() {
             }
         }
 
-        dialog.setOnDismissListener { if (changed) load() }
+        dialog.setOnDismissListener {
+            if (changed) {
+                StorePrefetch.catalog = null
+                load()
+            }
+        }
         dialog.setContentView(sheet.root)
         dialog.behavior.skipCollapsed = true
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED

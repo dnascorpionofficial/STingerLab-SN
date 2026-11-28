@@ -2,7 +2,7 @@ package scorpion.stingerlab.sn
 
 import android.app.Activity
 import android.content.res.ColorStateList
-import android.transition.AutoTransition
+import android.transition.ChangeBounds
 import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewGroup
@@ -60,7 +60,7 @@ fun Activity.showInfoDialog(anchor: View) {
         }
         r.root.setOnClickListener {
             val open = !r.body.isVisible
-            TransitionManager.beginDelayedTransition(dialog.content, AutoTransition().setDuration(160))
+            TransitionManager.beginDelayedTransition(dialog.content, ChangeBounds().setDuration(160))
             r.body.isVisible = open
             r.chevron.animate().rotation(if (open) 180f else 0f).setDuration(160).start()
         }

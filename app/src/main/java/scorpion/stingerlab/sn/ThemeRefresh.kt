@@ -1,11 +1,12 @@
 package scorpion.stingerlab.sn
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
-fun AppCompatActivity.isNightMode(): Boolean =
+fun Context.isNightMode(): Boolean =
     (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 fun AppCompatActivity.reapplyTheme() {

@@ -18,7 +18,6 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -44,7 +43,6 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_NAME = "name"
         private const val EXTRA_SHA256 = "sha256"
         private const val EXTRA_SOURCE = "source"
-        private const val EXTRA_URI = "uri"
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
@@ -72,13 +70,6 @@ class InstallActivity : AppCompatActivity() {
             Intent(context, InstallActivity::class.java)
                 .putStringArrayListExtra(EXTRA_PATHS, paths)
                 .putExtra(EXTRA_TOKEN, token)
-
-        fun fromUri(context: Context, uri: Uri): Intent =
-            Intent(context, InstallActivity::class.java)
-                .putExtra(EXTRA_URI, uri.toString())
-                .putExtra(EXTRA_TOKEN, token)
-                .setData(uri)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     private enum class Phase { PREPARE, INSTALL, DONE }
@@ -202,7 +193,7 @@ class InstallActivity : AppCompatActivity() {
             return
         }
         val url = if (external) null else intent.getStringExtra(EXTRA_URL)
-        val uri: Uri? = if (external) intent.data else intent.getStringExtra(EXTRA_URI)?.toUri()
+        val uri: Uri? = if (external) intent.data else null
         val name = intent.getStringExtra(EXTRA_NAME).orEmpty()
         val sha = intent.getStringExtra(EXTRA_SHA256).orEmpty()
         binding.title.text = name.ifEmpty { getString(R.string.install_title) }
@@ -301,21 +292,23 @@ class InstallActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun requireManager(): ManagerInfo? {
+        if (!Shell.getShell().isRoot) {
+            fail(getString(R.string.please_grant_root))
+            return null
+        }
+        val manager = ModuleInstaller.detect()
+        if (manager == null) fail(getString(R.string.install_no_manager))
+        return manager
+    }
+
     private fun flash(zip: File) {
         phase = Phase.INSTALL
         runOnUiThread {
             binding.progress.isIndeterminate = true
             setStatus(getString(R.string.install_running), busy = true)
         }
-        if (!Shell.getShell().isRoot) {
-            fail(getString(R.string.please_grant_root))
-            return
-        }
-        val manager = ModuleInstaller.detect()
-        if (manager == null) {
-            fail(getString(R.string.install_no_manager))
-            return
-        }
+        val manager = requireManager() ?: return
         val command = ModuleInstaller.command(manager, zip.absolutePath)
         appendLog("# ${manager.type.label}")
         val out = object : CallbackList<String>() {
@@ -375,15 +368,7 @@ class InstallActivity : AppCompatActivity() {
     }
 
     private fun runQueue(paths: List<String>) {
-        if (!Shell.getShell().isRoot) {
-            fail(getString(R.string.please_grant_root))
-            return
-        }
-        val manager = ModuleInstaller.detect()
-        if (manager == null) {
-            fail(getString(R.string.install_no_manager))
-            return
-        }
+        val manager = requireManager() ?: return
         val fs = awaitFs()
         if (fs == null) {
             fail(getString(R.string.please_grant_root))

@@ -22,9 +22,7 @@ const val DEFAULT_OPT_GRID = true
 const val KEY_OPT_DISABLED_MODE = "opt_disabled_mode"
 const val MAX_NAV_TABS = 6
 
-class NavTab(val id: Int, val title: Int, val icon: Int) {
-    val itemId: Int get() = id
-}
+class NavTab(val id: Int, val title: Int, val icon: Int)
 
 fun navTabs(prefs: SharedPreferences): List<NavTab> = buildList {
     if (prefs.getBoolean(KEY_OPT_SPLIT, true)) {
@@ -73,9 +71,6 @@ fun SharedPreferences.selectTab(id: Int) = edit {
         else -> remove(KEY_TAB_MODE)
     }
 }
-
-@Suppress("DEPRECATION")
-fun Activity.noTransition() = overridePendingTransition(0, 0)
 
 @Suppress("DEPRECATION")
 fun Activity.fadeTransition() = overridePendingTransition(R.anim.tab_fade_in, R.anim.tab_fade_out)

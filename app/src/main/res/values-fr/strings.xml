@@ -220,7 +220,6 @@
     <string name="detail_license">Licence</string>
     <string name="detail_category">Catégorie</string>
     <string name="detail_repository">Dépôt</string>
-    <string name="detail_homepage">Page d’accueil</string>
     <string name="sort_recently_updated">Récemment mis à jour</string>
     <string name="sort_installed_first">Installés en premier</string>
     <string name="open_homepage">Ouvrir la page d\'accueil</string>

@@ -15,7 +15,6 @@ import android.webkit.WebChromeClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
@@ -167,10 +166,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
     fun enableEdgeToEdge(enable: Boolean = true) {
         runOnUiThread {
             if (enable) {
-                (this as ComponentActivity).enableEdgeToEdge()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    window.isNavigationBarContrastEnforced = false
-                }
+                enableClearEdgeToEdge()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 }
@@ -200,7 +196,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
 
     private fun applyBarIcons() {
         val dark = pageDark
-            ?: ((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+            ?: isNightMode()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark

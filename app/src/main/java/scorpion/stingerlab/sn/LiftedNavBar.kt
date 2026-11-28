@@ -1,8 +1,9 @@
 package scorpion.stingerlab.sn
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
@@ -78,16 +79,26 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     private var downIndex = -1
     private var blur: GlassBlur? = null
     private var animator: ValueAnimator? = null
+    private var animating = false
+    private var focused = true
     private val counts = HashMap<Int, Int>()
 
     private var selectListener: ((NavTab) -> Boolean)? = null
     private var reselectListener: ((NavTab) -> Unit)? = null
 
-    private val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    private val night = context.isNightMode()
 
     val glass: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val tabIds: List<Int> get() = tabs.map { it.id }
+
+    var backdropPaused = false
+        set(value) {
+            if (field == value) return
+            field = value
+            syncBlur()
+            if (!value) invalidate()
+        }
 
     var selectedItemId: Int
         get() = tabs.getOrNull(selected)?.id ?: View.NO_ID
@@ -126,7 +137,12 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     fun setBackdrop(source: View) {
         if (!glass || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         blur = GlassBlur(this, source, (if (night) 14 else 18) * density)
+        syncBlur()
         source.viewTreeObserver.addOnGlobalLayoutListener { invalidate() }
+    }
+
+    private fun syncBlur() {
+        blur?.frozen = animating || backdropPaused || !focused
     }
 
     fun setTabs(list: List<NavTab>) {
@@ -178,9 +194,20 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
             invalidate()
             return
         }
+        animating = true
+        syncBlur()
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 240
             interpolator = DecelerateInterpolator()
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (animator === animation) {
+                        animating = false
+                        syncBlur()
+                        invalidate()
+                    }
+                }
+            })
             addUpdateListener {
                 val t = it.animatedValue as Float
                 for (i in lift.indices) lift[i] = from[i] + (to[i] - from[i]) * t
@@ -202,8 +229,17 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         invalidateOutline()
     }
 
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        focused = hasWindowFocus
+        syncBlur()
+        if (hasWindowFocus) invalidate()
+    }
+
     override fun onDetachedFromWindow() {
         animator?.cancel()
+        animating = false
+        syncBlur()
         super.onDetachedFromWindow()
     }
 
