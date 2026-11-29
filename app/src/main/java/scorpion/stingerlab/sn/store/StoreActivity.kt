@@ -32,6 +32,7 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.enableBackWhileOpen
 import scorpion.stingerlab.sn.setDrawerButton
 import scorpion.stingerlab.sn.enableClearEdgeToEdge
+import scorpion.stingerlab.sn.reapplyTheme
 import scorpion.stingerlab.sn.CenteredSizeSpan
 import scorpion.stingerlab.sn.TITLE_NAME_SCALE
 import scorpion.stingerlab.sn.TITLE_VERSION_SCALE
@@ -109,6 +110,7 @@ class StoreActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableClearEdgeToEdge()
         super.onCreate(savedInstanceState)
+        reapplyTheme()
         binding = ActivityStoreBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

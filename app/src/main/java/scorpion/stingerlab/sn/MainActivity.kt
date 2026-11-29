@@ -284,6 +284,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         enableClearEdgeToEdge()
 
         super.onCreate(savedInstanceState)
+        reapplyTheme()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
