@@ -110,6 +110,8 @@
     <string name="info_hidden_body">Mostra os módulos que você ocultou. Desativado por padrão, para que os módulos ocultos fiquem fora da lista.</string>
     <string name="opt_nav_labels">Rótulos de navegação</string>
     <string name="info_nav_labels_body">Mostra os nomes das abas abaixo dos ícones da barra inferior. Desative para ter uma barra compacta, sem o espaço extra.</string>
+    <string name="opt_nav_counts">Contador de navegação</string>
+    <string name="info_nav_counts_body">Mostra o número de módulos abaixo do ícone da aba ativa na barra inferior. Desative para ocultá-lo e remover o espaço que ele ocupa.</string>
     <string name="info_section_cards">Cartões dos módulos</string>
     <string name="info_cards_note">Toque no cartão de um módulo para abrir seus detalhes. Os botões e o interruptor do cartão são explicados abaixo.</string>
     <string name="info_action_body">Executa a ação do módulo. Fica esmaecido quando o módulo não tem ação.</string>

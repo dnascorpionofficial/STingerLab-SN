@@ -35,14 +35,27 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
             invalidate()
         }
 
+    var showCounts = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     private val topSpace = 24 * density
     val headroom: Int get() = topSpace.toInt()
     private val barHeight = 64 * density
     private val bubbleRadius = 22 * density
     private val ringWidth = 3 * density
-    private val bubbleRestY get() = (if (showLabels) 2 else 16) * density
+    private val bubbleRestY
+        get() = when {
+            showLabels && showCounts -> 2
+            showLabels -> 8
+            showCounts -> 16
+            else -> 20
+        } * density
     private val iconHalf = 12 * density
-    private val countBaseline = 37 * density
+    private val countBaseline get() = (if (showLabels) 37 else 52) * density
     private val labelBaseline = 52 * density
     private val textRise = 4 * density
     private val labelSize = 13 * density * fontScale
@@ -167,9 +180,10 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
     private fun applyCounts(values: Map<Int, Int>) {
+        if (counts == values) return
         counts.clear()
         counts.putAll(values)
-        invalidate()
+        if (showCounts) invalidate()
     }
 
     fun setOnItemSelectedListener(listener: (NavTab) -> Boolean) {
@@ -296,11 +310,11 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
             if (p > 0.01f) {
                 val alpha = (255 * p).toInt()
                 val rise = (1f - p) * textRise
-                val count = counts[tabs[i].id]
+                val count = if (showCounts) counts[tabs[i].id] else null
                 if (count != null) {
                     countPaint.color = colorCount
                     countPaint.alpha = alpha
-                    canvas.drawText(countText(count), cx, topSpace + (if (showLabels) countBaseline else labelBaseline) + rise, countPaint)
+                    canvas.drawText(countText(count), cx, topSpace + countBaseline + rise, countPaint)
                 }
                 if (!showLabels) continue
                 labelPaint.color = colorText

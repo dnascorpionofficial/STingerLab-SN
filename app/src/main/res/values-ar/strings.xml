@@ -110,6 +110,8 @@
     <string name="info_hidden_body">عرض الإضافات التي أخفيتها. الخيار متوقف افتراضيًا، لذا تبقى الإضافات المخفية خارج القائمة.</string>
     <string name="opt_nav_labels">تسميات التنقل</string>
     <string name="info_nav_labels_body">عرض أسماء علامات التبويب أسفل أيقونات الشريط السفلي. أوقف هذا الخيار للحصول على شريط مدمج دون مساحة إضافية.</string>
+    <string name="opt_nav_counts">عدّاد التنقل</string>
+    <string name="info_nav_counts_body">عرض عدد الوحدات أسفل أيقونة علامة التبويب النشطة في الشريط السفلي. أوقف هذا الخيار لإخفائه وإزالة المساحة التي يشغلها.</string>
     <string name="info_section_cards">بطاقات الإضافات</string>
     <string name="info_cards_note">اضغط على بطاقة الإضافة لفتح تفاصيلها. يُشرح أدناه ما تفعله الأزرار والمفتاح الموجودان على البطاقة.</string>
     <string name="info_action_body">يشغّل إجراء الإضافة. يظهر باهتًا إذا لم يكن للإضافة إجراء.</string>

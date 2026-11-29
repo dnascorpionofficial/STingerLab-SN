@@ -80,6 +80,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
     id<CompoundButton>(R.id.sw_disabled).bindPref(KEY_OPT_DISABLED, true) { cb.onVisibility() }
     id<CompoundButton>(R.id.sw_hidden).bindPref(KEY_OPT_HIDDEN, false) { cb.onVisibility() }
     id<CompoundButton>(R.id.sw_nav_labels).bindPref(KEY_OPT_NAV_LABELS, true) { cb.onVisibility() }
+    id<CompoundButton>(R.id.sw_nav_counts).bindPref(KEY_OPT_NAV_COUNTS, true) { cb.onVisibility() }
     id<CompoundButton>(R.id.sw_webui_split).bindNavPref(KEY_OPT_SPLIT, true) { cb.onNavMode() }
     id<CompoundButton>(R.id.sw_favourite_view).bindNavPref(KEY_OPT_FAVOURITE, false) { cb.onNavMode() }
     id<CompoundButton>(R.id.sw_grid_view).bindNavPref(KEY_OPT_GRID, DEFAULT_OPT_GRID) { cb.onNavMode() }

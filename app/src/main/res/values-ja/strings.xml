@@ -110,6 +110,8 @@
   <string name="info_hidden_body">非表示にしたモジュールを表示します。デフォルトではオフで、非表示のモジュールは一覧に出ません。</string>
   <string name="opt_nav_labels">ナビゲーションラベル</string>
   <string name="info_nav_labels_body">下部バーのアイコンの下にタブ名を表示します。オフにすると余白のないコンパクトなバーになります。</string>
+  <string name="opt_nav_counts">ナビゲーションカウント</string>
+  <string name="info_nav_counts_body">下部バーの選択中のアイコンの下にモジュール数を表示します。オフにすると非表示になり、その分の余白もなくなります。</string>
   <string name="info_section_cards">モジュールカード</string>
     <string name="info_cards_note">モジュールカードをタップすると詳細が開きます。カード上のボタンとスイッチについては以下で説明します。</string>
     <string name="info_action_body">モジュールのアクションを実行します。アクションがないモジュールでは薄く表示されます。</string>

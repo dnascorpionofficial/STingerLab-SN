@@ -21,6 +21,7 @@ const val KEY_OPT_GRID = "opt_grid_view"
 const val DEFAULT_OPT_GRID = true
 const val KEY_OPT_DISABLED_MODE = "opt_disabled_mode"
 const val KEY_OPT_NAV_LABELS = "opt_nav_labels"
+const val KEY_OPT_NAV_COUNTS = "opt_nav_counts"
 const val MAX_NAV_TABS = 6
 
 class NavTab(val id: Int, val title: Int, val icon: Int)
@@ -58,6 +59,7 @@ fun moduleNavCounts(prefs: SharedPreferences, items: List<NavItem>): Map<Int, In
 
 fun LiftedNavBar.setNavTabs(tabs: List<NavTab>, prefs: SharedPreferences) {
     showLabels = prefs.getBoolean(KEY_OPT_NAV_LABELS, true)
+    showCounts = prefs.getBoolean(KEY_OPT_NAV_COUNTS, true)
     setTabs(tabs + NavTab(R.id.nav_store, R.string.nav_store, R.drawable.ic_store))
 }
 

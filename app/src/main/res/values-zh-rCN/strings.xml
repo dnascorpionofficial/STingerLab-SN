@@ -110,6 +110,8 @@
     <string name="info_hidden_body">显示您已隐藏的模块。默认关闭，因此已隐藏的模块不会出现在列表中。</string>
     <string name="opt_nav_labels">导航标签</string>
     <string name="info_nav_labels_body">在底部栏图标下方显示标签页名称。关闭后底部栏更紧凑，不占用额外空间。</string>
+    <string name="opt_nav_counts">导航计数</string>
+    <string name="info_nav_counts_body">在底部栏当前图标下方显示模块数量。关闭后将隐藏计数，并且不再占用相应空间。</string>
     <string name="info_section_cards">模块卡片</string>
     <string name="info_cards_note">点按模块卡片可打开其详情。卡片上的按钮和开关说明如下。</string>
     <string name="info_action_body">运行模块的操作。模块没有操作时显示为灰色。</string>

@@ -110,6 +110,8 @@
     <string name="info_hidden_body">Affiche les modules que vous avez masqués. Désactivé par défaut : les modules masqués restent hors de la liste.</string>
     <string name="opt_nav_labels">Libellés de navigation</string>
     <string name="info_nav_labels_body">Affiche le nom des onglets sous les icônes de la barre du bas. Désactivez cette option pour une barre compacte sans espace supplémentaire.</string>
+    <string name="opt_nav_counts">Compteur de navigation</string>
+    <string name="info_nav_counts_body">Affiche le nombre de modules sous l\'icône de l\'onglet actif de la barre du bas. Désactivez cette option pour le masquer et libérer l\'espace qu\'il occupe.</string>
     <string name="info_section_cards">Cartes des modules</string>
     <string name="info_cards_note">Touchez une carte de module pour ouvrir ses détails. Les boutons et l\'interrupteur de la carte sont expliqués ci-dessous.</string>
     <string name="info_action_body">Exécute l\'action du module. Grisé si le module n\'a pas d\'action.</string>

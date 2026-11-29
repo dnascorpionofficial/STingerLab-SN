@@ -110,6 +110,8 @@
   <string name="info_hidden_body">Pokazuje moduły, które ukryłeś. Domyślnie wyłączone, więc ukryte moduły nie pojawiają się na liście.</string>
   <string name="opt_nav_labels">Etykiety nawigacji</string>
   <string name="info_nav_labels_body">Pokazuje nazwy kart pod ikonami dolnego paska. Wyłącz, aby uzyskać kompaktowy pasek bez dodatkowego miejsca.</string>
+  <string name="opt_nav_counts">Licznik nawigacji</string>
+  <string name="info_nav_counts_body">Pokazuje liczbę modułów pod aktywną ikoną dolnego paska. Wyłącz, aby go ukryć i usunąć zajmowane przez niego miejsce.</string>
   <string name="info_section_cards">Karty modułów</string>
     <string name="info_cards_note">Dotknij karty modułu, aby otworzyć jego szczegóły. Przyciski i przełącznik na karcie są opisane poniżej.</string>
     <string name="info_action_body">Uruchamia akcję modułu. Wyszarzony, gdy moduł nie ma akcji.</string>
