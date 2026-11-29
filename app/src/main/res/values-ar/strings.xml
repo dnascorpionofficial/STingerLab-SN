@@ -268,6 +268,12 @@
     <string name="info_status_reboot_body">تم تثبيت الإضافة أو تحديثها منذ آخر تشغيل للجهاز. لا تبدأ العمل إلا بعد إعادة التشغيل، وتظل واجهة WebUI والإجراء غير متاحين حتى ذلك الحين.</string>
     <string name="webui_unavailable">واجهة WebUI غير متاحة لهذه الإضافة</string>
     <string name="action_unavailable">الإجراء غير متاح لهذه الإضافة</string>
+    <string name="action_disable">تعطيل الإجراء</string>
+    <string name="action_enable">تفعيل الإجراء</string>
+    <string name="webui_disable">تعطيل WebUI</string>
+    <string name="webui_enable">تفعيل WebUI</string>
+    <string name="action_disabled_dev">تم تعطيل الإجراء في إعدادات المطوّر</string>
+    <string name="webui_disabled_dev">تم تعطيل WebUI في إعدادات المطوّر</string>
     <string name="action_running">جارٍ التشغيل…</string>
     <string name="action_finished">اكتمل الإجراء</string>
     <string name="action_failed">فشل الإجراء (رمز الخروج %1$d)</string>

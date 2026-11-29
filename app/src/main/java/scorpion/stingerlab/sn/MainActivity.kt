@@ -28,6 +28,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -278,6 +279,16 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun toggleConsole(item: Module) {
         setMember(KEY_CONSOLE_MODULES, item.id, item.id !in stringSet(KEY_CONSOLE_MODULES))
+    }
+
+    private fun toggleOff(key: String, id: String) {
+        setMember(key, id, !prefs.isOff(key, id))
+        notifyLists()
+    }
+
+    private fun bindBlockable(button: ImageView, blocked: Boolean, icon: Int, offIcon: Int, tint: ColorStateList) {
+        button.setImageResource(if (blocked) offIcon else icon)
+        button.imageTintList = if (blocked) ColorStateList.valueOf(DISABLED_RED) else tint
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1268,23 +1279,31 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             if (favourite) R.drawable.ic_star else R.drawable.ic_star_outline,
             if (favourite) R.string.favourite_remove else R.string.favourite_add
         ) { toggleFavourite(item.id) }
-        if (item.hasWebUI) action(actions, R.drawable.ic_add, R.string.add_to_home) { addToHomeScreen(item) }
+        if (item.hasWebUI && !prefs.isOff(KEY_WEBUI_OFF, item.id)) action(actions, R.drawable.ic_add, R.string.add_to_home) { addToHomeScreen(item) }
         action(
             actions,
             if (item.hidden) R.drawable.ic_visibility else R.drawable.ic_visibility_off,
             if (item.hidden) R.string.unhide else R.string.hide
         ) { toggleHidden(item) }
 
-        if (item.hasWebUI) {
+        if (item.hasWebUI || item.hasAction) {
             val developer = group(R.string.group_developer)
-            action(
-                developer,
-                R.drawable.ic_terminal,
-                if (item.id in stringSet(KEY_CONSOLE_MODULES)) R.string.console_disable else R.string.console_enable
-            ) { toggleConsole(item) }
-            action(developer, R.drawable.ic_delete, R.string.clear_module_data, danger = true) {
-                showConfirm(R.drawable.ic_delete, R.string.clear_module_data, R.string.clear_module_data_message) {
-                    clearModuleData(item.id) { showMessage(getString(R.string.module_data_cleared)) }
+            fun featureToggle(key: String, icon: Int, offIcon: Int, enable: Int, disable: Int) {
+                val disabled = prefs.isOff(key, item.id)
+                action(developer, if (disabled) icon else offIcon, if (disabled) enable else disable) { toggleOff(key, item.id) }
+            }
+            if (item.hasAction) featureToggle(KEY_ACTION_OFF, R.drawable.ic_action_circle, R.drawable.ic_action_circle_off, R.string.action_enable, R.string.action_disable)
+            if (item.hasWebUI) {
+                featureToggle(KEY_WEBUI_OFF, R.drawable.ic_web, R.drawable.ic_web_off, R.string.webui_enable, R.string.webui_disable)
+                action(
+                    developer,
+                    R.drawable.ic_terminal,
+                    if (item.id in stringSet(KEY_CONSOLE_MODULES)) R.string.console_disable else R.string.console_enable
+                ) { toggleConsole(item) }
+                action(developer, R.drawable.ic_delete, R.string.clear_module_data, danger = true) {
+                    showConfirm(R.drawable.ic_delete, R.string.clear_module_data, R.string.clear_module_data_message) {
+                        clearModuleData(item.id) { showMessage(getString(R.string.module_data_cleared)) }
+                    }
                 }
             }
         }
@@ -1474,8 +1493,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
             val iconTint = ColorStateList.valueOf(ink ?: strongText)
             holder.binding.settings.imageTintList = iconTint
-            holder.binding.action.imageTintList = iconTint
-            holder.binding.webui.imageTintList = iconTint
             val iconsOn = prefs.getBoolean(KEY_OPT_ICONS, true)
             holder.binding.icon.isVisible = iconsOn
             if (item.icon != null) holder.binding.icon.setImageBitmap(item.icon)
@@ -1484,9 +1501,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             )
             holder.binding.settings.setOnClickListener { showModuleSettings(item) }
             holder.binding.action.isVisible = true
+            val actionBlocked = item.hasAction && prefs.isOff(KEY_ACTION_OFF, id)
+            bindBlockable(holder.binding.action, actionBlocked, R.drawable.ic_action_circle, R.drawable.ic_action_circle_off, iconTint)
             holder.binding.action.alpha = if (item.hasAction && !item.pendingReboot) 1f else 0.38f
             holder.binding.action.setOnClickListener {
-                if (item.pendingReboot) {
+                if (actionBlocked) {
+                    showMessage(getString(R.string.action_disabled_dev))
+                } else if (item.pendingReboot) {
                     showRebootRequired(R.string.reboot_required_action_message)
                 } else if (item.hasAction) {
                     startActivity(InstallActivity.fromAction(this@MainActivity, id, name))
@@ -1497,9 +1518,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.name.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 0, 0, if (item.pinned) R.drawable.ic_push_pin else 0, 0
             )
+            val webuiBlocked = item.hasWebUI && prefs.isOff(KEY_WEBUI_OFF, id)
+            bindBlockable(holder.binding.webui, webuiBlocked, R.drawable.ic_web, R.drawable.ic_web_off, iconTint)
             holder.binding.webui.alpha = if (item.hasWebUI && !item.pendingReboot) 1f else 0.38f
             holder.binding.webui.setOnClickListener {
                 when {
+                    webuiBlocked -> showMessage(getString(R.string.webui_disabled_dev))
                     !item.hasWebUI -> showMessage(getString(R.string.webui_unavailable))
                     item.pendingReboot -> showRebootRequired(R.string.reboot_required_webui_message)
                     item.disabled -> showConfirm(null, R.string.module_disabled, R.string.confirm_open_disabled) { openModule(id, name) }
@@ -1634,8 +1658,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         fun action(icon: Int, label: Int, run: () -> Unit) = sheetAction(dialog, group, icon, label, run = run)
 
-        if (item.hasWebUI) action(R.drawable.ic_web, R.string.open_webui) {
-            if (item.pendingReboot) {
+        val webuiBlocked = prefs.isOff(KEY_WEBUI_OFF, item.id)
+        val actionBlocked = prefs.isOff(KEY_ACTION_OFF, item.id)
+
+        if (item.hasWebUI) action(if (webuiBlocked) R.drawable.ic_web_off else R.drawable.ic_web, R.string.open_webui) {
+            if (webuiBlocked) {
+                showMessage(getString(R.string.webui_disabled_dev))
+            } else if (item.pendingReboot) {
                 showRebootRequired(R.string.reboot_required_webui_message)
             } else if (item.disabled) {
                 showConfirm(null, R.string.module_disabled, R.string.confirm_open_disabled) { openModule(item.id, item.name) }
@@ -1643,8 +1672,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 openModule(item.id, item.name)
             }
         }
-        if (item.hasAction) action(R.drawable.ic_action_circle, R.string.action_run) {
-            if (item.pendingReboot) showRebootRequired(R.string.reboot_required_action_message)
+        if (item.hasAction) action(if (actionBlocked) R.drawable.ic_action_circle_off else R.drawable.ic_action_circle, R.string.action_run) {
+            if (actionBlocked) showMessage(getString(R.string.action_disabled_dev))
+            else if (item.pendingReboot) showRebootRequired(R.string.reboot_required_action_message)
             else startActivity(InstallActivity.fromAction(this, item.id, item.name))
         }
         action(R.drawable.ic_info, R.string.open_module_details) { openDetails(item.id) }

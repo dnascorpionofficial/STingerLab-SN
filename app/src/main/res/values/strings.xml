@@ -279,6 +279,12 @@
     <string name="info_status_reboot_body">The module was installed or updated since the last boot. It only starts working after a reboot, and its WebUI and Action stay unavailable until then.</string>
     <string name="webui_unavailable">WebUI isn\'t available for this module</string>
     <string name="action_unavailable">Action isn\'t available for this module</string>
+    <string name="action_disable">Disable Action</string>
+    <string name="action_enable">Enable Action</string>
+    <string name="webui_disable">Disable WebUI</string>
+    <string name="webui_enable">Enable WebUI</string>
+    <string name="action_disabled_dev">Action disabled in Developer settings</string>
+    <string name="webui_disabled_dev">WebUI disabled in Developer settings</string>
     <string name="action_running">Running\u2026</string>
     <string name="action_finished">Action finished</string>
     <string name="action_failed">Action failed (exit code %1$d)</string>

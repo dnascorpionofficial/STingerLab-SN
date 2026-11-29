@@ -268,6 +268,12 @@
     <string name="info_status_reboot_body">Moduł został zainstalowany lub zaktualizowany od ostatniego uruchomienia. Zacznie działać dopiero po restarcie, a jego WebUI i akcja pozostają do tego czasu niedostępne.</string>
     <string name="webui_unavailable">WebUI nie jest dostępne dla tego modułu</string>
     <string name="action_unavailable">Akcja nie jest dostępna dla tego modułu</string>
+    <string name="action_disable">Wyłącz akcję</string>
+    <string name="action_enable">Włącz akcję</string>
+    <string name="webui_disable">Wyłącz WebUI</string>
+    <string name="webui_enable">Włącz WebUI</string>
+    <string name="action_disabled_dev">Akcja wyłączona w ustawieniach dla programistów</string>
+    <string name="webui_disabled_dev">WebUI wyłączone w ustawieniach dla programistów</string>
     <string name="action_running">Uruchamianie…</string>
     <string name="action_finished">Akcja zakończona</string>
     <string name="action_failed">Akcja nie powiodła się (kod wyjścia %1$d)</string>

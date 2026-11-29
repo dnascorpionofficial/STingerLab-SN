@@ -268,6 +268,12 @@
     <string name="info_status_reboot_body">Le module a été installé ou mis à jour depuis le dernier démarrage. Il ne commence à fonctionner qu\'après un redémarrage, et son WebUI ainsi que son Action restent indisponibles jusque-là.</string>
     <string name="webui_unavailable">Le WebUI n\'est pas disponible pour ce module.</string>
     <string name="action_unavailable">L\'Action n\'est pas disponible pour ce module.</string>
+    <string name="action_disable">Désactiver l\'Action</string>
+    <string name="action_enable">Activer l\'Action</string>
+    <string name="webui_disable">Désactiver le WebUI</string>
+    <string name="webui_enable">Activer le WebUI</string>
+    <string name="action_disabled_dev">Action désactivée dans les paramètres Développeur</string>
+    <string name="webui_disabled_dev">WebUI désactivé dans les paramètres Développeur</string>
     <string name="action_running">En cours d\'exécution\u2026</string>
     <string name="action_finished">Action terminée</string>
     <string name="action_failed">L\'action a échoué (code de sortie %1$d)</string>

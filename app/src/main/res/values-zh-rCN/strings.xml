@@ -268,6 +268,12 @@
     <string name="info_status_reboot_body">自上次开机以来，该模块已被安装或更新。重启后才会开始工作，在此之前其 WebUI 和操作均不可用。</string>
     <string name="webui_unavailable">此模块没有可用的 WebUI</string>
     <string name="action_unavailable">此模块没有可用的操作</string>
+    <string name="action_disable">禁用操作</string>
+    <string name="action_enable">启用操作</string>
+    <string name="webui_disable">禁用 WebUI</string>
+    <string name="webui_enable">启用 WebUI</string>
+    <string name="action_disabled_dev">操作已在开发者设置中禁用</string>
+    <string name="webui_disabled_dev">WebUI 已在开发者设置中禁用</string>
     <string name="action_running">正在运行…</string>
     <string name="action_finished">操作已完成</string>
     <string name="action_failed">操作失败（退出代码 %1$d）</string>

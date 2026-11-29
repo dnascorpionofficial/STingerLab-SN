@@ -57,6 +57,13 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val moduleId = intent.getStringExtra("id")
+        if (moduleId != null && getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).isOff(KEY_WEBUI_OFF, moduleId)) {
+            showToast(this, R.string.webui_disabled_dev)
+            finish()
+            return
+        }
+
         onBackPressedDispatcher.addCallback(this, backCallback)
         AppList.invalidate()
 

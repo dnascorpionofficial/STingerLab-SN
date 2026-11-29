@@ -48,6 +48,10 @@ const val PREFS_SETTINGS = "settings"
 const val KEY_TAB_WEBUI = "tab_webui"
 const val KEY_TAB_MODE = "tab_mode"
 const val KEY_CONSOLE_MODULES = "console_modules"
+const val KEY_ACTION_OFF = "action_off_modules"
+const val KEY_WEBUI_OFF = "webui_off_modules"
+
+fun SharedPreferences.isOff(key: String, id: String) = getStringSet(key, null)?.contains(id) == true
 
 const val THEME_SYSTEM = 0
 const val THEME_DARK = 1
