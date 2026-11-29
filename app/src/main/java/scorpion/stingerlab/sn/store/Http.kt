@@ -47,6 +47,18 @@ object Http {
     fun text(url: String, maxBytes: Int = 8 * 1024 * 1024, timeout: Int = 15000): String =
         String(bytes(url, maxBytes, timeout), Charsets.UTF_8)
 
+    fun <T> retrying(attempts: Int, delayMs: Long, block: () -> T): T {
+        var attempt = 1
+        while (true) {
+            try {
+                return block()
+            } catch (e: IOException) {
+                if (e is DownloadCancelled || attempt++ >= attempts) throw e
+                Thread.sleep(delayMs)
+            }
+        }
+    }
+
     fun download(
         url: String,
         dest: File,
@@ -54,10 +66,12 @@ object Http {
         progress: (done: Long, total: Long) -> Unit,
     ): String {
         val c = open(url, 20000)
+        c.setRequestProperty("Accept-Encoding", "identity")
         val part = File(dest.parentFile, dest.name + ".part")
         try {
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             val total = c.contentLengthLong
+            progress(0, total)
             val md = MessageDigest.getInstance("SHA-256")
             dest.parentFile?.mkdirs()
             var done = 0L

@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
+import java.io.File
 import java.util.concurrent.Executors
 
 class App : Application() {
@@ -22,6 +23,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        File(cacheDir, "install").listFiles()?.forEach { it.deleteRecursively() }
         AppCompatDelegate.setDefaultNightMode(nightMode(themeMode(getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE))))
         Shell.setDefaultBuilder(
             Shell.Builder.create()

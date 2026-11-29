@@ -221,8 +221,9 @@
     <string name="zip_selected_count">%1$d 件選択中</string>
     <string name="install_preparing">準備中 …</string>
     <string name="install_downloading">ダウンロード中 … %1$d%%</string>
+    <string name="install_downloading_size">ダウンロード中 … %1$s</string>
+    <string name="install_checking">ファイルを確認中 …</string>
     <string name="install_downloaded">ダウンロード完了</string>
-    <string name="install_save_failed">ダウンロードしたファイルを保存できませんでした</string>
     <string name="install_running">インストール中 …</string>
     <string name="install_success">インストールしました。有効にするには再起動してください。再起動するまで WebUI とアクションは動作しません。</string>
     <string name="install_failed">インストールに失敗しました (終了コード %1$d)</string>

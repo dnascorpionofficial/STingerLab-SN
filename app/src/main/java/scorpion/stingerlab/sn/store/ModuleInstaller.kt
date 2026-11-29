@@ -2,6 +2,7 @@ package scorpion.stingerlab.sn.store
 
 import com.topjohnwu.superuser.Shell
 import scorpion.stingerlab.sn.ShEnv
+import scorpion.stingerlab.sn.withNewRootShell
 import java.io.File
 import java.util.zip.ZipFile
 
@@ -71,11 +72,19 @@ object ModuleInstaller {
         null
     }
 
-    fun matches(path: String, sha256: String): Boolean =
-        sha256.isNotEmpty() && Shell.cmd("sha256sum ${quote(path)}").exec().out.firstOrNull()?.startsWith(sha256, true) == true
+    fun restore(from: String, sha256: String, to: String): Boolean = withNewRootShell {
+        val src = quote(from)
+        newJob()
+            .add("[ -f $src ] && [ \"\$(sha256sum $src | cut -c1-64)\" = ${quote(sha256.lowercase())} ] && cp $src ${quote(to)}")
+            .exec().isSuccess
+    }
 
     fun copy(from: String, to: String): Boolean =
         Shell.cmd("mkdir -p ${quote(to.substringBeforeLast('/'))} && cp ${quote(from)} ${quote(to)}").exec().isSuccess
+
+    fun reboot() {
+        Shell.cmd("svc power reboot || reboot").exec()
+    }
 
     fun remove(path: String): Boolean = Shell.cmd("rm -f ${quote(path)}").exec().isSuccess
 

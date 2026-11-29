@@ -221,8 +221,9 @@
     <string name="zip_selected_count">已选择 %1$d 项</string>
     <string name="install_preparing">正在准备…</string>
     <string name="install_downloading">正在下载… %1$d%%</string>
+    <string name="install_downloading_size">正在下载… %1$s</string>
+    <string name="install_checking">正在检查文件…</string>
     <string name="install_downloaded">下载完成</string>
-    <string name="install_save_failed">无法保存已下载的文件</string>
     <string name="install_running">正在安装…</string>
     <string name="install_success">已安装。重启后才会激活。重启之前，其 WebUI 和操作将无法使用。</string>
     <string name="install_failed">安装失败（退出代码 %1$d）</string>

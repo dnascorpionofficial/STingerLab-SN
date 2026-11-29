@@ -17,7 +17,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.topjohnwu.superuser.Shell
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.ChangelogHtml
@@ -39,7 +38,6 @@ class ModuleDetailActivity : AppCompatActivity() {
         const val EXTRA_STORE = "store"
         private const val MAX_CHANGELOG = 256 * 1024
         private val ID = Regex("[A-Za-z0-9._-]{1,128}")
-        private const val REBOOT_CMD = "svc power reboot || reboot"
     }
 
     private lateinit var binding: ActivityModuleDetailBinding
@@ -162,6 +160,7 @@ class ModuleDetailActivity : AppCompatActivity() {
         binding.badgeRemoving.isVisible = inst?.removing == true
 
         binding.btnPrimary.isVisible = latest != null
+        binding.btnPrimary.isEnabled = true
         if (latest != null) {
             binding.btnPrimary.setText(
                 when {
@@ -256,7 +255,7 @@ class ModuleDetailActivity : AppCompatActivity() {
                                         R.drawable.ic_reboot,
                                         cancelText = R.string.update_later
                                     ) {
-                                        App.executor.execute { Shell.cmd(REBOOT_CMD).exec() }
+                                        App.executor.execute { ModuleInstaller.reboot() }
                                     }
                                 }
                             }
@@ -278,6 +277,7 @@ class ModuleDetailActivity : AppCompatActivity() {
 
     private fun install(v: StoreVersion) {
         AssetPicker.pick(this, v) { asset ->
+            binding.btnPrimary.isEnabled = false
             startActivity(
                 InstallActivity.fromUrl(
                     this, asset.url, store?.name ?: installed?.name ?: id, asset.sha256,

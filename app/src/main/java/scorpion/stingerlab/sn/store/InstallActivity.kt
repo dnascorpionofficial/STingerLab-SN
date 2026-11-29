@@ -10,6 +10,7 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.provider.OpenableColumns
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.Formatter
@@ -38,6 +39,8 @@ import scorpion.stingerlab.sn.reapplyTheme
 import scorpion.stingerlab.sn.showToast
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Callable
+import java.util.concurrent.TimeUnit
 
 class InstallActivity : AppCompatActivity() {
 
@@ -50,9 +53,11 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
         private const val FOLDER = "STingerLab-SN"
+        private const val CHECK_TIMEOUT_S = 8L
+        private const val DOWNLOAD_ATTEMPTS = 2
+        private const val RETRY_DELAY_MS = 1500L
         private val MODULE_ID = Regex("[A-Za-z0-9._-]{1,128}")
         private val token = java.util.UUID.randomUUID().toString()
-        private const val REBOOT_CMD = "svc power reboot || reboot"
         private val ANSI = Regex("\u001B\\[[0-9;]*[A-Za-z]")
         private val ERROR_WORDS = Regex("(?i)\\b(error|failed|failure|abort|cannot|denied)\\b|^!")
 
@@ -82,6 +87,12 @@ class InstallActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityInstallBinding
     private val plainLog = StringBuilder()
+    private val sink = object : CallbackList<String>() {
+        override fun onAddElement(e: String) {
+            appendLog(e)
+        }
+    }
+    private var saveJob: java.util.concurrent.Future<*>? = null
     private var night = false
     private var statusError = false
 
@@ -135,7 +146,7 @@ class InstallActivity : AppCompatActivity() {
         binding.btnAbort.setOnClickListener { requestAbort() }
         binding.btnInstall.setOnClickListener { startInstall() }
         binding.btnReboot.setOnClickListener {
-            App.executor.execute { Shell.cmd(REBOOT_CMD).exec() }
+            App.executor.execute { ModuleInstaller.reboot() }
         }
     }
 
@@ -238,10 +249,13 @@ class InstallActivity : AppCompatActivity() {
                 fail(if (url != null) getString(R.string.download_failed, msg) else getString(R.string.install_copy_failed, msg))
                 return@execute
             }
-            if (cancelled) return@execute
+            if (cancelled) {
+                cleanup(zip, dropSaved = false)
+                return@execute
+            }
             val props = ModuleInstaller.readProps(zip)
             if (props == null) {
-                zip.delete()
+                cleanup(zip)
                 fail(getString(R.string.install_not_module))
                 return@execute
             }
@@ -265,25 +279,43 @@ class InstallActivity : AppCompatActivity() {
     private class ChecksumMismatch : IOException()
 
     private fun downloadZip(url: String, expected: String): File {
-        val zip = workFile()
-        if (ModuleInstaller.matches(saved, expected) && ModuleInstaller.copy(saved, zip.path)) return zip
-        val sha = Http.download(url, zip, { cancelled }) { done, total ->
-            if (total > 0) {
-                val pct = (done * 100 / total).toInt().coerceIn(0, 100)
+        val zip = workFile(File(saved).name)
+        if (expected.isNotEmpty()) {
+            runOnUiThread { binding.status.text = getString(R.string.install_checking) }
+            if (restoreSaved(expected, zip)) return zip
+        }
+        val sha = Http.retrying(DOWNLOAD_ATTEMPTS, RETRY_DELAY_MS) {
+            Http.download(url, zip, { cancelled }) { done, total ->
                 runOnUiThread {
-                    binding.progress.isIndeterminate = false
-                    binding.progress.setProgressCompat(pct, true)
-                    binding.status.text = getString(R.string.install_downloading, pct)
+                    if (total > 0) {
+                        val pct = (done * 100 / total).toInt().coerceIn(0, 100)
+                        binding.progress.isIndeterminate = false
+                        binding.progress.setProgressCompat(pct, true)
+                        binding.status.text = getString(R.string.install_downloading, pct)
+                    } else {
+                        binding.status.text = getString(R.string.install_downloading_size, Formatter.formatShortFileSize(this, done))
+                    }
                 }
             }
         }
         if (expected.isNotEmpty() && !expected.equals(sha, ignoreCase = true)) {
-            zip.delete()
+            cleanup(zip)
             throw ChecksumMismatch()
         }
-        if (!ModuleInstaller.copy(zip.path, saved)) throw IOException(getString(R.string.install_save_failed))
-        MediaScannerConnection.scanFile(this, arrayOf(saved), null, null)
+        saveJob = App.executor.submit(Runnable {
+            if (ModuleInstaller.copy(zip.path, saved)) MediaScannerConnection.scanFile(this, arrayOf(saved), null, null)
+        })
         return zip
+    }
+
+    private fun restoreSaved(expected: String, zip: File): Boolean {
+        val temp = File(zip.path + ".cached")
+        val check = App.executor.submit(Callable { ModuleInstaller.restore(saved, expected, temp.path) })
+        return try {
+            check.get(CHECK_TIMEOUT_S, TimeUnit.SECONDS) && temp.renameTo(zip)
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun offerInstall(zip: File) {
@@ -294,6 +326,20 @@ class InstallActivity : AppCompatActivity() {
         binding.btnInstall.isVisible = true
     }
 
+    private fun cleanup(zip: File, dropSaved: Boolean = true) {
+        val job = saveJob
+        App.executor.execute {
+            job?.runCatching { get() }
+            zip.parentFile?.deleteRecursively()
+            if (dropSaved && saved.isNotEmpty()) ModuleInstaller.remove(saved)
+        }
+    }
+
+    override fun onDestroy() {
+        downloaded?.let { cleanup(it, dropSaved = false) }
+        super.onDestroy()
+    }
+
     private fun startInstall() {
         val zip = downloaded ?: return
         downloaded = null
@@ -301,18 +347,22 @@ class InstallActivity : AppCompatActivity() {
         App.executor.execute { flash(zip) }
     }
 
+    private fun displayName(uri: Uri): String =
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            .orEmpty().replace('/', '_').ifEmpty { "module.zip" }
+
     private fun copyZip(uri: Uri): File {
-        val zip = workFile()
+        val zip = workFile(displayName(uri))
         val input = contentResolver.openInputStream(uri) ?: throw IOException("Cannot open file")
         input.use { src -> zip.outputStream().use { dst -> src.copyTo(dst) } }
         return zip
     }
 
-    private fun workFile(): File {
-        val dir = File(cacheDir, "install")
-        dir.mkdirs()
-        dir.listFiles()?.forEach { if (it.isFile) it.delete() }
-        return File(dir, "module.zip")
+    private fun workFile(name: String): File {
+        val attempt = File(File(cacheDir, "install"), System.nanoTime().toString())
+        attempt.mkdirs()
+        return File(attempt, name)
     }
 
     private fun confirm(zip: File, name: String, version: String, author: String) {
@@ -322,11 +372,11 @@ class InstallActivity : AppCompatActivity() {
             .setMessage(getString(R.string.install_confirm_message, version.ifEmpty { "?" }, author.ifEmpty { "?" }))
             .setPositiveButton(R.string.install) { _, _ -> App.executor.execute { flash(zip) } }
             .setNegativeButton(R.string.action_cancel) { _, _ ->
-                zip.delete()
+                cleanup(zip)
                 finish()
             }
             .setOnCancelListener {
-                zip.delete()
+                cleanup(zip)
                 finish()
             }
             .show()
@@ -351,14 +401,8 @@ class InstallActivity : AppCompatActivity() {
         val manager = requireManager() ?: return
         val command = ModuleInstaller.command(manager, zip.absolutePath)
         appendLog("# ${manager.type.label}")
-        val out = object : CallbackList<String>() {
-            override fun onAddElement(e: String) {
-                appendLog(e)
-            }
-        }
-        val result = Shell.cmd(command).to(out).exec()
-        zip.delete()
-        if (saved.isNotEmpty()) ModuleInstaller.remove(saved)
+        val result = Shell.cmd(command).to(sink).exec()
+        cleanup(zip)
         LabState.modulesChanged = true
         runOnUiThread {
             phase = Phase.DONE
@@ -439,7 +483,7 @@ class InstallActivity : AppCompatActivity() {
                 }
             }
             val zip = try {
-                workFile().also { dest ->
+                workFile(fileName).also { dest ->
                     fs.getFile(path).newInputStream().use { src -> dest.outputStream().use { out -> src.copyTo(out) } }
                 }
             } catch (e: Exception) {
@@ -450,7 +494,7 @@ class InstallActivity : AppCompatActivity() {
             }
             val props = ModuleInstaller.readProps(zip)
             if (props == null) {
-                zip.delete()
+                cleanup(zip)
                 if (bulk) logHeader(index, total, fileName)
                 appendLog("\u2717 " + getString(R.string.install_not_module), LogStyle.ERROR)
                 failed++
@@ -472,13 +516,8 @@ class InstallActivity : AppCompatActivity() {
                 appendLog(meta, LogStyle.SUBTLE)
                 appendLog("")
             }
-            val out = object : CallbackList<String>() {
-                override fun onAddElement(e: String) {
-                    appendLog(e)
-                }
-            }
-            val result = Shell.cmd(ModuleInstaller.command(manager, zip.absolutePath)).to(out).exec()
-            zip.delete()
+            val result = Shell.cmd(ModuleInstaller.command(manager, zip.absolutePath)).to(sink).exec()
+            cleanup(zip)
             LabState.modulesChanged = true
             lastCode = result.code
             if (result.isSuccess) {
@@ -530,12 +569,7 @@ class InstallActivity : AppCompatActivity() {
             return
         }
         val manager = ModuleInstaller.detect()
-        val out = object : CallbackList<String>() {
-            override fun onAddElement(e: String) {
-                appendLog(e)
-            }
-        }
-        val result = Shell.cmd(ModuleInstaller.actionCommand(manager, id)).to(out).exec()
+        val result = Shell.cmd(ModuleInstaller.actionCommand(manager, id)).to(sink).exec()
         runOnUiThread {
             phase = Phase.DONE
             if (result.isSuccess) {
