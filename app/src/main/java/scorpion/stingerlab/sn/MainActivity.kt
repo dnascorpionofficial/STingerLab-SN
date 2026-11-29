@@ -691,19 +691,21 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val savedMode = TabMode.from(prefs.getString(KEY_TAB_MODE, null)).takeIf { modeEnabled(it) } ?: TabMode.NONE
         noSlide = true
         if (savedMode != tabMode) {
-            binding.bottomNav.selectedItemId = when (savedMode) {
-                TabMode.FAVOURITE -> R.id.nav_favourite
-                TabMode.GRID -> R.id.nav_grid
-                TabMode.DISABLED -> R.id.nav_disabled
-                TabMode.NONE -> if (splitTabs) navIdFor(savedTab) else R.id.nav_modules
-            }
+            binding.bottomNav.selectImmediately(
+                when (savedMode) {
+                    TabMode.FAVOURITE -> R.id.nav_favourite
+                    TabMode.GRID -> R.id.nav_grid
+                    TabMode.DISABLED -> R.id.nav_disabled
+                    TabMode.NONE -> if (splitTabs) navIdFor(savedTab) else R.id.nav_modules
+                }
+            )
         } else if (tabMode == TabMode.NONE && splitTabs && savedTab != showWebUI) {
-            binding.bottomNav.selectedItemId = navIdFor(savedTab)
+            binding.bottomNav.selectImmediately(navIdFor(savedTab))
         }
         noSlide = false
         if (binding.bottomNav.selectedItemId == R.id.nav_store) {
             suppressNav = true
-            binding.bottomNav.selectedItemId = currentNavId()
+            binding.bottomNav.selectImmediately(currentNavId())
             suppressNav = false
         }
         if (shouldRefresh || LabState.modulesChanged) {

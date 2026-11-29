@@ -101,6 +101,7 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     private var animator: ValueAnimator? = null
     private var animating = false
     private var focused = true
+    private var immediate = false
     private val counts = HashMap<Int, Int>()
 
     private var selectListener: ((NavTab) -> Boolean)? = null
@@ -194,6 +195,12 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         reselectListener = listener
     }
 
+    fun selectImmediately(id: Int) {
+        immediate = true
+        selectedItemId = id
+        immediate = false
+    }
+
     private fun request(index: Int) {
         val tab = tabs[index]
         if (index == selected) {
@@ -210,7 +217,7 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         animator?.cancel()
         val from = lift.copyOf()
         val to = FloatArray(tabs.size) { if (it == index) 1f else 0f }
-        if (!isLaidOut) {
+        if (immediate || !isLaidOut) {
             to.copyInto(lift)
             invalidate()
             return

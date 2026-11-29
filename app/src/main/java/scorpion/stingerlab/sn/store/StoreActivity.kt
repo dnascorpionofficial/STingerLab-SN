@@ -79,6 +79,7 @@ class StoreActivity : AppCompatActivity() {
 
     private companion object {
         const val ENTER_FALLBACK_MS = 220L
+        const val LEAVE_DELAY_MS = 160L
     }
 
     private lateinit var binding: ActivityStoreBinding
@@ -96,6 +97,7 @@ class StoreActivity : AppCompatActivity() {
     private var filterCount = 0
     private var tabs: List<NavTab> = emptyList()
     private var leaving = false
+    private var leaveDir = 1
     private var enterAxis = 0
     private var entered = true
     private var settingTabs = false
@@ -177,8 +179,9 @@ class StoreActivity : AppCompatActivity() {
                 true
             } else {
                 prefs.selectTab(it.id)
-                leave(1)
-                false
+                leave(leaveDir)
+                leaveDir = 1
+                true
             }
         }
         binding.bottomNav.setOnItemReselectedListener { if (!settingTabs) binding.list.smoothScrollToPosition(0) }
@@ -249,13 +252,13 @@ class StoreActivity : AppCompatActivity() {
         leaving = true
         TabAxis.incoming = direction
         binding.tabContent.axisExit(direction)
-        finish()
+        binding.tabContent.postDelayed(::finish, LEAVE_DELAY_MS)
     }
 
     private fun onTabSwipe(direction: Int) {
         val target = (if (direction < 0) tabs.firstOrNull() else tabs.lastOrNull()) ?: return
-        getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).selectTab(target.id)
-        leave(direction)
+        leaveDir = direction
+        binding.bottomNav.selectedItemId = target.id
     }
 
     override fun onPause() {
