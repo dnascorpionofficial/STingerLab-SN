@@ -664,11 +664,20 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private var fetchingRelease = false
 
+    private var rootGranted = false
+    private var updateShown = false
+
     private fun showUpdate(visible: Boolean) {
+        updateShown = visible
+        syncToolbar()
+    }
+
+    private fun syncToolbar() {
         val menu = binding.toolbar.menu
-        if (visible) menu.findItem(R.id.search)?.collapseActionView()
-        menu.findItem(R.id.update)?.isVisible = visible
-        listOf(R.id.search, R.id.sort, R.id.power).forEach { menu.findItem(it)?.isVisible = !visible }
+        val tools = rootGranted && !updateShown
+        if (!tools) menu.findItem(R.id.search)?.collapseActionView()
+        menu.findItem(R.id.update)?.isVisible = updateShown
+        listOf(R.id.search, R.id.sort, R.id.power).forEach { menu.findItem(it)?.isVisible = tools }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1312,10 +1321,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun setRootUi(granted: Boolean) {
-        if (!granted) binding.toolbar.menu.findItem(R.id.search)?.collapseActionView()
-        binding.toolbar.menu.findItem(R.id.search)?.isVisible = granted
-        binding.toolbar.menu.findItem(R.id.sort)?.isVisible = granted
-        binding.toolbar.menu.findItem(R.id.power)?.isVisible = granted
+        rootGranted = granted
+        syncToolbar()
         binding.bottomNav.isVisible = granted
         syncFabs()
         binding.drawer.setDrawerLockMode(
