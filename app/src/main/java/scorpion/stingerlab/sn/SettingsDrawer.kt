@@ -1,8 +1,13 @@
 package scorpion.stingerlab.sn
 
 import android.content.SharedPreferences
+import android.transition.AutoTransition
+import android.transition.TransitionManager
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.CompoundButton
+import android.widget.TextView
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.core.content.edit
@@ -23,6 +28,46 @@ fun navTabCount(prefs: SharedPreferences): Int =
         (if (prefs.getBoolean(KEY_OPT_FAVOURITE, false)) 1 else 0) +
         (if (prefs.getBoolean(KEY_OPT_GRID, DEFAULT_OPT_GRID)) 1 else 0) +
         (if (prefs.getBoolean(KEY_OPT_DISABLED_MODE, false)) 1 else 0) + 1
+
+private class Opt(
+    val label: Int,
+    val key: String,
+    val default: Boolean,
+    val onChange: (DrawerCallbacks) -> () -> Unit,
+    val nav: Boolean = false,
+    val parent: String? = null,
+)
+
+private class Section(val title: Int, val opts: List<Opt>)
+
+private val sections = listOf(
+    Section(
+        R.string.group_style,
+        listOf(
+            Opt(R.string.opt_banners, KEY_OPT_BANNERS, DEFAULT_OPT_BANNERS, { it.onStyle }),
+            Opt(R.string.opt_blend_banners, KEY_OPT_BLEND, DEFAULT_OPT_BLEND, { it.onStyle }, parent = KEY_OPT_BANNERS),
+            Opt(R.string.opt_icons, KEY_OPT_ICONS, true, { it.onStyle }),
+        ),
+    ),
+    Section(
+        R.string.group_visibility,
+        listOf(
+            Opt(R.string.opt_disabled, KEY_OPT_DISABLED, true, { it.onVisibility }),
+            Opt(R.string.opt_hidden, KEY_OPT_HIDDEN, false, { it.onVisibility }),
+            Opt(R.string.opt_nav_labels, KEY_OPT_NAV_LABELS, true, { it.onVisibility }),
+            Opt(R.string.opt_nav_counts, KEY_OPT_NAV_COUNTS, true, { it.onVisibility }),
+        ),
+    ),
+    Section(
+        R.string.group_filtering,
+        listOf(
+            Opt(R.string.opt_webui_split, KEY_OPT_SPLIT, true, { it.onNavMode }, nav = true),
+            Opt(R.string.opt_favourite_view, KEY_OPT_FAVOURITE, false, { it.onNavMode }, nav = true),
+            Opt(R.string.opt_grid_view, KEY_OPT_GRID, DEFAULT_OPT_GRID, { it.onNavMode }, nav = true),
+            Opt(R.string.opt_disabled_mode, KEY_OPT_DISABLED_MODE, false, { it.onNavMode }, nav = true),
+        ),
+    ),
+)
 
 fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks) {
     fun <T : View> id(res: Int): T = root.findViewById(res)
@@ -47,44 +92,56 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
     }
     id<View>(R.id.drawer_info).setOnClickListener { cb.onInfo() }
 
-    fun CompoundButton.bindPref(key: String, default: Boolean, onChange: (Boolean) -> Unit = {}) {
-        isChecked = prefs.getBoolean(key, default)
-        setOnCheckedChangeListener { _, on ->
-            prefs.edit { putBoolean(key, on) }
-            onChange(on)
+    val inflater = LayoutInflater.from(root.context)
+    val container = id<ViewGroup>(R.id.settings_groups)
+    val panel = id<ViewGroup>(R.id.drawer_panel)
+    val rows = mutableMapOf<String, Pair<View, CompoundButton>>()
+    val counts = mutableListOf<Pair<TextView, List<Opt>>>()
+
+    fun refresh() {
+        sections.forEach { s -> s.opts.forEach { o -> o.parent?.let { rows.getValue(o.key).first.isVisible = rows.getValue(it).second.isChecked } } }
+        counts.forEach { (tv, opts) ->
+            val shown = opts.map { rows.getValue(it.key) }.filter { it.first.isVisible }
+            tv.text = "${shown.count { it.second.isChecked }}/${shown.size}"
         }
     }
 
-    fun CompoundButton.bindNavPref(key: String, default: Boolean, onChange: (Boolean) -> Unit = {}) {
-        isChecked = prefs.getBoolean(key, default)
-        setOnCheckedChangeListener { button, on ->
-            prefs.edit { putBoolean(key, on) }
-            if (on && cb.tabCount() > MAX_NAV_TABS) {
-                button.isChecked = false
-                cb.onTabsFull()
-                return@setOnCheckedChangeListener
+    sections.forEachIndexed { i, s ->
+        val group = inflater.inflate(R.layout.item_settings_group, container, false)
+        val body = group.findViewById<ViewGroup>(R.id.group_body)
+        val chevron = group.findViewById<View>(R.id.group_chevron)
+        group.findViewById<TextView>(R.id.group_title).setText(s.title)
+        counts += group.findViewById<TextView>(R.id.group_count) to s.opts
+        body.isVisible = i == 0
+        chevron.rotation = if (i == 0) 180f else 0f
+        group.findViewById<View>(R.id.group_header).setOnClickListener {
+            val show = !body.isVisible
+            TransitionManager.beginDelayedTransition(panel, AutoTransition().setDuration(180))
+            body.isVisible = show
+            chevron.animate().rotation(if (show) 180f else 0f).setDuration(180).start()
+        }
+        s.opts.forEach { o ->
+            val row = inflater.inflate(R.layout.item_settings_row, body, false)
+            val sw = row.findViewById<CompoundButton>(R.id.row_switch)
+            row.findViewById<TextView>(R.id.row_label).setText(o.label)
+            row.setOnClickListener { sw.toggle() }
+            sw.isChecked = prefs.getBoolean(o.key, o.default)
+            sw.setOnCheckedChangeListener { button, on ->
+                prefs.edit { putBoolean(o.key, on) }
+                if (o.nav && on && cb.tabCount() > MAX_NAV_TABS) {
+                    button.isChecked = false
+                    cb.onTabsFull()
+                    return@setOnCheckedChangeListener
+                }
+                refresh()
+                o.onChange(cb)()
             }
-            onChange(on)
+            rows[o.key] = row to sw
+            body.addView(row)
         }
+        container.addView(group)
     }
-
-    val banners = id<CompoundButton>(R.id.sw_banners)
-    val blend = id<CompoundButton>(R.id.sw_blend_banners)
-    banners.bindPref(KEY_OPT_BANNERS, DEFAULT_OPT_BANNERS) {
-        blend.isVisible = it
-        cb.onStyle()
-    }
-    blend.bindPref(KEY_OPT_BLEND, DEFAULT_OPT_BLEND) { cb.onStyle() }
-    blend.isVisible = banners.isChecked
-    id<CompoundButton>(R.id.sw_icons).bindPref(KEY_OPT_ICONS, true) { cb.onStyle() }
-    id<CompoundButton>(R.id.sw_disabled).bindPref(KEY_OPT_DISABLED, true) { cb.onVisibility() }
-    id<CompoundButton>(R.id.sw_hidden).bindPref(KEY_OPT_HIDDEN, false) { cb.onVisibility() }
-    id<CompoundButton>(R.id.sw_nav_labels).bindPref(KEY_OPT_NAV_LABELS, true) { cb.onVisibility() }
-    id<CompoundButton>(R.id.sw_nav_counts).bindPref(KEY_OPT_NAV_COUNTS, true) { cb.onVisibility() }
-    id<CompoundButton>(R.id.sw_webui_split).bindNavPref(KEY_OPT_SPLIT, true) { cb.onNavMode() }
-    id<CompoundButton>(R.id.sw_favourite_view).bindNavPref(KEY_OPT_FAVOURITE, false) { cb.onNavMode() }
-    id<CompoundButton>(R.id.sw_grid_view).bindNavPref(KEY_OPT_GRID, DEFAULT_OPT_GRID) { cb.onNavMode() }
-    id<CompoundButton>(R.id.sw_disabled_mode).bindNavPref(KEY_OPT_DISABLED_MODE, false) { cb.onNavMode() }
+    refresh()
 }
 
 private fun android.content.Context.findActivity(): Activity? {
