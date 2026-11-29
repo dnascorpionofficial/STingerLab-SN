@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update">Atualizar</string>
+    <string name="update">Atualizar app</string>
     <string name="update_title">Atualização do STingerLab-SN disponível</string>
     <string name="update_no_changelog">Sem registro de alterações</string>
-    <string name="update_download">Baixar</string>
+    <string name="update_now">Atualizar agora</string>
     <string name="update_later">Depois</string>
     <string name="update_downloading">Baixando …</string>
     <string name="update_installing">Instalando …</string>
@@ -323,7 +323,7 @@
     <string name="info_install_title">Botão de instalação</string>
     <string name="info_install_body">Instala módulos a partir de arquivos zip. Selecione um zip para instalá-lo ou vários para instalá-los em massa, um por um. Fica oculto enquanto você marca módulos e na aba Desativados.</string>
     <string name="info_app_update_title">Atualização do app</string>
-    <string name="info_app_update_body">Um botão Atualizar aparece na barra superior quando há uma nova versão do app.</string>
+    <string name="info_app_update_body">Um botão Atualizar app substitui os botões de busca, ordenação e energia na barra superior quando há uma nova versão do app.</string>
     <string name="info_favourite_badge_title">Estrela de favorito</string>
     <string name="info_favourite_badge_body">Uma estrela no canto do cartão do módulo, do bloco da grade ou do seletor de módulos marca seus favoritos.</string>
     <string name="info_favourite_toggle_body">Adicione ou remova um favorito nas Configurações do módulo ou nas ações rápidas do Modo grade.</string>

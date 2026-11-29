@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update">تحديث</string>
+    <string name="update">تحديث التطبيق</string>
     <string name="update_title">يتوفر تحديث لـ STingerLab-SN</string>
     <string name="update_no_changelog">لا يوجد سجل تغييرات</string>
-    <string name="update_download">تنزيل</string>
+    <string name="update_now">حدّث الآن</string>
     <string name="update_later">لاحقًا</string>
     <string name="update_downloading">جارٍ التنزيل…</string>
     <string name="update_installing">جارٍ التثبيت…</string>
@@ -323,7 +323,7 @@
     <string name="info_install_title">زر التثبيت</string>
     <string name="info_install_body">يثبّت الإضافات من ملفات ZIP. اختر ملفًا واحدًا لتثبيته، أو عدة ملفات لتثبيتها واحدًا تلو الآخر (تثبيت مجمّع). يختفي أثناء تحديد الإضافات وفي علامة تبويب «المعطّلة».</string>
     <string name="info_app_update_title">تحديث التطبيق</string>
-    <string name="info_app_update_body">يظهر زر «تحديث» في الشريط العلوي عند توفر إصدار جديد من التطبيق.</string>
+    <string name="info_app_update_body">يحل زر «تحديث التطبيق» محل أزرار البحث والفرز والطاقة في الشريط العلوي عند توفر إصدار جديد من التطبيق.</string>
     <string name="info_favourite_badge_title">نجمة المفضلة</string>
     <string name="info_favourite_badge_body">تشير النجمة في زاوية بطاقة الإضافة أو مربع الشبكة أو منتقي الإضافات إلى الإضافات المفضلة لديك.</string>
     <string name="info_favourite_toggle_body">أضف إضافة إلى المفضلة أو أزلها من «إعدادات الإضافة»، أو من الإجراءات السريعة في وضع الشبكة.</string>

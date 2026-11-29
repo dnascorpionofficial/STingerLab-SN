@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="update">アップデート</string>
+  <string name="update">アプリを更新</string>
   <string name="update_title">STingerLab-SN の新しいバージョンがあります</string>
   <string name="update_no_changelog">変更履歴はありません</string>
-  <string name="update_download">ダウンロード</string>
+  <string name="update_now">今すぐ更新</string>
   <string name="update_later">後で</string>
   <string name="update_downloading">ダウンロード中 …</string>
   <string name="update_installing">インストール中 …</string>
@@ -323,7 +323,7 @@
     <string name="info_install_title">インストールボタン</string>
     <string name="info_install_body">ZIP ファイルからモジュールをインストールします。1 つ選ぶとインストール、複数選ぶと 1 つずつ一括インストールします。モジュールの選択中と「無効」タブでは非表示になります。</string>
     <string name="info_app_update_title">アプリのアップデート</string>
-    <string name="info_app_update_body">アプリの新しいバージョンがある場合、上部バーに「アップデート」ボタンが表示されます。</string>
+    <string name="info_app_update_body">アプリの新しいバージョンがある場合、上部バーの検索・並べ替え・電源ボタンが「アプリを更新」ボタンに置き換わります。</string>
     <string name="info_favourite_badge_title">お気に入りのスター</string>
     <string name="info_favourite_badge_body">モジュールカード、グリッドタイル、モジュール選択画面の角にあるスターは、お気に入りの印です。</string>
     <string name="info_favourite_toggle_body">お気に入りの追加と削除は、モジュール設定、またはグリッドモードのクイックアクションから行えます。</string>

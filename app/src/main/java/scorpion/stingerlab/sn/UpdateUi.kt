@@ -28,7 +28,7 @@ fun AppCompatActivity.showUpdateDialog(update: UpdateChecker.Update) {
     MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
         .setTitle(R.string.update_title)
         .setView(box)
-        .setPositiveButton(R.string.update_download) { _, _ -> startUpdate(update) }
+        .setPositiveButton(R.string.update_now) { _, _ -> startUpdate(update) }
         .setNeutralButton(R.string.update_later, null)
         .showBlurred(this) {
             (web.parent as? ViewGroup)?.removeView(web)

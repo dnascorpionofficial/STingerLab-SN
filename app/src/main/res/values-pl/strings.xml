@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="update">Aktualizuj</string>
+  <string name="update">Aktualizuj aplikację</string>
   <string name="update_title">Dostępna aktualizacja STingerLab-SN</string>
   <string name="update_no_changelog">Brak listy zmian</string>
-  <string name="update_download">Pobierz</string>
+  <string name="update_now">Aktualizuj teraz</string>
   <string name="update_later">Później</string>
   <string name="update_downloading">Pobieranie …</string>
   <string name="update_installing">Instalowanie …</string>
@@ -323,7 +323,7 @@
     <string name="info_install_title">Przycisk instalacji</string>
     <string name="info_install_body">Instaluje moduły z plików zip. Wybierz jeden plik, aby go zainstalować, lub kilka, aby zainstalować je zbiorczo, jeden po drugim. Przycisk jest ukryty podczas zaznaczania modułów i w zakładce Wyłączone.</string>
     <string name="info_app_update_title">Aktualizacja aplikacji</string>
-    <string name="info_app_update_body">Gdy dostępna jest nowa wersja aplikacji, na górnym pasku pojawia się przycisk Aktualizuj.</string>
+    <string name="info_app_update_body">Gdy dostępna jest nowa wersja aplikacji, przycisk Aktualizuj aplikację zastępuje na górnym pasku przyciski wyszukiwania, sortowania i zasilania.</string>
     <string name="info_favourite_badge_title">Gwiazdka ulubionych</string>
     <string name="info_favourite_badge_body">Gwiazdka w rogu karty modułu, kafelka siatki lub selektora modułów oznacza Twoje ulubione.</string>
     <string name="info_favourite_toggle_body">Dodaj lub usuń ulubiony w Ustawieniach modułu albo w szybkich akcjach w Trybie siatki.</string>

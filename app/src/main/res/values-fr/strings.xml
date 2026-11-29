@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update">Mettre à jour</string>
+    <string name="update">Mettre à jour l\'app</string>
     <string name="update_title">Mise à jour de STingerLab-SN disponible</string>
     <string name="update_no_changelog">Aucun journal des modifications</string>
-    <string name="update_download">Télécharger</string>
+    <string name="update_now">Mettre à jour maintenant</string>
     <string name="update_later">Plus tard</string>
     <string name="update_downloading">Téléchargement …</string>
     <string name="update_installing">Installation …</string>
@@ -323,7 +323,7 @@
     <string name="info_install_title">Bouton Installer</string>
     <string name="info_install_body">Installe un module à partir d\'un fichier zip. Il est masqué pendant que vous sélectionnez des modules et dans l\'onglet Désactivés.</string>
     <string name="info_app_update_title">Mise à jour de l\'application</string>
-    <string name="info_app_update_body">Un bouton Mettre à jour apparaît dans la barre supérieure lorsqu\'une nouvelle version de l\'application est disponible.</string>
+    <string name="info_app_update_body">Un bouton Mettre à jour l\'app remplace les boutons de recherche, de tri et d\'alimentation dans la barre supérieure lorsqu\'une nouvelle version de l\'application est disponible.</string>
     <string name="info_favourite_badge_title">Étoile des favoris</string>
     <string name="info_favourite_badge_body">Une étoile dans le coin d\'une carte de module, d\'une tuile de la grille ou du sélecteur de modules marque vos favoris.</string>
     <string name="info_favourite_toggle_body">Ajoutez ou retirez un favori depuis les paramètres du module, ou depuis les actions rapides du Mode grille.</string>

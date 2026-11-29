@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name" translatable="false">STingerLab-SN</string>
-    <string name="update">Update</string>
+    <string name="update">Update App</string>
     <string name="update_title">STingerLab-SN Update available</string>
     <string name="update_no_changelog">No changelog</string>
-    <string name="update_download">Download</string>
+    <string name="update_now">Update now</string>
     <string name="update_later">Later</string>
     <string name="update_downloading">Downloading …</string>
     <string name="update_installing">Installing …</string>
@@ -335,7 +335,7 @@
     <string name="info_install_title">Install button</string>
     <string name="info_install_body">Installs modules from zip files. Select one zip to install it, or several to bulk install them one by one. It is hidden while you are marking modules and on the Disabled tab.</string>
     <string name="info_app_update_title">App update</string>
-    <string name="info_app_update_body">An Update button appears in the top bar when a new version of the app is available.</string>
+    <string name="info_app_update_body">An Update App button replaces the search, sort and power buttons in the top bar when a new version of the app is available.</string>
     <string name="info_favourite_badge_title">Favourite star</string>
     <string name="info_favourite_badge_body">A star in the corner of a module card, grid tile or module picker marks your favourites.</string>
     <string name="info_favourite_toggle_body">Add or remove a favourite from Module settings, or from the quick actions in Grid Mode.</string>

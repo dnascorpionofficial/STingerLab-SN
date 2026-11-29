@@ -665,7 +665,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private var fetchingRelease = false
 
     private fun showUpdate(visible: Boolean) {
-        binding.toolbar.menu.findItem(R.id.update)?.isVisible = visible
+        val menu = binding.toolbar.menu
+        if (visible) menu.findItem(R.id.search)?.collapseActionView()
+        menu.findItem(R.id.update)?.isVisible = visible
+        listOf(R.id.search, R.id.sort, R.id.power).forEach { menu.findItem(it)?.isVisible = !visible }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
