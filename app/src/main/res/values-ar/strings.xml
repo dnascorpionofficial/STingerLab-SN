@@ -221,6 +221,8 @@
     <string name="zip_selected_count">تم تحديد %1$d</string>
     <string name="install_preparing">جارٍ التحضير…</string>
     <string name="install_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="install_downloaded">اكتمل التنزيل</string>
+    <string name="install_save_failed">تعذر حفظ الملف الذي تم تنزيله</string>
     <string name="install_running">جارٍ التثبيت…</string>
     <string name="install_success">تم التثبيت. أعد التشغيل لتفعيلها. لن تعمل واجهة WebUI والإجراء الخاصان بها إلا بعد إعادة التشغيل.</string>
     <string name="install_failed">فشل التثبيت (رمز الخروج %1$d)</string>

@@ -6,10 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.format.Formatter
 import android.graphics.Typeface
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
@@ -46,6 +49,7 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
+        private const val FOLDER = "STingerLab-SN"
         private val MODULE_ID = Regex("[A-Za-z0-9._-]{1,128}")
         private val token = java.util.UUID.randomUUID().toString()
         private const val REBOOT_CMD = "svc power reboot || reboot"
@@ -129,6 +133,7 @@ class InstallActivity : AppCompatActivity() {
         binding.btnClose.setOnClickListener { finish() }
         binding.btnCopy.setOnClickListener { copyLog() }
         binding.btnAbort.setOnClickListener { requestAbort() }
+        binding.btnInstall.setOnClickListener { startInstall() }
         binding.btnReboot.setOnClickListener {
             App.executor.execute { Shell.cmd(REBOOT_CMD).exec() }
         }
@@ -147,6 +152,10 @@ class InstallActivity : AppCompatActivity() {
         val progress = old.progress.progress
         val progressVisible = old.progress.isVisible
         val rebootVisible = old.btnReboot.isVisible
+        val installVisible = old.btnInstall.isVisible
+        val fileVisible = old.fileCard.isVisible
+        val fileName = old.fileName.text
+        val fileSub = old.fileSub.text
         val abortVisible = old.btnAbort.isVisible
         val abortEnabled = old.btnAbort.isEnabled
         val abortText = old.btnAbort.text
@@ -156,6 +165,10 @@ class InstallActivity : AppCompatActivity() {
         binding.title.text = title
         binding.log.text = log
         binding.btnReboot.isVisible = rebootVisible
+        binding.btnInstall.isVisible = installVisible
+        binding.fileCard.isVisible = fileVisible
+        binding.fileName.text = fileName
+        binding.fileSub.text = fileSub
         binding.btnAbort.isVisible = abortVisible
         binding.btnAbort.isEnabled = abortEnabled
         binding.btnAbort.text = abortText
@@ -198,6 +211,13 @@ class InstallActivity : AppCompatActivity() {
         val sha = intent.getStringExtra(EXTRA_SHA256).orEmpty()
         binding.title.text = name.ifEmpty { getString(R.string.install_title) }
         setStatus(getString(R.string.install_preparing), busy = true)
+        if (url != null) {
+            val fileName = RepoParser.fileName(url).replace('/', '_')
+            saved = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "$FOLDER/$fileName").path
+            binding.fileCard.isVisible = true
+            binding.fileName.text = fileName
+            binding.fileSub.text = "Download/$FOLDER"
+        }
         App.executor.execute {
             val zip: File = try {
                 when {
@@ -232,18 +252,21 @@ class InstallActivity : AppCompatActivity() {
             if (external) {
                 runOnUiThread { confirm(zip, modName, props["version"].orEmpty(), props["author"].orEmpty()) }
             } else {
-                flash(zip)
+                runOnUiThread { offerInstall(zip) }
             }
         }
     }
 
     private var pendingId = ""
     private var pendingSource = ""
+    private var saved = ""
+    private var downloaded: File? = null
 
     private class ChecksumMismatch : IOException()
 
     private fun downloadZip(url: String, expected: String): File {
         val zip = workFile()
+        if (ModuleInstaller.matches(saved, expected) && ModuleInstaller.copy(saved, zip.path)) return zip
         val sha = Http.download(url, zip, { cancelled }) { done, total ->
             if (total > 0) {
                 val pct = (done * 100 / total).toInt().coerceIn(0, 100)
@@ -258,7 +281,24 @@ class InstallActivity : AppCompatActivity() {
             zip.delete()
             throw ChecksumMismatch()
         }
+        if (!ModuleInstaller.copy(zip.path, saved)) throw IOException(getString(R.string.install_save_failed))
+        MediaScannerConnection.scanFile(this, arrayOf(saved), null, null)
         return zip
+    }
+
+    private fun offerInstall(zip: File) {
+        if (isFinishing || isDestroyed) return
+        downloaded = zip
+        setStatus(getString(R.string.install_downloaded), busy = false)
+        binding.fileSub.text = listOf(Formatter.formatShortFileSize(this, zip.length()), "Download/$FOLDER").joinToString(" \u00b7 ")
+        binding.btnInstall.isVisible = true
+    }
+
+    private fun startInstall() {
+        val zip = downloaded ?: return
+        downloaded = null
+        binding.btnInstall.isVisible = false
+        App.executor.execute { flash(zip) }
     }
 
     private fun copyZip(uri: Uri): File {
@@ -318,6 +358,7 @@ class InstallActivity : AppCompatActivity() {
         }
         val result = Shell.cmd(command).to(out).exec()
         zip.delete()
+        if (saved.isNotEmpty()) ModuleInstaller.remove(saved)
         LabState.modulesChanged = true
         runOnUiThread {
             phase = Phase.DONE

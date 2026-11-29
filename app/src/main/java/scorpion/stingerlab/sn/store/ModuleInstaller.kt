@@ -71,6 +71,14 @@ object ModuleInstaller {
         null
     }
 
+    fun matches(path: String, sha256: String): Boolean =
+        sha256.isNotEmpty() && Shell.cmd("sha256sum ${quote(path)}").exec().out.firstOrNull()?.startsWith(sha256, true) == true
+
+    fun copy(from: String, to: String): Boolean =
+        Shell.cmd("mkdir -p ${quote(to.substringBeforeLast('/'))} && cp ${quote(from)} ${quote(to)}").exec().isSuccess
+
+    fun remove(path: String): Boolean = Shell.cmd("rm -f ${quote(path)}").exec().isSuccess
+
     private fun removeMarker(id: String) = quote("$MODULES_DIR/$id/remove")
 
     fun scheduleRemoval(id: String): Boolean = Shell.cmd("touch ${removeMarker(id)}").exec().isSuccess

@@ -221,6 +221,8 @@
     <string name="zip_selected_count">%1$d selecionado(s)</string>
     <string name="install_preparing">Preparando…</string>
     <string name="install_downloading">Baixando… %1$d%%</string>
+    <string name="install_downloaded">Download concluído</string>
+    <string name="install_save_failed">Não foi possível salvar o arquivo baixado</string>
     <string name="install_running">Instalando…</string>
     <string name="install_success">Instalado. Reinicie para ativá-lo. A WebUI e a Ação dele não funcionarão até você reiniciar.</string>
     <string name="install_failed">Falha na instalação (código de saída %1$d)</string>

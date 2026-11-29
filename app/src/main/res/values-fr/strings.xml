@@ -221,6 +221,8 @@
     <string name="zip_selected_count">%1$d sélectionné(s)</string>
     <string name="install_preparing">Préparation en cours\u2026</string>
     <string name="install_downloading">Téléchargement en cours\u2026 %1$d%%</string>
+    <string name="install_downloaded">Téléchargement terminé</string>
+    <string name="install_save_failed">Impossible d’enregistrer le fichier téléchargé</string>
     <string name="install_running">Installation en cours\u2026</string>
     <string name="install_success">Installé. Redémarrez l’appareil pour l’activer. Son interface WebUI et son action ne fonctionneront pas avant le redémarrage.</string>
     <string name="install_failed">Échec de l’installation (code de sortie : %1$d)</string>

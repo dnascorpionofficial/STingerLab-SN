@@ -221,6 +221,8 @@
     <string name="zip_selected_count">Zaznaczono: %1$d</string>
     <string name="install_preparing">Przygotowywanie…</string>
     <string name="install_downloading">Pobieranie… %1$d%%</string>
+    <string name="install_downloaded">Pobieranie zakończone</string>
+    <string name="install_save_failed">Nie można zapisać pobranego pliku</string>
     <string name="install_running">Instalowanie…</string>
     <string name="install_success">Zainstalowano. Uruchom ponownie, aby aktywować. WebUI i akcja modułu nie będą działać do czasu restartu.</string>
     <string name="install_failed">Instalacja nie powiodła się (kod wyjścia %1$d)</string>
