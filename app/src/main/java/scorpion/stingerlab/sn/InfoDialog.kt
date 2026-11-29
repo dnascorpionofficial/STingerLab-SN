@@ -1,8 +1,9 @@
 package scorpion.stingerlab.sn
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.res.ColorStateList
-import android.graphics.Canvas
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -92,6 +93,10 @@ private class InfoAdapter(
         private val defaultTitleColor = b.title.currentTextColor
         private val defaultTitleSizePx = b.title.textSize
         private val defaultBodyStart = (b.body.layoutParams as ViewGroup.MarginLayoutParams).marginStart
+        private var current: InfoItem.Row? = null
+        private var iconAnim: ValueAnimator? = null
+        private var iconBg = 0
+        private var iconFg = 0
 
         init {
             b.root.setOnClickListener {
@@ -103,6 +108,7 @@ private class InfoAdapter(
         }
 
         fun bind(item: InfoItem.Row, open: Boolean, animate: Boolean) {
+            current = item
             val d = b.root.resources.displayMetrics.density
             b.title.setText(item.title)
             b.body.setText(item.body)
@@ -134,25 +140,50 @@ private class InfoAdapter(
         }
 
         fun setExpanded(open: Boolean, animate: Boolean) {
+            b.root.isActivated = open
+            b.body.animate().cancel()
             b.body.isVisible = open
+            b.body.alpha = 1f
+            if (open && animate) {
+                b.body.alpha = 0f
+                b.body.animate().alpha(1f).setDuration(180).start()
+            }
             val target = if (open) 180f else 0f
             b.chevron.animate().cancel()
             if (animate) b.chevron.animate().rotation(target).setDuration(160).start() else b.chevron.rotation = target
+            applyIcon(open, animate)
         }
-    }
-}
 
-private class InfoDividers(private val adapter: InfoAdapter, private val divider: android.graphics.drawable.Drawable) :
-    RecyclerView.ItemDecoration() {
-    override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        for (i in 0 until parent.childCount) {
-            val child = parent.getChildAt(i)
-            val pos = parent.getChildAdapterPosition(child)
-            if (pos <= 0 || !adapter.isRowAt(pos) || !adapter.isRowAt(pos - 1)) continue
-            val top = child.top + child.translationY.toInt()
-            divider.setBounds(child.left, top, child.right, top + divider.intrinsicHeight.coerceAtLeast(1))
-            divider.alpha = (child.alpha * 255).toInt()
-            divider.draw(c)
+        private fun applyIcon(open: Boolean, animate: Boolean) {
+            val item = current ?: return
+            if (item.icon == 0) return
+            val surface = MaterialColors.getColor(b.root, com.google.android.material.R.attr.colorSurface)
+            val onSurface = MaterialColors.getColor(b.root, com.google.android.material.R.attr.colorOnSurface)
+            val bgTo = if (open) onSurface else ContextCompat.getColor(b.root.context, R.color.card_stroke)
+            val fgTo = if (open) surface else item.tint
+            iconAnim?.cancel()
+            if (!animate) {
+                setIconColors(bgTo, fgTo)
+                return
+            }
+            val bgFrom = iconBg
+            val fgFrom = iconFg
+            val evaluator = ArgbEvaluator()
+            iconAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 180
+                addUpdateListener {
+                    val f = it.animatedFraction
+                    setIconColors(evaluator.evaluate(f, bgFrom, bgTo) as Int, evaluator.evaluate(f, fgFrom, fgTo) as Int)
+                }
+                start()
+            }
+        }
+
+        private fun setIconColors(bg: Int, fg: Int) {
+            iconBg = bg
+            iconFg = fg
+            b.icon.backgroundTintList = ColorStateList.valueOf(bg)
+            b.icon.imageTintList = ColorStateList.valueOf(fg)
         }
     }
 }
@@ -251,9 +282,6 @@ fun Activity.showInfoDialog(anchor: View) {
         itemAnimator = DefaultItemAnimator().apply {
             supportsChangeAnimations = false
             moveDuration = 160
-        }
-        ContextCompat.getDrawable(this@showInfoDialog, R.drawable.divider_info)?.let {
-            addItemDecoration(InfoDividers(adapter, it))
         }
         layoutParams = layoutParams.also {
             it.height = (resources.displayMetrics.heightPixels * INFO_LIST_HEIGHT_FRACTION).toInt()

@@ -35,4 +35,6 @@
     <color name="tag_susfs_bg">#F48FB1</color>
     <color name="tag_on">#121212</color>
     <color name="tag_on_meta_based">#121212</color>
+    <color name="info_row_selected">#2A2A2A</color>
+    <color name="info_ripple">#1FFFFFFF</color>
 </resources>
