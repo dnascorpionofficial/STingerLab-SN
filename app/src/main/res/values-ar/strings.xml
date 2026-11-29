@@ -188,6 +188,7 @@
     <string name="badge_installed">مثبّتة</string>
     <string name="badge_reboot_required">إعادة التشغيل مطلوبة</string>
     <string name="badge_update">تحديث</string>
+    <string name="badge_prerelease">إصدار تجريبي</string>
     <string name="badge_pending_removal">قيد الإزالة</string>
     <string name="install">تثبيت</string>
     <string name="reinstall">إعادة التثبيت</string>

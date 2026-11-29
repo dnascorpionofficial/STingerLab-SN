@@ -112,6 +112,7 @@ object RepoParser {
             size = o.optLong("size", 0L),
             sha256 = str(o, "sha256").lowercase(),
             timestamp = if (rawTime in 1..99_999_999_999L) rawTime * 1000 else rawTime,
+            prerelease = o.optBoolean("prerelease", false),
         )
     }
 }

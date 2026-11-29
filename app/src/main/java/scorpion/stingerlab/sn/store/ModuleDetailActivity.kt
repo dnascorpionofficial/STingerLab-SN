@@ -209,7 +209,10 @@ class ModuleDetailActivity : AppCompatActivity() {
         } else if (installedLoaded) {
             row(R.string.detail_installed_version, getString(R.string.detail_not_installed))
         }
-        if (latest != null) row(R.string.detail_latest_version, "${latest.version} (${latest.versionCode})")
+        if (latest != null) {
+            val tag = if (latest.prerelease) " \u00b7 " + getString(R.string.badge_prerelease) else ""
+            row(R.string.detail_latest_version, "${latest.version} (${latest.versionCode})$tag")
+        }
         st?.license?.takeIf { it.isNotEmpty() }?.let { row(R.string.detail_license, it) }
         st?.category?.takeIf { it.isNotEmpty() }?.let { row(R.string.detail_category, it) }
         st?.repoName?.takeIf { it.isNotEmpty() }?.let { row(R.string.detail_repository, it) }
@@ -313,7 +316,9 @@ class ModuleDetailActivity : AppCompatActivity() {
 
     private fun showChangelog() {
         val v = selected
-        binding.changelogVersion.text = v?.version.orEmpty()
+        binding.changelogVersion.text = v?.let {
+            if (it.prerelease) it.version + " \u00b7 " + getString(R.string.badge_prerelease) else it.version
+        }.orEmpty()
         binding.changelogVersion.isVisible = v != null
         if (v == null) {
             changelogMessage(getString(R.string.detail_no_changelog))

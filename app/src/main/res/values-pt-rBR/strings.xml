@@ -188,6 +188,7 @@
     <string name="badge_installed">Instalado</string>
     <string name="badge_reboot_required">Reinício necessário</string>
     <string name="badge_update">Atualização</string>
+    <string name="badge_prerelease">Pré-lançamento</string>
     <string name="badge_pending_removal">Removendo</string>
     <string name="install">Instalar</string>
     <string name="reinstall">Reinstalar</string>

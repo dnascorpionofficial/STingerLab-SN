@@ -199,6 +199,7 @@
     <string name="badge_installed">Installed</string>
     <string name="badge_reboot_required">Reboot required</string>
     <string name="badge_update">Update</string>
+    <string name="badge_prerelease">Pre-release</string>
     <string name="badge_pending_removal">Removing</string>
     <string name="install">Install</string>
     <string name="reinstall">Reinstall</string>

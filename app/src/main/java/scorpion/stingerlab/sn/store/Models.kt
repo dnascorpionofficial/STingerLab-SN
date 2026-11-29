@@ -22,6 +22,7 @@ data class StoreVersion(
     val sha256: String = "",
     val timestamp: Long = 0L,
     val assets: List<StoreAsset> = emptyList(),
+    val prerelease: Boolean = false,
 ) {
     val choices: List<StoreAsset>
         get() = assets.ifEmpty {
@@ -69,6 +70,7 @@ data class StoreModule(
                     .put("size", it.size)
                     .put("sha256", it.sha256)
                     .put("timestamp", it.timestamp)
+                    .put("prerelease", it.prerelease)
             )
         }
         return JSONObject()

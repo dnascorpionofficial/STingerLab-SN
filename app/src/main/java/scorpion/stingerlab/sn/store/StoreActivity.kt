@@ -557,7 +557,8 @@ class StoreActivity : AppCompatActivity() {
             b.badgeReboot.isVisible = rebootPending
             b.badgeUpdate.isVisible = update
             b.metaRow.isVisible = b.stars.isVisible || b.date.isVisible
-            b.tags.isVisible = b.category.isVisible || b.size.isVisible || cur != null
+            b.badgePrerelease.isVisible = latest?.prerelease == true
+            b.tags.isVisible = b.category.isVisible || b.size.isVisible || b.badgePrerelease.isVisible || cur != null
             b.footerDivider.isVisible = b.metaRow.isVisible || b.tags.isVisible
             b.root.setOnClickListener {
                 startActivity(

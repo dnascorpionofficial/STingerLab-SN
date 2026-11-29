@@ -188,6 +188,7 @@
     <string name="badge_installed">インストール済み</string>
     <string name="badge_reboot_required">再起動が必要</string>
     <string name="badge_update">アップデート</string>
+    <string name="badge_prerelease">プレリリース</string>
     <string name="badge_pending_removal">削除予定</string>
     <string name="install">インストール</string>
     <string name="reinstall">再インストール</string>

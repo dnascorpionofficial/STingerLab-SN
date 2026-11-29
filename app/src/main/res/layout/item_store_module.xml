@@ -144,6 +144,11 @@
                 style="@style/StoreTag" />
 
             <TextView
+                android:id="@+id/badge_prerelease"
+                style="@style/StoreTag"
+                android:text="@string/badge_prerelease" />
+
+            <TextView
                 android:id="@+id/badge_installed"
                 style="@style/StoreTag.Installed"
                 android:text="@string/badge_installed" />
