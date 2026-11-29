@@ -675,7 +675,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private fun syncToolbar() {
         val menu = binding.toolbar.menu
         val tools = rootGranted && !updateShown
-        if (!tools) menu.findItem(R.id.search)?.collapseActionView()
+        if (!tools) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
         menu.findItem(R.id.update)?.isVisible = updateShown
         listOf(R.id.search, R.id.sort, R.id.power).forEach { menu.findItem(it)?.isVisible = tools }
     }
