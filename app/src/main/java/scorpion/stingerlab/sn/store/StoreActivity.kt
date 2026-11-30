@@ -61,7 +61,8 @@ import scorpion.stingerlab.sn.databinding.ActivityStoreBinding
 import scorpion.stingerlab.sn.databinding.ItemRepoBinding
 import scorpion.stingerlab.sn.databinding.ItemStoreModuleBinding
 import scorpion.stingerlab.sn.databinding.SheetReposBinding
-import scorpion.stingerlab.sn.showToast
+import scorpion.stingerlab.sn.MessageType
+import scorpion.stingerlab.sn.showMessage
 
 private const val KEY_STORE_SORT = "store_sort"
 
@@ -193,7 +194,7 @@ class StoreActivity : AppCompatActivity() {
             binding.root, prefs,
             DrawerCallbacks(
                 tabCount = { navTabCount(prefs) },
-                onTabsFull = { showToast(this, R.string.nav_tabs_full) },
+                onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
                 onStyle = ::syncIcons,
                 onVisibility = {
@@ -300,8 +301,8 @@ class StoreActivity : AppCompatActivity() {
                 catalog = result.modules
                 installed = inst
                 binding.swipe.isRefreshing = false
-                if (result.failed > 0) showToast(this, R.string.store_load_failed)
-                else if (result.cached) showToast(this, R.string.store_cached)
+                if (result.failed > 0) showMessage(R.string.store_load_failed, MessageType.ERROR)
+                else if (result.cached) showMessage(R.string.store_cached)
                 if (changed) {
                     localIcons.clear()
                     applyFilter()
@@ -474,7 +475,7 @@ class StoreActivity : AppCompatActivity() {
                     } else {
                         changed = true
                         sheet.urlInput.setText("")
-                        showToast(this, getString(R.string.repo_added, info.name, info.count))
+                        showMessage(getString(R.string.repo_added, info.name, info.count), MessageType.SUCCESS, anchor = sheet.root)
                         render()
                     }
                 }

@@ -29,7 +29,8 @@ import scorpion.stingerlab.sn.databinding.ActivityModuleDetailBinding
 import scorpion.stingerlab.sn.databinding.ItemDetailRowBinding
 import scorpion.stingerlab.sn.loadChangelog
 import scorpion.stingerlab.sn.showConfirmDialog
-import scorpion.stingerlab.sn.showToast
+import scorpion.stingerlab.sn.MessageType
+import scorpion.stingerlab.sn.showMessage
 
 class ModuleDetailActivity : AppCompatActivity() {
 
@@ -234,7 +235,7 @@ class ModuleDetailActivity : AppCompatActivity() {
                 App.executor.execute {
                     val ok = ModuleInstaller.cancelRemoval(inst.id)
                     runOnUiThread {
-                        if (ok) showToast(this, R.string.uninstall_cancelled)
+                        if (ok) showMessage(R.string.uninstall_cancelled, MessageType.SUCCESS)
                         LabState.modulesChanged = true
                         reload()
                     }

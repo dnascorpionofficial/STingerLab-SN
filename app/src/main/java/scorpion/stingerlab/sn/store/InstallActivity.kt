@@ -37,7 +37,8 @@ import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
 import scorpion.stingerlab.sn.reapplyTheme
-import scorpion.stingerlab.sn.showToast
+import scorpion.stingerlab.sn.MessageType
+import scorpion.stingerlab.sn.showMessage
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -122,7 +123,7 @@ class InstallActivity : AppCompatActivity() {
                         cancelled = true
                         finish()
                     }
-                    Phase.INSTALL -> showToast(this@InstallActivity, R.string.install_in_progress)
+                    Phase.INSTALL -> showMessage(R.string.install_in_progress, MessageType.WARNING)
                     Phase.DONE -> finish()
                 }
             }
@@ -654,6 +655,6 @@ class InstallActivity : AppCompatActivity() {
     private fun copyLog() {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("log", plainLog.toString()))
-        showToast(this, R.string.log_copied)
+        showMessage(R.string.log_copied, MessageType.SUCCESS)
     }
 }

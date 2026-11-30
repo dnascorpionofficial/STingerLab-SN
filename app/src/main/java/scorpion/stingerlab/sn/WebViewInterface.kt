@@ -185,9 +185,7 @@ class WebViewInterface(private val state: WebUIState, private val log: ExecLog) 
 
     @JavascriptInterface
     fun toast(msg: String) {
-        webView.post {
-            showToast(context, msg)
-        }
+        webView.post { context.showMessage(msg) }
     }
 
     @JavascriptInterface
@@ -316,13 +314,9 @@ class DownloadInterface(private val state: WebUIState) {
             request.addRequestHeader("User-Agent", WebSettings.getDefaultUserAgent(context))
 
             dm.enqueue(request)
-            webView.post {
-                showToast(context, R.string.start_downloading)
-            }
+            webView.post { context.showMessage(R.string.start_downloading) }
         } catch (e: Exception) {
-            webView.post {
-                showToast(context, context.getString(R.string.download_failed, e.message))
-            }
+            webView.post { context.showMessage(context.getString(R.string.download_failed, e.message), MessageType.ERROR) }
         }
     }
 

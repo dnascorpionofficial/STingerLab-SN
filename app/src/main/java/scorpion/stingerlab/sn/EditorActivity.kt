@@ -9,7 +9,6 @@ import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -604,11 +603,11 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
                     savedEdit = markerEdit
                     savedSignature = markerSignature
                     if (stamp == revision) dirty = false
-                    Toast.makeText(this, R.string.file_saved, Toast.LENGTH_SHORT).show()
+                    if (!finishAfter) showMessage(R.string.file_saved, MessageType.SUCCESS)
                     updateSaveState()
                     if (finishAfter) finish()
                 } else {
-                    Toast.makeText(this, R.string.file_save_failed, Toast.LENGTH_LONG).show()
+                    showMessage(R.string.file_save_failed, MessageType.ERROR)
                     updateSaveState()
                 }
             }

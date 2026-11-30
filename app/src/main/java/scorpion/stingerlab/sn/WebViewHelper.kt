@@ -25,7 +25,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
@@ -240,12 +239,12 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
             liveReload.reloadOnChange(
                 swapStyles = { paths ->
                     val swapped = state.webView?.swapStyles(paths) ?: false
-                    if (swapped) showToast(this@initWebView, "Styles updated")
+                    if (swapped) showMessage("Styles updated")
                     swapped
                 },
                 reload = {
                     state.webView?.reload()
-                    showToast(this@initWebView, "Page reloaded")
+                    showMessage("Page reloaded")
                 }
             )
         }
@@ -317,8 +316,7 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
 
     val webViewClient = object : WebViewClient() {
         override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-            showToast(this@initWebView, R.string.webview_crashed, Toast.LENGTH_LONG)
-            this@initWebView.finish()
+            showMessage(R.string.webview_crashed, MessageType.ERROR, onDismiss = { finish() })
             return true
         }
 
@@ -448,11 +446,11 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
                             val clipboard = this@initWebView.getSystemService(ClipboardManager::class.java)
                             clipboard?.setPrimaryClip(ClipData.newPlainText("text", defaultValue.orEmpty()))
                         }
-                        showToast(this@initWebView, "Copied")
+                        showMessage("Copied", MessageType.SUCCESS)
                         result?.confirm("")
                     }
                     msg == PROMPT_REFRESHED -> {
-                        showToast(this@initWebView, "Refreshed")
+                        showMessage("Refreshed")
                         result?.confirm("")
                     }
                     msg == PROMPT_RELOAD || msg.startsWith(PROMPT_PICK) -> {

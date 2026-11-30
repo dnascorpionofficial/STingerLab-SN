@@ -17,7 +17,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
@@ -59,8 +58,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
 
         val moduleId = intent.getStringExtra("id")
         if (moduleId != null && getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).isOff(KEY_WEBUI_OFF, moduleId)) {
-            showToast(this, R.string.webui_disabled_dev)
-            finish()
+            showMessage(R.string.webui_disabled_dev, MessageType.WARNING, onDismiss = { finish() })
             return
         }
 
@@ -156,8 +154,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (pending) {
-                    showToast(this, getString(R.string.reboot_required_webui_message), Toast.LENGTH_LONG)
-                    finish()
+                    showMessage(R.string.reboot_required_webui_message, MessageType.WARNING, onDismiss = { finish() })
                 } else {
                     initWebView(fs, webUIState)
                 }
@@ -166,8 +163,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
     }
 
     override fun onLaunchFailed() {
-        showToast(this, R.string.please_grant_root)
-        finish()
+        showMessage(R.string.please_grant_root, MessageType.ERROR, onDismiss = { finish() })
     }
 
     fun enableEdgeToEdge(enable: Boolean = true) {

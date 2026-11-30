@@ -36,7 +36,6 @@ import android.graphics.drawable.LayerDrawable
 import android.widget.TextView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
@@ -396,7 +395,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 UpdateChecker.available = found
                 withContext(Dispatchers.Main) {
                     showUpdate(found)
-                    if (found) showMessage(getString(R.string.update_title))
+                    if (found) showMessage(R.string.update_title, MessageType.INFO, R.string.update_now to ::openUpdate)
                 }
             }
         } else {
@@ -465,16 +464,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
             })
         }
-        menu.findItem(R.id.update).actionView?.setOnClickListener {
-            if (UpdateChecker.available && !fetchingRelease) {
-                fetchingRelease = true
-                lifecycleScope.launch {
-                    val update = withContext(Dispatchers.IO) { UpdateChecker.fetchRelease() }
-                    fetchingRelease = false
-                    if (update != null) showUpdateDialog(update) else showMessage(UpdateChecker.status)
-                }
-            }
-        }
+        menu.findItem(R.id.update).actionView?.setOnClickListener { openUpdate() }
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.power -> showPowerSheet()
@@ -601,7 +591,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             applyModuleStates(changed.associate { mods[it].id to !boxes[it].isChecked }) { ok ->
                 dialog.dismiss()
                 if (!ok) {
-                    showMessage(getString(R.string.module_toggle_failed))
+                    showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                     return@applyModuleStates
                 }
                 val original = changed.associate { mods[it].id to mods[it].disabled }
@@ -612,7 +602,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     R.string.reboot_now, R.string.modules_exit,
                     onCancel = {
                         applyModuleStates(original) { reverted ->
-                            if (!reverted) showMessage(getString(R.string.module_toggle_failed))
+                            if (!reverted) showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                         }
                     }
                 ) {
@@ -661,7 +651,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             binding.root, prefs,
             DrawerCallbacks(
                 tabCount = ::tabCount,
-                onTabsFull = { showMessage(getString(R.string.nav_tabs_full)) },
+                onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
                 onStyle = { refresh() },
                 onVisibility = {
@@ -675,6 +665,16 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private var fetchingRelease = false
+
+    private fun openUpdate() {
+        if (!UpdateChecker.available || fetchingRelease) return
+        fetchingRelease = true
+        lifecycleScope.launch {
+            val update = withContext(Dispatchers.IO) { UpdateChecker.fetchRelease() }
+            fetchingRelease = false
+            if (update != null) showUpdateDialog(update) else showMessage(UpdateChecker.status, MessageType.ERROR)
+        }
+    }
 
     private var rootGranted = false
     private var updateShown = false
@@ -1120,24 +1120,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun showMessage(text: CharSequence) {
-        val root = binding.root
-        val bar = Snackbar.make(root, text, Snackbar.LENGTH_LONG)
-        val density = resources.displayMetrics.density
-        bar.view.background = GradientDrawable().apply {
-            cornerRadius = 16 * density
-            setColor(MaterialColors.getColor(root, com.google.android.material.R.attr.colorSurfaceContainerHigh))
-            setStroke(
-                (1 * density).toInt(),
-                MaterialColors.getColor(root, com.google.android.material.R.attr.colorOutlineVariant)
-            )
-        }
-        bar.view.backgroundTintList = null
-        bar.setTextColor(MaterialColors.getColor(root, com.google.android.material.R.attr.colorOnSurface))
-        bar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 4
-        bar.show()
-    }
-
     private fun autoBlendAlpha(luma: Float): Float {
         val badness = if (darkCard) luma else 1f - luma
         return if (darkCard) 0.6f + 0.3f * badness else 0.4f + 0.3f * badness
@@ -1302,7 +1284,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 ) { toggleConsole(item) }
                 action(developer, R.drawable.ic_delete, R.string.clear_module_data, danger = true) {
                     showConfirm(R.drawable.ic_delete, R.string.clear_module_data, R.string.clear_module_data_message) {
-                        clearModuleData(item.id) { showMessage(getString(R.string.module_data_cleared)) }
+                        clearModuleData(item.id) { showMessage(R.string.module_data_cleared, MessageType.SUCCESS) }
                     }
                 }
             }
@@ -1313,7 +1295,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun addToHomeScreen(item: Module) {
         if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
-            showMessage(getString(R.string.shortcut_unsupported))
+            showMessage(R.string.shortcut_unsupported, MessageType.WARNING)
             return
         }
         val intent = Intent(this, WebUIActivity::class.java)
@@ -1506,13 +1488,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.action.alpha = if (item.hasAction && !item.pendingReboot) 1f else 0.38f
             holder.binding.action.setOnClickListener {
                 if (actionBlocked) {
-                    showMessage(getString(R.string.action_disabled_dev))
+                    showMessage(R.string.action_disabled_dev, MessageType.WARNING, R.string.action_enable to { toggleOff(KEY_ACTION_OFF, id) })
                 } else if (item.pendingReboot) {
                     showRebootRequired(R.string.reboot_required_action_message)
                 } else if (item.hasAction) {
                     startActivity(InstallActivity.fromAction(this@MainActivity, id, name))
                 } else {
-                    showMessage(getString(R.string.action_unavailable))
+                    showMessage(R.string.action_unavailable, MessageType.WARNING)
                 }
             }
             holder.binding.name.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -1523,8 +1505,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.webui.alpha = if (item.hasWebUI && !item.pendingReboot) 1f else 0.38f
             holder.binding.webui.setOnClickListener {
                 when {
-                    webuiBlocked -> showMessage(getString(R.string.webui_disabled_dev))
-                    !item.hasWebUI -> showMessage(getString(R.string.webui_unavailable))
+                    webuiBlocked -> showMessage(R.string.webui_disabled_dev, MessageType.WARNING, R.string.webui_enable to { toggleOff(KEY_WEBUI_OFF, id) })
+                    !item.hasWebUI -> showMessage(R.string.webui_unavailable, MessageType.WARNING)
                     item.pendingReboot -> showRebootRequired(R.string.reboot_required_webui_message)
                     item.disabled -> showConfirm(null, R.string.module_disabled, R.string.confirm_open_disabled) { openModule(id, name) }
                     else -> openModule(id, name)
@@ -1663,7 +1645,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         if (item.hasWebUI) action(if (webuiBlocked) R.drawable.ic_web_off else R.drawable.ic_web, R.string.open_webui) {
             if (webuiBlocked) {
-                showMessage(getString(R.string.webui_disabled_dev))
+                showMessage(R.string.webui_disabled_dev, MessageType.WARNING, R.string.webui_enable to { toggleOff(KEY_WEBUI_OFF, item.id) })
             } else if (item.pendingReboot) {
                 showRebootRequired(R.string.reboot_required_webui_message)
             } else if (item.disabled) {
@@ -1673,7 +1655,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
         if (item.hasAction) action(if (actionBlocked) R.drawable.ic_action_circle_off else R.drawable.ic_action_circle, R.string.action_run) {
-            if (actionBlocked) showMessage(getString(R.string.action_disabled_dev))
+            if (actionBlocked) showMessage(R.string.action_disabled_dev, MessageType.WARNING, R.string.action_enable to { toggleOff(KEY_ACTION_OFF, item.id) })
             else if (item.pendingReboot) showRebootRequired(R.string.reboot_required_action_message)
             else startActivity(InstallActivity.fromAction(this, item.id, item.name))
         }
@@ -1725,7 +1707,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val ids = mods.map { it.id }
         applyModuleStates(ids.associateWith { !enable }) { ok ->
             if (!ok) {
-                showMessage(getString(R.string.module_toggle_failed))
+                showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                 return@applyModuleStates
             }
             clearMarks()
@@ -1747,7 +1729,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 runOnUiThread {
                     if (isFinishing) return@runOnUiThread
                     if (done.isEmpty()) {
-                        showMessage(getString(R.string.uninstall_failed))
+                        showMessage(R.string.uninstall_failed, MessageType.ERROR)
                         return@runOnUiThread
                     }
                     allModules = allModules.map { if (it.id in done) it.copy(removing = true) else it }
@@ -1765,13 +1747,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 if (done.isEmpty()) {
-                    showMessage(getString(R.string.cancel_uninstall_failed))
+                    showMessage(R.string.cancel_uninstall_failed, MessageType.ERROR)
                     return@runOnUiThread
                 }
                 allModules = allModules.map { if (it.id in done) it.copy(removing = false) else it }
                 clearMarks()
                 applyFilter()
-                showMessage(getString(R.string.uninstall_cancelled))
+                showMessage(R.string.uninstall_cancelled, MessageType.SUCCESS)
             }
         }
     }
@@ -2021,7 +2003,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val needsReboot = ok && markPendingReboot(item.id)
             runOnUiThread {
                 if (!ok) {
-                    showMessage(getString(R.string.module_toggle_failed))
+                    showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                 } else {
                     val i = allModules.indexOfFirst { it.id == item.id }
                     if (i >= 0) allModules = allModules.toMutableList().also { it[i] = it[i].copy(disabled = !enable) }
