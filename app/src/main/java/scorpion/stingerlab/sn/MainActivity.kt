@@ -1781,21 +1781,20 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             v.alpha = 1f
         }
         val out = activeContent
-        val dist = out.width * 0.25f * direction
+        val dist = 24 * resources.displayMetrics.density * direction
         out.animate()
             .translationX(dist)
             .alpha(0f)
-            .setDuration(90)
+            .setDuration(80)
             .withLayer()
             .withEndAction {
                 out.translationX = 0f
                 out.alpha = 1f
                 swap()
                 val incoming = activeContent
-                incoming.animate().cancel()
                 incoming.translationX = -dist
                 incoming.alpha = 0f
-                incoming.animate().translationX(0f).alpha(1f).setDuration(140).withLayer().start()
+                incoming.animate().translationX(0f).alpha(1f).setDuration(160).withLayer().start()
             }
             .start()
     }
