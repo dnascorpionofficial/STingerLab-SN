@@ -1265,9 +1265,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             if (item.hidden) R.string.unhide else R.string.hide
         ) { toggleHidden(item) }
 
-        if (item.hasWebUI || item.hasAction) {
+        if (item.hasWebUI || item.hasAction && !item.pendingReboot) {
             val developer = group(R.string.group_developer)
             fun featureToggle(key: String, icon: Int, offIcon: Int, enable: Int, disable: Int) {
+                if (item.pendingReboot) return
                 val disabled = prefs.isOff(key, item.id)
                 action(developer, if (disabled) icon else offIcon, if (disabled) enable else disable) { toggleOff(key, item.id) }
             }
