@@ -1780,23 +1780,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             v.translationX = 0f
             v.alpha = 1f
         }
-        val out = activeContent
-        val dist = 24 * resources.displayMetrics.density * direction
-        out.animate()
-            .translationX(dist)
-            .alpha(0f)
-            .setDuration(80)
-            .withLayer()
-            .withEndAction {
-                out.translationX = 0f
-                out.alpha = 1f
-                swap()
-                val incoming = activeContent
-                incoming.translationX = -dist
-                incoming.alpha = 0f
-                incoming.animate().translationX(0f).alpha(1f).setDuration(160).withLayer().start()
-            }
-            .start()
+        swap()
+        activeContent.apply {
+            translationX = -24 * resources.displayMetrics.density * direction
+            alpha = 0f
+            postOnAnimation { animate().translationX(0f).alpha(1f).setDuration(180).withLayer().start() }
+        }
     }
 
     private val tabSwipe by lazy {

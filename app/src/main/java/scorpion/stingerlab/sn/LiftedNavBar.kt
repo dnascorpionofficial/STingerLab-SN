@@ -18,7 +18,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import kotlin.math.hypot
@@ -167,7 +167,7 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
     fun setTabs(list: List<NavTab>) {
-        animator?.cancel()
+        stopAnimation()
         tabs = list
         selected = if (list.isEmpty()) -1 else selected.coerceIn(0, list.size - 1)
         lift = FloatArray(list.size) { if (it == selected) 1f else 0f }
@@ -213,8 +213,15 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         animateTo(index)
     }
 
-    private fun animateTo(index: Int) {
+    private fun stopAnimation() {
         animator?.cancel()
+        animator = null
+        animating = false
+        syncBlur()
+    }
+
+    private fun animateTo(index: Int) {
+        stopAnimation()
         val from = lift.copyOf()
         val to = FloatArray(tabs.size) { if (it == index) 1f else 0f }
         if (immediate || !isLaidOut) {
@@ -224,9 +231,9 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         }
         animating = true
         syncBlur()
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 240
-            interpolator = DecelerateInterpolator()
+        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 280
+            interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     if (animator === animation) {
@@ -241,8 +248,9 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
                 for (i in lift.indices) lift[i] = from[i] + (to[i] - from[i]) * t
                 invalidate()
             }
-            start()
         }
+        animator = anim
+        postOnAnimation { if (animator === anim) anim.start() }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -265,9 +273,7 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
     override fun onDetachedFromWindow() {
-        animator?.cancel()
-        animating = false
-        syncBlur()
+        stopAnimation()
         super.onDetachedFromWindow()
     }
 
