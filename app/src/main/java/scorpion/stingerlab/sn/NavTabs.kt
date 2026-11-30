@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.SharedPreferences
 import android.graphics.Rect
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewConfiguration
@@ -144,43 +145,58 @@ class TabSwipe(
     private val enabled: () -> Boolean,
     private val onSwipe: (direction: Int) -> Unit,
 ) {
+    private val density = activity.resources.displayMetrics.density
+    private val config = ViewConfiguration.get(activity)
+    private var velocity: VelocityTracker? = null
     private var downX = 0f
     private var downY = 0f
     private var tracking = false
     private var active = false
 
+    private fun reset() {
+        tracking = false
+        active = false
+        velocity?.recycle()
+        velocity = null
+    }
+
     fun dispatch(ev: MotionEvent, superDispatch: (MotionEvent) -> Boolean): Boolean {
-        val density = activity.resources.displayMetrics.density
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                reset()
                 downX = ev.rawX
                 downY = ev.rawY
-                active = false
                 val rect = Rect()
                 tracking = enabled() && ev.rawX > 24 * density &&
                     area().getGlobalVisibleRect(rect) && rect.contains(ev.rawX.toInt(), ev.rawY.toInt())
+                if (tracking) velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
             }
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> {
-                tracking = false
-                active = false
-            }
-            MotionEvent.ACTION_MOVE -> if (tracking && !active) {
-                val dx = Math.abs(ev.rawX - downX)
-                val dy = Math.abs(ev.rawY - downY)
-                if (dx > dy) area().requestDisallowInterceptTouchEvent(true)
-                if (dx > ViewConfiguration.get(activity).scaledTouchSlop && dx > dy * 1.5f) {
-                    active = true
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    superDispatch(cancel)
-                    cancel.recycle()
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> reset()
+            MotionEvent.ACTION_MOVE -> if (tracking) {
+                velocity?.addMovement(ev)
+                if (!active) {
+                    val dx = Math.abs(ev.rawX - downX)
+                    val dy = Math.abs(ev.rawY - downY)
+                    if (dx > dy) area().requestDisallowInterceptTouchEvent(true)
+                    if (dx > config.scaledTouchSlop && dx > dy * 1.5f) {
+                        active = true
+                        val cancel = MotionEvent.obtain(ev)
+                        cancel.action = MotionEvent.ACTION_CANCEL
+                        superDispatch(cancel)
+                        cancel.recycle()
+                    }
                 }
             }
             MotionEvent.ACTION_UP -> if (active) {
                 val dx = ev.rawX - downX
-                tracking = false
-                active = false
-                if (Math.abs(dx) >= 72 * density) onSwipe(if (dx < 0) -1 else 1)
+                velocity?.apply {
+                    addMovement(ev)
+                    computeCurrentVelocity(1000)
+                }
+                val vx = velocity?.xVelocity ?: 0f
+                reset()
+                val fling = Math.abs(vx) >= config.scaledMinimumFlingVelocity && vx * dx > 0
+                if (fling || Math.abs(dx) >= 40 * density) onSwipe(if (dx < 0) -1 else 1)
                 return true
             }
         }
