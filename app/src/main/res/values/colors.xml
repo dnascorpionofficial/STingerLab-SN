@@ -22,7 +22,6 @@
     <color name="divider">#E6E6E6</color>
     <color name="update_chip">#1E8E3E</color>
     <color name="status_red">#E53935</color>
-    <color name="status_amber">#F9A825</color>
     <color name="badge_installed_bg">#221E88E5</color>
     <color name="badge_installed_fg">#1565C0</color>
     <color name="badge_reboot_bg">#33F9A825</color>

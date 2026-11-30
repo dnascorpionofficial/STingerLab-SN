@@ -112,6 +112,19 @@
                 app:drawableStartCompat="@drawable/ic_meta_star" />
 
             <TextView
+                android:id="@+id/size"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="18dp"
+                android:drawablePadding="6dp"
+                android:drawableTint="?attr/colorOnSurfaceVariant"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
+                app:drawableStartCompat="@drawable/ic_meta_size" />
+
+            <TextView
                 android:id="@+id/date"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -136,24 +149,6 @@
             app:chipSpacingVertical="8dp">
 
             <TextView
-                android:id="@+id/category"
-                style="@style/StoreTag" />
-
-            <TextView
-                android:id="@+id/size"
-                style="@style/StoreTag" />
-
-            <TextView
-                android:id="@+id/badge_prerelease"
-                style="@style/StoreTag"
-                android:text="@string/badge_prerelease" />
-
-            <TextView
-                android:id="@+id/badge_installed"
-                style="@style/StoreTag.Installed"
-                android:text="@string/badge_installed" />
-
-            <TextView
                 android:id="@+id/badge_reboot"
                 style="@style/StoreTag.Reboot"
                 android:text="@string/badge_reboot_required"
@@ -163,6 +158,48 @@
                 android:id="@+id/badge_update"
                 style="@style/StoreTag.Update"
                 android:text="@string/badge_update" />
+
+            <TextView
+                android:id="@+id/badge_installed"
+                style="@style/StoreTag.Installed"
+                android:text="@string/badge_installed" />
+
+            <TextView
+                android:id="@+id/badge_prerelease"
+                style="@style/StoreTag"
+                android:text="@string/badge_prerelease" />
+
+            <TextView
+                android:id="@+id/category"
+                style="@style/StoreTag" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/status_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="8dp">
+
+            <ImageView
+                android:id="@+id/badge_removing"
+                style="@style/StoreStatus"
+                android:contentDescription="@string/badge_pending_removal"
+                android:src="@drawable/ic_delete" />
+
+            <ImageView
+                android:id="@+id/badge_disabled"
+                style="@style/StoreStatus"
+                android:contentDescription="@string/module_disabled"
+                android:src="@drawable/ic_block" />
+
+            <ImageView
+                android:id="@+id/badge_hidden"
+                style="@style/StoreStatus"
+                android:contentDescription="@string/module_hidden"
+                android:src="@drawable/ic_visibility_off" />
 
         </com.google.android.material.chip.ChipGroup>
 

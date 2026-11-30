@@ -20,6 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.ChangelogHtml
+import scorpion.stingerlab.sn.KEY_HIDDEN
 import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.ModuleUpdateChecker
 import scorpion.stingerlab.sn.PREFS_SETTINGS
@@ -155,10 +156,13 @@ class ModuleDetailActivity : AppCompatActivity() {
             )
         }
 
-        binding.badgeInstalled.isVisible = inst != null && !inst.pendingReboot
+        binding.badgeInstalled.isVisible = inst != null && !update
         binding.badgeReboot.isVisible = inst?.pendingReboot == true
         binding.badgeUpdate.isVisible = update
         binding.badgeRemoving.isVisible = inst?.removing == true
+        binding.badgeDisabled.isVisible = inst?.disabled == true
+        binding.badgeHidden.isVisible = inst != null &&
+            inst.id in getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
 
         binding.btnPrimary.isVisible = latest != null
         binding.btnPrimary.isEnabled = true

@@ -1354,7 +1354,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val consumeTouch = View.OnTouchListener { _, _ -> true }
             listOf(
                 binding.sizeDateChip,
-                binding.statusReboot, binding.statusRemoving, binding.statusDisabled, binding.statusHidden, binding.statusUpdate,
+                binding.tagReboot, binding.statusRemoving, binding.statusDisabled, binding.statusHidden, binding.statusUpdate,
                 binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
                 binding.tagMetaBased, binding.tagSystem, binding.tagScript, binding.tagHosts, binding.tagSusfs
             ).forEach { it.setOnTouchListener(consumeTouch) }
@@ -1366,7 +1366,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val scale = ChipScale.factor(binding.root.context)
             if (scale > 1f) {
                 listOf(
-                    binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
+                    binding.tagReboot, binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
                     binding.tagMetaBased, binding.tagSystem, binding.tagScript, binding.tagHosts, binding.tagSusfs
                 ).forEach { ChipScale.applyTag(it, scale) }
                 binding.sizeDateChip.minimumHeight =
@@ -1409,7 +1409,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 button.isEnabled = false
                 setModuleEnabled(item, on)
             }
-            holder.binding.statusReboot.isVisible = item.pendingReboot
+            holder.binding.tagReboot.isVisible = item.pendingReboot
             holder.binding.statusRemoving.isVisible = item.removing
             holder.binding.statusDisabled.isVisible = item.disabled
             holder.binding.statusHidden.isVisible = item.hidden
@@ -2002,6 +2002,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 if (!ok) {
                     showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                 } else {
+                    LabState.modulesChanged = true
                     val i = allModules.indexOfFirst { it.id == item.id }
                     if (i >= 0) allModules = allModules.toMutableList().also { it[i] = it[i].copy(disabled = !enable) }
                 }

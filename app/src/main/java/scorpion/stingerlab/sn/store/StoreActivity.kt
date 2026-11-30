@@ -18,6 +18,7 @@ import androidx.core.text.inSpans
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -38,6 +39,7 @@ import scorpion.stingerlab.sn.TITLE_NAME_SCALE
 import scorpion.stingerlab.sn.TITLE_VERSION_SCALE
 import scorpion.stingerlab.sn.NavItem
 import scorpion.stingerlab.sn.NavTab
+import scorpion.stingerlab.sn.KEY_HIDDEN
 import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
@@ -96,6 +98,7 @@ class StoreActivity : AppCompatActivity() {
     private var loaded = false
     private var noRepos = RepoStore.repos().none { it.enabled }
     private var iconsOn = true
+    private var hidden: Set<String> = emptySet()
     private var filterCount = 0
     private var tabs: List<NavTab> = emptyList()
     private var leaving = false
@@ -196,7 +199,7 @@ class StoreActivity : AppCompatActivity() {
                 tabCount = { navTabCount(prefs) },
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
-                onStyle = ::syncIcons,
+                onStyle = ::syncPrefs,
                 onVisibility = {
                     binding.bottomNav.setNavTabs(tabs, prefs)
                     pushNavCounts()
@@ -235,10 +238,13 @@ class StoreActivity : AppCompatActivity() {
         binding.tabContent.doOnPreDraw { it.axisEnter(enterAxis) }
     }
 
-    private fun syncIcons() {
-        val icons = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getBoolean(KEY_OPT_ICONS, true)
-        if (icons != iconsOn) {
+    private fun syncPrefs() {
+        val p = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE)
+        val icons = p.getBoolean(KEY_OPT_ICONS, true)
+        val hid = p.getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
+        if (icons != iconsOn || hid != hidden) {
             iconsOn = icons
+            hidden = hid
             adapter.notifyDataSetChanged()
         }
     }
@@ -272,7 +278,7 @@ class StoreActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.bottomNav.backdropPaused = false
-        syncIcons()
+        syncPrefs()
         if (loaded && LabState.modulesChanged) loadInstalled() else if (loaded) pushNavCounts()
     }
 
@@ -555,14 +561,16 @@ class StoreActivity : AppCompatActivity() {
             if (size > 0) b.size.text = Formatter.formatShortFileSize(this@StoreActivity, size)
             b.category.isVisible = m.category.isNotEmpty()
             b.category.text = m.category
-            val rebootPending = cur?.pendingReboot == true
-            b.badgeInstalled.isVisible = cur != null && !update && !rebootPending
-            b.badgeReboot.isVisible = rebootPending
+            b.badgeInstalled.isVisible = cur != null && !update
+            b.badgeReboot.isVisible = cur?.pendingReboot == true
             b.badgeUpdate.isVisible = update
-            b.metaRow.isVisible = b.stars.isVisible || b.date.isVisible
+            b.badgeRemoving.isVisible = cur?.removing == true
+            b.badgeDisabled.isVisible = cur?.disabled == true
+            b.badgeHidden.isVisible = cur != null && cur.id in hidden
             b.badgePrerelease.isVisible = latest?.prerelease == true
-            b.tags.isVisible = b.category.isVisible || b.size.isVisible || b.badgePrerelease.isVisible || cur != null
-            b.footerDivider.isVisible = b.metaRow.isVisible || b.tags.isVisible
+            val rows = listOf(b.metaRow, b.tags, b.statusTags)
+            rows.forEach { row -> row.isVisible = row.children.any { it.isVisible } }
+            b.footerDivider.isVisible = rows.any { it.isVisible }
             b.root.setOnClickListener {
                 startActivity(
                     Intent(this@StoreActivity, ModuleDetailActivity::class.java)

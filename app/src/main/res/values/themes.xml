@@ -58,9 +58,72 @@
         <item name="android:textColor">@color/update_chip_on</item>
     </style>
 
+    <style name="StoreTag.Red">
+        <item name="android:textColor">@color/status_red</item>
+    </style>
+
     <style name="StoreTag.Reboot">
         <item name="android:background">@drawable/bg_badge_reboot</item>
         <item name="android:textColor">@color/badge_reboot_fg</item>
+    </style>
+
+    <style name="StatusChip" parent="Widget.Material3.Chip.Assist">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:minWidth">@dimen/chip_tag_height</item>
+        <item name="android:visibility">gone</item>
+        <item name="chipCornerRadius">5dp</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipIconSize">12dp</item>
+        <item name="chipIconVisible">true</item>
+        <item name="chipMinHeight">@dimen/chip_tag_height</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="iconEndPadding">0dp</item>
+        <item name="iconStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="textStartPadding">0dp</item>
+    </style>
+
+    <style name="TagChip" parent="Widget.Material3.Chip.Assist">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.STingerLabSN.ChipBold</item>
+        <item name="android:textColor">@color/tag_on</item>
+        <item name="android:textSize">@dimen/chip_tag_text_size</item>
+        <item name="android:visibility">gone</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipMinHeight">@dimen/chip_tag_height</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="textEndPadding">2dp</item>
+        <item name="textStartPadding">2dp</item>
+    </style>
+
+    <style name="StatusChip.Red">
+        <item name="chipBackgroundColor">@color/divider</item>
+        <item name="chipIconTint">@color/status_red</item>
+    </style>
+
+    <style name="StoreStatus">
+        <item name="android:layout_width">26dp</item>
+        <item name="android:layout_height">26dp</item>
+        <item name="android:background">@drawable/bg_badge</item>
+        <item name="android:padding">5dp</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:tint">@color/status_red</item>
+        <item name="android:visibility">gone</item>
     </style>
 
     <style name="ShapeAppearanceOverlay.STingerLabSN.Circle" parent="">

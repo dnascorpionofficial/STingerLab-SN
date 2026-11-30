@@ -187,6 +187,8 @@
     <string name="repo_default">默认</string>
     <string name="badge_installed">已安装</string>
     <string name="badge_reboot_required">需要重启</string>
+    <string name="badge_disabled">已禁用</string>
+    <string name="badge_hidden">已隐藏</string>
     <string name="badge_update">更新</string>
     <string name="badge_prerelease">预发布</string>
     <string name="badge_pending_removal">移除中</string>

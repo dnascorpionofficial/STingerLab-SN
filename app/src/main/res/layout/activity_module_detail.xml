@@ -63,65 +63,47 @@
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="14sp" />
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.chip.ChipGroup
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
+                        app:chipSpacingHorizontal="6dp"
+                        app:chipSpacingVertical="6dp">
 
                         <TextView
                             android:id="@+id/badge_installed"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_badge_installed"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="3dp"
-                            android:text="@string/badge_installed"
-                            android:textColor="@color/badge_installed_fg"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            style="@style/StoreTag.Installed"
+                            android:text="@string/badge_installed" />
 
                         <TextView
                             android:id="@+id/badge_update"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_badge_update"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="3dp"
-                            android:text="@string/badge_update"
-                            android:textColor="@color/update_chip_on"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            style="@style/StoreTag.Update"
+                            android:text="@string/badge_update" />
 
                         <TextView
                             android:id="@+id/badge_reboot"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_badge_reboot"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="3dp"
+                            style="@style/StoreTag.Reboot"
                             android:text="@string/badge_reboot_required"
-                            android:textColor="@color/badge_reboot_fg"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
                             android:visibility="gone" />
 
                         <TextView
                             android:id="@+id/badge_removing"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="3dp"
-                            android:text="@string/badge_pending_removal"
-                            android:textColor="@color/status_red"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            style="@style/StoreTag.Red"
+                            android:text="@string/badge_pending_removal" />
 
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/badge_disabled"
+                            style="@style/StoreTag.Red"
+                            android:text="@string/badge_disabled"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/badge_hidden"
+                            style="@style/StoreTag.Red"
+                            android:text="@string/badge_hidden"
+                            android:visibility="gone" />
+
+                    </com.google.android.material.chip.ChipGroup>
 
                 </LinearLayout>
 

@@ -187,6 +187,8 @@
     <string name="repo_default">Domyślne</string>
     <string name="badge_installed">Zainstalowany</string>
     <string name="badge_reboot_required">Wymagany restart</string>
+    <string name="badge_disabled">Wyłączony</string>
+    <string name="badge_hidden">Ukryty</string>
     <string name="badge_update">Aktualizacja</string>
     <string name="badge_prerelease">Wersja przedpremierowa</string>
     <string name="badge_pending_removal">Usuwanie</string>
