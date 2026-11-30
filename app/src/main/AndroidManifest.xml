@@ -27,10 +27,6 @@
         </activity>
 
         <activity
-            android:name=".store.StoreActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".store.ModuleDetailActivity"
             android:exported="false" />
 

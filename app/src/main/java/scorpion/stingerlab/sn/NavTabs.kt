@@ -6,8 +6,6 @@ import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.PathInterpolator
 import android.view.ViewConfiguration
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
@@ -76,51 +74,6 @@ fun SharedPreferences.selectTab(id: Int) = edit {
     }
 }
 
-@Suppress("DEPRECATION")
-fun Activity.fadeTransition() = overridePendingTransition(R.anim.tab_fade_in, R.anim.tab_fade_out)
-
-object TabAxis {
-    @Volatile
-    var incoming = 0
-
-    fun consume() = incoming.also { incoming = 0 }
-}
-
-private const val AXIS_SHIFT = 0.1f
-
-private val EMPHASIZED_DECELERATE = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
-
-fun View.axisExit(direction: Int, end: () -> Unit = {}) {
-    animate().cancel()
-    animate()
-        .translationX(width * AXIS_SHIFT * direction)
-        .alpha(0f)
-        .setDuration(110)
-        .setInterpolator(AccelerateInterpolator(1.4f))
-        .withLayer()
-        .withEndAction(end)
-        .start()
-}
-
-fun View.axisEnter(direction: Int) {
-    animate().cancel()
-    translationX = -width * AXIS_SHIFT * direction
-    alpha = 0f
-    animate()
-        .translationX(0f)
-        .alpha(1f)
-        .setDuration(280)
-        .setInterpolator(EMPHASIZED_DECELERATE)
-        .withLayer()
-        .start()
-}
-
-fun View.axisReset() {
-    animate().cancel()
-    translationX = 0f
-    alpha = 1f
-}
-
 fun View.floatOverSystemBars() {
     val d = resources.displayMetrics.density
     ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
@@ -187,7 +140,7 @@ fun LiftedNavBar.attachContent(
 
 class TabSwipe(
     private val activity: Activity,
-    private val area: ViewGroup,
+    private val area: () -> ViewGroup,
     private val enabled: () -> Boolean,
     private val onSwipe: (direction: Int) -> Unit,
 ) {
@@ -205,7 +158,7 @@ class TabSwipe(
                 active = false
                 val rect = Rect()
                 tracking = enabled() && ev.rawX > 24 * density &&
-                    area.getGlobalVisibleRect(rect) && rect.contains(ev.rawX.toInt(), ev.rawY.toInt())
+                    area().getGlobalVisibleRect(rect) && rect.contains(ev.rawX.toInt(), ev.rawY.toInt())
             }
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> {
                 tracking = false
@@ -214,7 +167,7 @@ class TabSwipe(
             MotionEvent.ACTION_MOVE -> if (tracking && !active) {
                 val dx = Math.abs(ev.rawX - downX)
                 val dy = Math.abs(ev.rawY - downY)
-                if (dx > dy) area.requestDisallowInterceptTouchEvent(true)
+                if (dx > dy) area().requestDisallowInterceptTouchEvent(true)
                 if (dx > ViewConfiguration.get(activity).scaledTouchSlop && dx > dy * 1.5f) {
                     active = true
                     val cancel = MotionEvent.obtain(ev)

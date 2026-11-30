@@ -19,12 +19,8 @@ import android.graphics.Shader
 import android.os.SystemClock
 import android.os.Bundle
 import android.os.Looper
-import android.animation.ValueAnimator
-import android.text.style.RelativeSizeSpan
-import android.view.animation.LinearInterpolator
 import android.view.LayoutInflater
 import android.view.Menu
-import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -41,7 +37,6 @@ import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.widget.SearchView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -53,11 +48,7 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.children
-import androidx.core.text.buildSpannedString
-import androidx.core.text.inSpans
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +79,7 @@ import scorpion.stingerlab.sn.store.ModuleDetailActivity
 import scorpion.stingerlab.sn.store.AssetPicker
 import scorpion.stingerlab.sn.store.InstalledModules
 import scorpion.stingerlab.sn.store.RepoStore
-import scorpion.stingerlab.sn.store.StoreActivity
+import scorpion.stingerlab.sn.store.StoreScreen
 import scorpion.stingerlab.sn.store.StorePrefetch
 import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.StoreVersion
@@ -119,9 +110,8 @@ internal const val KEY_OPT_DISABLED = "opt_disabled"
 internal const val KEY_OPT_HIDDEN = "opt_hidden"
 private const val KEY_PINNED = "pinned_modules"
 internal const val KEY_FAVOURITES = "favourite_modules"
-internal const val TITLE_NAME_SCALE = 0.86f
-internal const val TITLE_VERSION_SCALE = 0.5f
 internal const val KEY_HIDDEN = "hidden_modules"
+private const val STATE_STORE = "store_shown"
 private const val KEY_PENDING_REBOOT = "pending_reboot"
 private const val KEY_PENDING_BOOT = "pending_boot_id"
 private const val DISABLED_RED = 0xFFE53935.toInt()
@@ -131,7 +121,6 @@ private const val BANNER_INK_DARK = 0xFF121212.toInt()
 private const val BUSY_SCRIM = 0.55f
 private const val REBOOT_CMD = "svc power reboot || reboot"
 private const val MAX_VISIBLE_MODULES = 5
-private const val STORE_OPEN_DELAY_MS = 160L
 private const val MODULE_ROW_HEIGHT_DP = 60
 private const val SOFT_REBOOT_CMD = "setprop ctl.restart zygote || killall zygote"
 
@@ -163,7 +152,9 @@ private enum class TabMode(val key: String) {
 @SuppressLint("NotifyDataSetChanged")
 class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private lateinit var binding: ActivityMainBinding
-    private var titleAnim: ValueAnimator? = null
+    private lateinit var titleMarquee: TitleMarquee
+    private lateinit var store: StoreScreen
+    private var storeShown = false
     private var allModules = emptyList<Module>()
         set(value) {
             field = value
@@ -194,6 +185,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val drawerBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = binding.drawer.closeDrawer(GravityCompat.START)
     }
+    private val storeBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            binding.bottomNav.selectedItemId = currentNavId()
+        }
+    }
     private val markBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearMarks()
     }
@@ -212,6 +208,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val gridActive get() = activeMode == TabMode.GRID
     private fun tabCount() = (if (splitTabs) 2 else 1) + TabMode.values().count { it != TabMode.NONE && modeEnabled(it) } + 1
     private val activeList: RecyclerView get() = if (gridActive) binding.gridList else binding.list
+    private val activeContent: View get() = if (storeShown) binding.storeSwipe else activeList
     private val prefs by lazy { getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE) }
     private val cardColor by lazy { ContextCompat.getColor(this, R.color.card) }
     private val darkCard by lazy { ColorUtils.calculateLuminance(cardColor) < 0.5 }
@@ -297,37 +294,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.toolbar.title = buildSpannedString {
-            inSpans(RelativeSizeSpan(TITLE_NAME_SCALE)) { append("${getString(R.string.app_name)} ") }
-            inSpans(CenteredSizeSpan(TITLE_VERSION_SCALE, TITLE_NAME_SCALE)) { append(UpdateChecker.installedLabel()) }
+        store = StoreScreen(this, binding) {
+            syncToolbar()
+            pushNavCounts()
         }
-        binding.toolbar.children.filterIsInstance<TextView>().firstOrNull()?.apply {
-            setHorizontallyScrolling(true)
-            ellipsize = null
-            var lastRange = -1
-            addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                val tv = v as TextView
-                val range = ((tv.layout?.getLineWidth(0) ?: 0f) - (tv.width - tv.paddingLeft - tv.paddingRight)).toInt()
-                if (range == lastRange) return@addOnLayoutChangeListener
-                lastRange = range
-                titleAnim?.cancel()
-                titleAnim = null
-                tv.scrollTo(0, 0)
-                if (range <= 0) return@addOnLayoutChangeListener
-                titleAnim = ValueAnimator.ofInt(0, range).apply {
-                    duration = (range * 1000L / (40 * tv.resources.displayMetrics.density)).toLong().coerceAtLeast(600L)
-                    startDelay = 1200L
-                    interpolator = LinearInterpolator()
-                    repeatMode = ValueAnimator.REVERSE
-                    repeatCount = ValueAnimator.INFINITE
-                    addUpdateListener { tv.scrollTo(it.animatedValue as Int, 0) }
-                    start()
-                }
-            }
-        }
-        binding.toolbar.inflateMenu(R.menu.main_menu)
-        binding.toolbar.setDrawerButton(binding.drawer)
+        titleMarquee = binding.toolbar.setupAppBar(binding.drawer)
         setRootUi(false)
+        onBackPressedDispatcher.addCallback(this, storeBack)
         onBackPressedDispatcher.addCallback(this, markBack)
         onBackPressedDispatcher.addCallback(this, searchBack)
         onBackPressedDispatcher.addCallback(this, drawerBack)
@@ -339,40 +312,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             ViewCompat.onApplyWindowInsets(v, insets)
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.appbar) { v, insets ->
-            val cutoutAndBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            v.updatePadding(left = cutoutAndBars.left, top = cutoutAndBars.top, right = cutoutAndBars.right)
-            return@setOnApplyWindowInsetsListener insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.list) { v, insets ->
-            val cutoutAndBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            v.updatePadding(left = cutoutAndBars.left, right = cutoutAndBars.right)
-            return@setOnApplyWindowInsetsListener insets
-        }
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.gridList) { v, insets ->
-            val cutoutAndBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            val d = resources.displayMetrics.density
-            v.updatePadding(
-                left = cutoutAndBars.left + (10 * d).toInt(),
-                right = cutoutAndBars.right + (10 * d).toInt()
-            )
-            return@setOnApplyWindowInsetsListener insets
-        }
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.drawer.findViewById<View>(R.id.drawer_panel)) { v, insets ->
-            val b = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            v.updatePadding(left = b.left, top = b.top, bottom = b.bottom)
-            insets
-        }
+        binding.appbar.fitSystemBars(top = true)
+        binding.list.fitSystemBars()
+        binding.storeList.fitSystemBars()
+        binding.gridList.fitSystemBars(extra = (10 * resources.displayMetrics.density).toInt())
+        binding.drawer.findViewById<View>(R.id.drawer_panel).fitSystemBars(right = false, top = true, bottom = true)
 
         setupMenu(binding.toolbar.menu)
         setupDrawer()
@@ -424,6 +368,19 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             refresh()
         }
         refresh()
+        savedInstanceState?.takeIf { it.getBoolean(STATE_STORE) }?.let { state ->
+            store.restoreState(state)
+            noSlide = true
+            binding.bottomNav.selectImmediately(R.id.nav_store)
+            noSlide = false
+            store.query.takeIf { it.isNotEmpty() }?.let(binding.toolbar::showSearch)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_STORE, storeShown)
+        store.saveState(outState)
     }
 
     private fun prewarmCards() {
@@ -437,37 +394,21 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun setupMenu(menu: Menu) {
-        val searchItem = menu.findItem(R.id.search)
-        searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
-            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-                searchBack.isEnabled = true
-                return true
-            }
-
-            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                searchBack.isEnabled = false
-                searchQuery = ""
+        binding.toolbar.setSearchHint(R.string.search_modules)
+        binding.toolbar.bindSearch({ searchBack.isEnabled = it }) {
+            if (storeShown) {
+                store.search(it)
+            } else {
+                searchQuery = it
                 applyFilter()
-                return true
             }
-        })
-        (searchItem.actionView as SearchView).apply {
-            queryHint = getString(R.string.search_modules)
-            maxWidth = Int.MAX_VALUE
-            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                override fun onQueryTextSubmit(query: String?) = false
-                override fun onQueryTextChange(newText: String?): Boolean {
-                    searchQuery = newText.orEmpty()
-                    applyFilter()
-                    return true
-                }
-            })
         }
         menu.findItem(R.id.update).actionView?.setOnClickListener { openUpdate() }
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.power -> showPowerSheet()
-                R.id.sort -> showSortSheet()
+                R.id.sort -> if (storeShown) store.showSort() else showSortSheet()
+                R.id.repos -> store.showRepos()
                 else -> return@setOnMenuItemClickListener false
             }
             true
@@ -652,7 +593,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 tabCount = ::tabCount,
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
-                onStyle = { refresh() },
+                onStyle = {
+                    store.syncPrefs()
+                    refresh()
+                },
                 onVisibility = {
                     showNavItems()
                     pushNavCounts()
@@ -686,30 +630,31 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private fun syncToolbar() {
         val menu = binding.toolbar.menu
         val tools = rootGranted && !updateShown
-        if (!tools) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
-        menu.findItem(R.id.update)?.isVisible = updateShown
-        listOf(R.id.search, R.id.sort, R.id.power).forEach { menu.findItem(it)?.isVisible = tools }
+        if (!tools && !storeShown) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
+        menu.findItem(R.id.update)?.isVisible = updateShown && !storeShown
+        menu.findItem(R.id.search)?.isVisible = tools || storeShown
+        menu.findItem(R.id.sort)?.isVisible = if (storeShown) store.sortable else tools
+        menu.findItem(R.id.power)?.isVisible = tools && !storeShown
+        menu.findItem(R.id.repos)?.isVisible = storeShown
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) titleAnim?.resume() else titleAnim?.pause()
+        if (hasFocus) titleMarquee.resume() else titleMarquee.pause()
     }
 
     override fun onPause() {
         super.onPause()
         binding.bottomNav.backdropPaused = true
-        titleAnim?.pause()
+        titleMarquee.pause()
     }
 
     override fun onResume() {
         super.onResume()
         binding.bottomNav.backdropPaused = false
-        titleAnim?.resume()
-        openingStore = false
+        titleMarquee.resume()
         App.handler.postDelayed({ StorePrefetch.warm() }, 600)
-        val axis = TabAxis.consume()
-        if (axis != 0) binding.tabContent.axisEnter(axis) else binding.tabContent.axisReset()
+        store.onResume(storeShown)
         val savedTab = prefs.getBoolean(KEY_TAB_WEBUI, true)
         val savedMode = TabMode.from(prefs.getString(KEY_TAB_MODE, null)).takeIf { modeEnabled(it) } ?: TabMode.NONE
         noSlide = true
@@ -726,11 +671,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             binding.bottomNav.selectImmediately(navIdFor(savedTab))
         }
         noSlide = false
-        if (binding.bottomNav.selectedItemId == R.id.nav_store) {
-            suppressNav = true
-            binding.bottomNav.selectImmediately(currentNavId())
-            suppressNav = false
-        }
         if (LabState.modulesChanged) {
             LabState.modulesChanged = false
             refresh()
@@ -1081,7 +1021,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun pushNavCounts() {
         if (!::binding.isInitialized) return
-        binding.bottomNav.setCounts(if (allModules.isEmpty()) emptyMap() else navCounts())
+        binding.bottomNav.setCounts((if (allModules.isEmpty()) emptyMap() else navCounts()) + store.navCounts())
     }
 
     private fun notifyLists() {
@@ -1573,7 +1513,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun syncFabs(scrolling: Boolean = false) {
-        val root = binding.bottomNav.isVisible
+        val root = binding.bottomNav.isVisible && !storeShown
         val marking = marked.isNotEmpty()
         val canMarkMore = marking && moduleList.any { it.id !in marked }
         val canInstall = activeMode != TabMode.DISABLED
@@ -1802,12 +1742,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private var shownTabId = -1
     private var noSlide = false
 
-    private fun listTabIds(): List<Int> {
-        return binding.bottomNav.tabIds.filter { it != R.id.nav_store }
-    }
-
     private fun changeTab(newId: Int, swap: () -> Unit) {
-        val ids = listTabIds()
+        val ids = binding.bottomNav.tabIds
         val from = ids.indexOf(shownTabId)
         val to = ids.indexOf(newId)
         val slide = pendingSlide.takeIf { it != 0 } ?: when {
@@ -1817,16 +1753,34 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         pendingSlide = 0
         shownTabId = newId
-        if (slide == 0 || noSlide) swap() else slideList(slide, swap)
+        val apply = {
+            showStore(newId == R.id.nav_store)
+            swap()
+        }
+        if (slide == 0 || noSlide) apply() else slideContent(slide, apply)
     }
 
-    private fun slideList(direction: Int, swap: () -> Unit) {
-        for (l in listOf(binding.list, binding.gridList)) {
-            l.animate().cancel()
-            l.translationX = 0f
-            l.alpha = 1f
+    private fun showStore(on: Boolean) {
+        if (storeShown == on) return
+        binding.toolbar.collapseActionView()
+        storeShown = on
+        storeBack.isEnabled = on
+        binding.swipeRefresh.isVisible = !on
+        binding.storeSwipe.isVisible = on
+        binding.storeHeader.isVisible = on
+        binding.toolbar.setSearchHint(if (on) R.string.store_search_hint else R.string.search_modules)
+        if (on) store.onShown()
+        syncFabs()
+        syncToolbar()
+    }
+
+    private fun slideContent(direction: Int, swap: () -> Unit) {
+        for (v in listOf(binding.list, binding.gridList, binding.storeSwipe)) {
+            v.animate().cancel()
+            v.translationX = 0f
+            v.alpha = 1f
         }
-        val out = activeList
+        val out = activeContent
         val dist = out.width * 0.25f * direction
         out.animate()
             .translationX(dist)
@@ -1837,7 +1791,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 out.translationX = 0f
                 out.alpha = 1f
                 swap()
-                val incoming = activeList
+                val incoming = activeContent
                 incoming.animate().cancel()
                 incoming.translationX = -dist
                 incoming.alpha = 0f
@@ -1848,7 +1802,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private val tabSwipe by lazy {
         TabSwipe(
-            this, binding.swipeRefresh,
+            this, { if (storeShown) binding.storeSwipe else binding.swipeRefresh },
             enabled = { binding.bottomNav.isVisible && !binding.drawer.isDrawerOpen(GravityCompat.START) },
             onSwipe = ::onTabSwipe
         )
@@ -1857,32 +1811,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean = tabSwipe.dispatch(ev) { super.dispatchTouchEvent(it) }
 
     private fun onTabSwipe(direction: Int) {
-        val ids = listTabIds() + R.id.nav_store
+        val ids = binding.bottomNav.tabIds
         val cur = ids.indexOf(shownTabId).takeIf { it >= 0 } ?: ids.indexOf(currentNavId())
         if (cur < 0) return
-        val target = ids[(cur + (if (direction < 0) 1 else -1) + ids.size) % ids.size]
-        if (target == R.id.nav_store) {
-            storeDir = direction
-            binding.bottomNav.selectedItemId = target
-        } else {
-            pendingSlide = direction
-            binding.bottomNav.selectedItemId = target
-        }
-    }
-
-    private var storeDir = -1
-    private var openingStore = false
-    private var suppressNav = false
-
-    private fun openStore(direction: Int) {
-        if (openingStore) return
-        openingStore = true
-        TabAxis.incoming = direction
-        binding.tabContent.axisExit(direction)
-        App.handler.postDelayed({
-            startActivity(Intent(this, StoreActivity::class.java))
-            fadeTransition()
-        }, STORE_OPEN_DELAY_MS)
+        pendingSlide = direction
+        binding.bottomNav.selectedItemId = ids[(cur + (if (direction < 0) 1 else -1) + ids.size) % ids.size]
     }
 
     private fun showNavItems() {
@@ -1929,12 +1862,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.bottomNav.floatOverSystemBars()
         refreshListPadding = binding.bottomNav.attachContent(
             binding.tabContent,
-            listOf(binding.list, binding.gridList),
-            listOf(binding.fabRow),
+            listOf(binding.list, binding.gridList, binding.storeList),
+            listOf(binding.fabRow, binding.storeEmpty),
             listOf(binding.fabInstall)
         ) {
             val d = resources.displayMetrics.density
             when {
+                storeShown -> 0
                 marked.isNotEmpty() -> (60 * d).toInt()
                 binding.bottomNav.isVisible && activeMode != TabMode.DISABLED ->
                     (maxOf(binding.fabInstall.height, (44 * d).toInt()) + 16 * d - binding.bottomNav.headroom).toInt().coerceAtLeast(0)
@@ -1943,12 +1877,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         binding.bottomNav.setOnItemSelectedListener {
             val id = it.id
-            if (suppressNav) return@setOnItemSelectedListener true
             when (id) {
                 R.id.nav_store -> {
-                    val dir = storeDir
-                    storeDir = -1
-                    openStore(dir)
+                    changeTab(id) {}
                     true
                 }
                 R.id.nav_favourite -> {
@@ -1984,7 +1915,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
             }
         }
-        binding.bottomNav.setOnItemReselectedListener { activeList.smoothScrollToPosition(0) }
+        binding.bottomNav.setOnItemReselectedListener { if (storeShown) store.scrollToTop() else activeList.smoothScrollToPosition(0) }
         binding.fabMarked.setOnClickListener { showMarkedActions() }
         binding.fabMarkAll.setOnClickListener { markAll() }
         binding.fabInstall.setOnClickListener {
@@ -2065,7 +1996,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     override fun onDestroy() {
         super.onDestroy()
-        titleAnim?.cancel()
+        titleMarquee.cancel()
         FileSystemService.removeListener(this)
     }
 }

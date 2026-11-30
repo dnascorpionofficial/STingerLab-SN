@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
 import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import androidx.drawerlayout.widget.DrawerLayout
 
 fun ComponentActivity.enableClearEdgeToEdge() {
@@ -36,6 +37,7 @@ fun Toolbar.setBackButton(activity: ComponentActivity) {
 }
 
 fun DrawerLayout.enableBackWhileOpen(callback: OnBackPressedCallback) {
+    doOnLayout { callback.isEnabled = isDrawerOpen(GravityCompat.START) }
     addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
         override fun onDrawerOpened(drawerView: View) {
             callback.isEnabled = true

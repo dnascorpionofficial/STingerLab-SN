@@ -125,6 +125,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
             val sw = row.findViewById<CompoundButton>(R.id.row_switch)
             row.findViewById<TextView>(R.id.row_label).setText(o.label)
             row.setOnClickListener { sw.toggle() }
+            sw.isSaveEnabled = false
             sw.isChecked = prefs.getBoolean(o.key, o.default)
             sw.setOnCheckedChangeListener { button, on ->
                 prefs.edit { putBoolean(o.key, on) }
