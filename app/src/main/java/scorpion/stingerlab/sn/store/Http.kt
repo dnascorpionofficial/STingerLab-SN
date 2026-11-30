@@ -13,15 +13,28 @@ class DownloadCancelled : IOException("cancelled")
 object Http {
     private const val USER_AGENT = "STingerLab-SN"
 
-    private fun open(url: String, timeout: Int): HttpURLConnection {
+    private fun open(url: String, timeout: Int, connect: Int = timeout): HttpURLConnection {
         val u = URL(url)
         if (u.protocol != "https" && u.protocol != "http") throw IOException("Unsupported URL")
         val c = u.openConnection() as HttpURLConnection
-        c.connectTimeout = timeout
+        c.connectTimeout = connect
         c.readTimeout = timeout
         c.instanceFollowRedirects = true
         c.setRequestProperty("User-Agent", USER_AGENT)
         return c
+    }
+
+    private val warmed = HashSet<String>()
+
+    fun warm(url: String) {
+        val host = runCatching { URL(url).host }.getOrNull() ?: return
+        if (!synchronized(warmed) { warmed.add(host) }) return
+        runCatching {
+            val c = open(url, 20000, 5000)
+            c.requestMethod = "HEAD"
+            c.responseCode
+            c.disconnect()
+        }
     }
 
     fun bytes(url: String, maxBytes: Int, timeout: Int = 15000): ByteArray {
@@ -65,7 +78,7 @@ object Http {
         cancelled: () -> Boolean,
         progress: (done: Long, total: Long) -> Unit,
     ): String {
-        val c = open(url, 20000)
+        val c = open(url, 20000, 5000)
         c.setRequestProperty("Accept-Encoding", "identity")
         val part = File(dest.parentFile, dest.name + ".part")
         try {

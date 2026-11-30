@@ -32,6 +32,7 @@ import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.nio.FileSystemManager
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.FileSystemService
+import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
@@ -39,6 +40,7 @@ import scorpion.stingerlab.sn.reapplyTheme
 import scorpion.stingerlab.sn.showToast
 import java.io.File
 import java.io.IOException
+import java.net.URL
 import java.util.concurrent.Callable
 import java.util.concurrent.TimeUnit
 
@@ -55,7 +57,7 @@ class InstallActivity : AppCompatActivity() {
         private const val FOLDER = "STingerLab-SN"
         private const val CHECK_TIMEOUT_S = 8L
         private const val DOWNLOAD_ATTEMPTS = 2
-        private const val RETRY_DELAY_MS = 1500L
+        private const val RETRY_DELAY_MS = 500L
         private val MODULE_ID = Regex("[A-Za-z0-9._-]{1,128}")
         private val token = java.util.UUID.randomUUID().toString()
         private val ANSI = Regex("\u001B\\[[0-9;]*[A-Za-z]")
@@ -274,18 +276,25 @@ class InstallActivity : AppCompatActivity() {
     private var pendingId = ""
     private var pendingSource = ""
     private var saved = ""
+    private val prefs by lazy { getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE) }
+    private val savedKey get() = "dl_$saved"
     private var downloaded: File? = null
 
     private class ChecksumMismatch : IOException()
 
     private fun downloadZip(url: String, expected: String): File {
         val zip = workFile(File(saved).name)
-        if (expected.isNotEmpty()) {
+        if (expected.isNotEmpty() && prefs.getString(savedKey, null).equals(expected, ignoreCase = true)) {
             runOnUiThread { binding.status.text = getString(R.string.install_checking) }
-            if (restoreSaved(expected, zip)) return zip
+            if (restoreSaved(expected, zip)) {
+                appendLog(saved, LogStyle.SUBTLE)
+                return zip
+            }
+            prefs.edit().remove(savedKey).apply()
         }
         val sha = Http.retrying(DOWNLOAD_ATTEMPTS, RETRY_DELAY_MS) {
             Http.download(url, zip, { cancelled }) { done, total ->
+                if (done == 0L) appendLog(listOfNotNull(URL(url).host, total.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(this, it) }).joinToString(" \u00b7 "), LogStyle.SUBTLE)
                 runOnUiThread {
                     if (total > 0) {
                         val pct = (done * 100 / total).toInt().coerceIn(0, 100)
@@ -298,12 +307,16 @@ class InstallActivity : AppCompatActivity() {
                 }
             }
         }
+        appendLog("SHA-256 ${sha.take(16)}${if (expected.isNotEmpty()) " \u2713" else ""}", LogStyle.SUBTLE)
         if (expected.isNotEmpty() && !expected.equals(sha, ignoreCase = true)) {
             cleanup(zip)
             throw ChecksumMismatch()
         }
         saveJob = App.executor.submit(Runnable {
-            if (ModuleInstaller.copy(zip.path, saved)) MediaScannerConnection.scanFile(this, arrayOf(saved), null, null)
+            if (ModuleInstaller.copy(zip.path, saved)) {
+                prefs.edit().putString(savedKey, sha).apply()
+                MediaScannerConnection.scanFile(this, arrayOf(saved), null, null)
+            }
         })
         return zip
     }
@@ -331,7 +344,10 @@ class InstallActivity : AppCompatActivity() {
         App.executor.execute {
             job?.runCatching { get() }
             zip.parentFile?.deleteRecursively()
-            if (dropSaved && saved.isNotEmpty()) ModuleInstaller.remove(saved)
+            if (dropSaved && saved.isNotEmpty()) {
+                ModuleInstaller.remove(saved)
+                prefs.edit().remove(savedKey).apply()
+            }
         }
     }
 

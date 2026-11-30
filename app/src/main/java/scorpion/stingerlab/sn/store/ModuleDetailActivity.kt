@@ -161,6 +161,7 @@ class ModuleDetailActivity : AppCompatActivity() {
 
         binding.btnPrimary.isVisible = latest != null
         binding.btnPrimary.isEnabled = true
+        latest?.choices?.firstOrNull()?.let { a -> App.executor.execute { Http.warm(a.url) } }
         if (latest != null) {
             binding.btnPrimary.setText(
                 when {
