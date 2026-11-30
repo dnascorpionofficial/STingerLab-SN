@@ -53,13 +53,30 @@ fi
 
 ## 翻译
 
-英语（`app/src/main/res/values/strings.xml`）为源语言。所有操作都在一个脚本中完成：
+英语（`app/src/main/res/values/strings.xml`）为源语言。所有操作都在一个脚本中完成。
+
+添加语言（或继续未完成的语言）：
 
 ```
-python3 scripts/language_extension.py --add    # 添加语言（或继续未完成的语言）
-python3 scripts/language_extension.py --edit   # 编辑现有翻译
-python3 scripts/language_extension.py --check  # 检查所有字符串是否正常
-python3 scripts/language_extension.py          # 不带参数：从菜单中选择 1 / 2 / 3
+python3 scripts/language_extension.py --add
+```
+
+编辑现有翻译：
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+检查所有字符串是否正常：
+
+```
+python3 scripts/language_extension.py --check
+```
+
+不带参数：从菜单中选择 1 / 2 / 3：
+
+```
+python3 scripts/language_extension.py
 ```
 
 CI 会运行 `--check --warn-only`，将问题作为警告报告，而不会导致构建失败。

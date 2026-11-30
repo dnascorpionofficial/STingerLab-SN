@@ -53,13 +53,30 @@ Set per module in its settings sheet, or ship them with the module:
 
 ## Translating
 
-English (`app/src/main/res/values/strings.xml`) is the source. Everything lives in one script:
+English (`app/src/main/res/values/strings.xml`) is the source. Everything lives in one script.
+
+Add a language (or continue an unfinished one):
 
 ```
-python3 scripts/language_extension.py --add     # add a language (or continue an unfinished one)
-python3 scripts/language_extension.py --edit    # edit an existing translation
-python3 scripts/language_extension.py --check   # verify all strings are okay
-python3 scripts/language_extension.py           # no flag: pick 1 / 2 / 3 from a menu
+python3 scripts/language_extension.py --add
+```
+
+Edit an existing translation:
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+Verify all strings are okay:
+
+```
+python3 scripts/language_extension.py --check
+```
+
+No flag: pick 1 / 2 / 3 from a menu:
+
+```
+python3 scripts/language_extension.py
 ```
 
 CI runs `--check --warn-only`, which reports problems as warnings without failing the build.

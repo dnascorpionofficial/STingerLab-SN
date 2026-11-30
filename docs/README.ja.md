@@ -53,13 +53,30 @@ fi
 
 ## 翻訳
 
-英語（`app/src/main/res/values/strings.xml`）が原文です。すべて 1 つのスクリプトで行います:
+英語（`app/src/main/res/values/strings.xml`）が原文です。すべて 1 つのスクリプトで行います。
+
+言語を追加（または未完成の言語を続行）:
 
 ```
-python3 scripts/language_extension.py --add    # 言語を追加（または未完成の言語を続行）
-python3 scripts/language_extension.py --edit   # 既存の翻訳を編集
-python3 scripts/language_extension.py --check  # すべての文字列が問題ないか確認
-python3 scripts/language_extension.py          # フラグなし: メニューから 1 / 2 / 3 を選択
+python3 scripts/language_extension.py --add
+```
+
+既存の翻訳を編集:
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+すべての文字列が問題ないか確認:
+
+```
+python3 scripts/language_extension.py --check
+```
+
+フラグなし: メニューから 1 / 2 / 3 を選択:
+
+```
+python3 scripts/language_extension.py
 ```
 
 CI は `--check --warn-only` を実行し、問題をビルドを失敗させずに警告として報告します。

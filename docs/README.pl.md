@@ -53,13 +53,30 @@ Ustawiane dla każdego modułu w jego arkuszu ustawień lub dołączane do modu�
 
 ## Tłumaczenie
 
-Źródłem jest angielski (`app/src/main/res/values/strings.xml`). Wszystko znajduje się w jednym skrypcie:
+Źródłem jest angielski (`app/src/main/res/values/strings.xml`). Wszystko znajduje się w jednym skrypcie.
+
+Dodaj język (lub dokończ niedokończony):
 
 ```
-python3 scripts/language_extension.py --add    # dodaj język (lub dokończ niedokończony)
-python3 scripts/language_extension.py --edit   # edytuj istniejące tłumaczenie
-python3 scripts/language_extension.py --check  # sprawdź, czy wszystkie ciągi są poprawne
-python3 scripts/language_extension.py          # bez flagi: wybierz 1 / 2 / 3 z menu
+python3 scripts/language_extension.py --add
+```
+
+Edytuj istniejące tłumaczenie:
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+Sprawdź, czy wszystkie ciągi są poprawne:
+
+```
+python3 scripts/language_extension.py --check
+```
+
+Bez flagi: wybierz 1 / 2 / 3 z menu:
+
+```
+python3 scripts/language_extension.py
 ```
 
 CI uruchamia `--check --warn-only`, co zgłasza problemy jako ostrzeżenia bez przerywania kompilacji.

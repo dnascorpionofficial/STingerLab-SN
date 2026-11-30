@@ -53,13 +53,30 @@ Placez ceci avant toute vérification qui quitte prématurément, comme `[ -n "$
 
 ## Traduction
 
-L'anglais (`app/src/main/res/values/strings.xml`) est la source. Tout se trouve dans un seul script :
+L'anglais (`app/src/main/res/values/strings.xml`) est la source. Tout se trouve dans un seul script.
+
+Ajouter une langue (ou poursuivre une langue inachevée) :
 
 ```
-python3 scripts/language_extension.py --add    # ajouter une langue (ou poursuivre une langue inachevée)
-python3 scripts/language_extension.py --edit   # modifier une traduction existante
-python3 scripts/language_extension.py --check  # vérifier que toutes les chaînes sont correctes
-python3 scripts/language_extension.py          # sans option : choisir 1 / 2 / 3 dans un menu
+python3 scripts/language_extension.py --add
+```
+
+Modifier une traduction existante :
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+Vérifier que toutes les chaînes sont correctes :
+
+```
+python3 scripts/language_extension.py --check
+```
+
+Sans option : choisir 1 / 2 / 3 dans un menu :
+
+```
+python3 scripts/language_extension.py
 ```
 
 La CI exécute `--check --warn-only`, qui signale les problèmes sous forme d'avertissements sans faire échouer la compilation.

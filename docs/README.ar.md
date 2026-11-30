@@ -53,13 +53,30 @@ fi
 
 ## الترجمة
 
-الإنجليزية (`app/src/main/res/values/strings.xml`) هي المصدر. كل شيء موجود في سكربت واحد:
+الإنجليزية (`app/src/main/res/values/strings.xml`) هي المصدر. كل شيء موجود في سكربت واحد.
+
+إضافة لغة (أو متابعة لغة غير مكتملة):
 
 ```
-python3 scripts/language_extension.py --add    # إضافة لغة (أو متابعة لغة غير مكتملة)
-python3 scripts/language_extension.py --edit   # تعديل ترجمة موجودة
-python3 scripts/language_extension.py --check  # التحقق من سلامة جميع النصوص
-python3 scripts/language_extension.py          # بدون خيار: اختر 1 / 2 / 3 من قائمة
+python3 scripts/language_extension.py --add
+```
+
+تعديل ترجمة موجودة:
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+التحقق من سلامة جميع النصوص:
+
+```
+python3 scripts/language_extension.py --check
+```
+
+بدون خيار: اختر 1 / 2 / 3 من قائمة:
+
+```
+python3 scripts/language_extension.py
 ```
 
 يشغّل CI الأمر `--check --warn-only` الذي يبلّغ عن المشكلات كتحذيرات دون إفشال البناء.

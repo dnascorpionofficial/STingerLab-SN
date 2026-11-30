@@ -53,13 +53,30 @@ Defina por módulo na sua folha de configurações, ou distribua-os junto com o 
 
 ## Tradução
 
-O inglês (`app/src/main/res/values/strings.xml`) é a fonte. Tudo fica em um único script:
+O inglês (`app/src/main/res/values/strings.xml`) é a fonte. Tudo fica em um único script.
+
+Adicionar um idioma (ou continuar um inacabado):
 
 ```
-python3 scripts/language_extension.py --add    # adicionar um idioma (ou continuar um inacabado)
-python3 scripts/language_extension.py --edit   # editar uma tradução existente
-python3 scripts/language_extension.py --check  # verificar se todas as strings estão corretas
-python3 scripts/language_extension.py          # sem opção: escolha 1 / 2 / 3 em um menu
+python3 scripts/language_extension.py --add
+```
+
+Editar uma tradução existente:
+
+```
+python3 scripts/language_extension.py --edit
+```
+
+Verificar se todas as strings estão corretas:
+
+```
+python3 scripts/language_extension.py --check
+```
+
+Sem opção: escolha 1 / 2 / 3 em um menu:
+
+```
+python3 scripts/language_extension.py
 ```
 
 A CI executa `--check --warn-only`, que relata problemas como avisos sem falhar a compilação.
