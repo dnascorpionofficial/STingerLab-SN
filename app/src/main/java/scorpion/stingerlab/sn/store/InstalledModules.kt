@@ -10,12 +10,12 @@ object InstalledModules {
     fun read(): List<InstalledModule> {
         val script = "for d in $DIR/*/ $DIR/.[!.]*/; do p=\"\$d/module.prop\"; " +
             "if [ ! -f \"\$p\" ]; then case \"\$d\" in $DIR/.*) for q in \"\$d\"*/module.prop \"\$d\"*/*/module.prop; do [ -f \"\$q\" ] && p=\"\$q\" && break; done;; *) continue;; esac; fi; " +
-            "[ -f \"\$p\" ] || continue; " +
+            "[ -f \"\$p\" ] || continue; m=\$(dirname \"\$p\"); " +
             "echo \"@@ID:\$(basename \"\$d\")\"; " +
-            "[ -e \"\$d/disable\" ] && echo '@@DISABLED'; " +
-            "[ -e \"\$d/remove\" ] && echo '@@REMOVE'; " +
-            "[ -d \"\$d/webroot\" ] && echo '@@WEBUI'; " +
-            "u=\$( { [ -f \"\$d/update\" ] && stat -c %Y \"\$d/update\"; stat -c %Y \"${PendingReboot.STAGING_DIR}/\$(basename \"\$d\")\"; } 2>/dev/null | sort -n | tail -n 1 ); " +
+            "[ -e \"\$m/disable\" ] && echo '@@DISABLED'; " +
+            "[ -e \"\$m/remove\" ] && echo '@@REMOVE'; " +
+            "[ -d \"\$m/webroot\" ] && echo '@@WEBUI'; " +
+            "u=\$( { [ -f \"\$m/update\" ] && stat -c %Y \"\$m/update\"; stat -c %Y \"${PendingReboot.STAGING_DIR}/\$(basename \"\$d\")\"; } 2>/dev/null | sort -n | tail -n 1 ); " +
             "[ -n \"\$u\" ] && echo \"@@UPDATED:\$u\"; " +
             "cat \"\$p\"; echo; done"
         val lines = Shell.cmd(script).exec().out
