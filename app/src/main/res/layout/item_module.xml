@@ -234,13 +234,6 @@
                 app:singleLine="true">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_reboot"
-                    style="@style/TagChip"
-                    android:text="@string/badge_reboot_required"
-                    app:chipBackgroundColor="@color/badge_reboot_bg"
-                    android:textColor="@color/badge_reboot_fg" />
-
-                <com.google.android.material.chip.Chip
                     android:id="@+id/tag_zygisk_impl"
                     style="@style/TagChip"
                     android:text="@string/tag_zygisk_impl"
@@ -288,6 +281,13 @@
                     style="@style/TagChip"
                     android:text="@string/tag_susfs"
                     app:chipBackgroundColor="@color/tag_susfs_bg" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/tag_reboot"
+                    style="@style/TagChip"
+                    android:text="@string/badge_reboot_required"
+                    app:chipBackgroundColor="@color/badge_reboot_bg"
+                    android:textColor="@color/badge_reboot_fg" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/status_removing"
