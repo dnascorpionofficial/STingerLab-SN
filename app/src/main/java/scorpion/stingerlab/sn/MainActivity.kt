@@ -217,7 +217,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val darkCard by lazy { ColorUtils.calculateLuminance(cardColor) < 0.5 }
     private val normalText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant) }
     private val strongText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface) }
-    private var shouldRefresh = false
     private var pickTarget: Pair<String, Boolean>? = null
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val (id, isBanner) = pickTarget ?: return@registerForActivityResult
@@ -732,20 +731,18 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             binding.bottomNav.selectImmediately(currentNavId())
             suppressNav = false
         }
-        if (shouldRefresh || LabState.modulesChanged) {
+        if (LabState.modulesChanged) {
             LabState.modulesChanged = false
-            shouldRefresh = false
             refresh()
         }
     }
 
     private fun refresh() {
         binding.swipeRefresh.isRefreshing = true
-        allModules = emptyList()
-        moduleList = emptyList()
-        notifyLists()
-        binding.info.setText(R.string.loading)
-        binding.info.isVisible = true
+        if (allModules.isEmpty()) {
+            binding.info.setText(R.string.loading)
+            binding.info.isVisible = true
+        }
         FileSystemService.start(this)
     }
 
@@ -2055,7 +2052,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun openModule(id: String, name: String) {
-        shouldRefresh = true
+        LabState.modulesChanged = true
         startActivity(
             Intent(this, WebUIActivity::class.java)
                 .setData("stingerlab://webui/$id".toUri())
