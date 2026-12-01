@@ -23,12 +23,6 @@ class DrawerCallbacks(
     val onNavMode: () -> Unit = {},
 )
 
-fun navTabCount(prefs: SharedPreferences): Int =
-    (if (prefs.getBoolean(KEY_OPT_SPLIT, true)) 2 else 1) +
-        (if (prefs.getBoolean(KEY_OPT_FAVOURITE, false)) 1 else 0) +
-        (if (prefs.getBoolean(KEY_OPT_GRID, DEFAULT_OPT_GRID)) 1 else 0) +
-        (if (prefs.getBoolean(KEY_OPT_DISABLED_MODE, false)) 1 else 0) + 1
-
 private class Opt(
     val label: Int,
     val key: String,

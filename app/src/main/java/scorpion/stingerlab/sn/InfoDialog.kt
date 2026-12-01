@@ -49,8 +49,6 @@ private class InfoAdapter(
 
     private val expanded = HashSet<Int>()
 
-    fun isRowAt(position: Int) = items.getOrNull(position) is InfoItem.Row
-
     override fun getItemCount() = items.size
 
     override fun getItemViewType(position: Int) = when (items[position]) {

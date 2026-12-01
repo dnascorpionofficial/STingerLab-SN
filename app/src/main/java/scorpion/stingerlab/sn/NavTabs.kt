@@ -8,7 +8,6 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewConfiguration
-import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -60,19 +59,6 @@ fun LiftedNavBar.setNavTabs(tabs: List<NavTab>, prefs: SharedPreferences) {
     showLabels = prefs.getBoolean(KEY_OPT_NAV_LABELS, true)
     showCounts = prefs.getBoolean(KEY_OPT_NAV_COUNTS, true)
     setTabs(tabs + NavTab(R.id.nav_store, R.string.nav_store, R.drawable.ic_store))
-}
-
-fun SharedPreferences.selectTab(id: Int) = edit {
-    when (id) {
-        R.id.nav_webui, R.id.nav_non_webui -> {
-            putBoolean(KEY_TAB_WEBUI, id == R.id.nav_webui)
-            remove(KEY_TAB_MODE)
-        }
-        R.id.nav_favourite -> putString(KEY_TAB_MODE, "favourite")
-        R.id.nav_grid -> putString(KEY_TAB_MODE, "grid")
-        R.id.nav_disabled -> putString(KEY_TAB_MODE, "disabled")
-        else -> remove(KEY_TAB_MODE)
-    }
 }
 
 fun View.floatOverSystemBars() {
