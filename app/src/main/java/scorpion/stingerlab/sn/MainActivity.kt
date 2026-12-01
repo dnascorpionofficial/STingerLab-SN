@@ -64,6 +64,7 @@ import scorpion.stingerlab.sn.databinding.ItemModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModulePickBinding
 import scorpion.stingerlab.sn.databinding.ItemPowerRowBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
+import scorpion.stingerlab.sn.databinding.ItemSheetChoiceBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
 import scorpion.stingerlab.sn.databinding.SheetBannerTransparencyBinding
 import scorpion.stingerlab.sn.databinding.SheetPowerBinding
@@ -124,15 +125,17 @@ private const val MAX_VISIBLE_MODULES = 5
 private const val MODULE_ROW_HEIGHT_DP = 60
 private const val SOFT_REBOOT_CMD = "setprop ctl.restart zygote || killall zygote"
 
-private enum class SortMode(val key: String, val label: Int) {
-    DEFAULT("default", R.string.sort_default),
-    NAME_ASC("name_asc", R.string.sort_name_asc),
-    NAME_DESC("name_desc", R.string.sort_name_desc),
-    FAVOURITE_FIRST("favourite_first", R.string.sort_favourite_first),
-    DATE_NEW("date_new", R.string.sort_date_new),
-    DATE_OLD("date_old", R.string.sort_date_old),
-    SIZE_BIG("size_big", R.string.sort_size_big),
-    SIZE_SMALL("size_small", R.string.sort_size_small);
+class SortOption(val icon: Int, val label: Int, val selected: Boolean, val pick: () -> Unit)
+
+private enum class SortMode(val key: String, val icon: Int, val label: Int) {
+    DEFAULT("default", R.drawable.ic_image, R.string.sort_default),
+    NAME_ASC("name_asc", R.drawable.ic_sort_az, R.string.sort_name_asc),
+    NAME_DESC("name_desc", R.drawable.ic_sort_za, R.string.sort_name_desc),
+    FAVOURITE_FIRST("favourite_first", R.drawable.ic_star, R.string.sort_favourite_first),
+    DATE_NEW("date_new", R.drawable.ic_schedule, R.string.sort_date_new),
+    DATE_OLD("date_old", R.drawable.ic_history, R.string.sort_date_old),
+    SIZE_BIG("size_big", R.drawable.ic_sort, R.string.sort_size_big),
+    SIZE_SMALL("size_small", R.drawable.ic_sort_reverse, R.string.sort_size_small);
 
     companion object {
         fun from(key: String?, fallback: SortMode): SortMode = values().firstOrNull { it.key == key } ?: fallback
@@ -407,7 +410,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.power -> showPowerSheet()
-                R.id.sort -> if (storeShown) store.showSort() else showSortSheet()
+                R.id.sort -> showSortSheet()
                 R.id.repos -> store.showRepos()
                 else -> return@setOnMenuItemClickListener false
             }
@@ -956,38 +959,52 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         TabMode.NONE -> if (splitTabs) (if (showWebUI) "webui" else "non_webui") else "all"
     }
 
-    private fun sortSectionLabel() = getString(
-        when (activeMode) {
-            TabMode.FAVOURITE -> R.string.nav_favourite
-            TabMode.GRID -> R.string.nav_grid
-            TabMode.DISABLED -> R.string.nav_disabled
-            TabMode.NONE -> if (splitTabs) (if (showWebUI) R.string.nav_webui else R.string.nav_non_webui) else R.string.nav_modules
-        }
-    )
+    private fun sortSectionLabel() = when (activeMode) {
+        TabMode.FAVOURITE -> R.string.nav_favourite
+        TabMode.GRID -> R.string.nav_grid
+        TabMode.DISABLED -> R.string.nav_disabled
+        TabMode.NONE -> if (splitTabs) (if (showWebUI) R.string.nav_webui else R.string.nav_non_webui) else R.string.nav_modules
+    }
 
     private fun currentSort() = SortMode.from(
         prefs.getString(KEY_SORT + sortSection(), null),
         if (activeMode == TabMode.GRID) SortMode.NAME_ASC else SortMode.DEFAULT
     )
 
-    private fun showSortSheet() {
+    private fun moduleSortOptions(): List<SortOption> {
         val section = sortSection()
         val current = currentSort()
-        val dialog = BottomSheetDialog(this)
-        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
-        sheet.title.text = getString(R.string.sort_title, sortSectionLabel())
-        sheet.title.gravity = Gravity.CENTER_HORIZONTAL
-        val group = sheetGroup(sheet, R.string.sort_pinned_note)
-        SortMode.values().filter { it != SortMode.FAVOURITE_FIRST || activeMode != TabMode.FAVOURITE }.forEach { mode ->
-            val row = ItemSheetActionBinding.inflate(layoutInflater, group, false)
-            row.label.setText(mode.label)
-            if (mode == current) row.icon.setImageResource(R.drawable.ic_check) else row.icon.setImageDrawable(null)
-            row.root.setOnClickListener {
-                dialog.dismiss()
-                if (mode == current) return@setOnClickListener
+        return SortMode.entries.filter { it != SortMode.FAVOURITE_FIRST || activeMode != TabMode.FAVOURITE }.map { mode ->
+            SortOption(mode.icon, mode.label, mode == current) {
                 prefs.edit { putString(KEY_SORT + section, mode.key) }
                 applyFilter()
                 activeList.scrollToPosition(0)
+            }
+        }
+    }
+
+    private fun showSortSheet() {
+        val (section, note, options) =
+            if (storeShown) Triple(R.string.nav_store, R.string.sort_by, store.sortOptions())
+            else Triple(sortSectionLabel(), R.string.sort_pinned_note, moduleSortOptions())
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
+        sheet.title.text = getString(R.string.sort_title, getString(section))
+        sheet.title.gravity = Gravity.CENTER_HORIZONTAL
+        val group = sheetGroup(sheet, note)
+        val accent = ColorStateList.valueOf(MaterialColors.getColor(sheet.root, androidx.appcompat.R.attr.colorPrimary))
+        options.forEach { option ->
+            val row = ItemSheetChoiceBinding.inflate(layoutInflater, group, false)
+            row.icon.setImageResource(option.icon)
+            row.label.setText(option.label)
+            row.check.isVisible = option.selected
+            if (option.selected) {
+                row.icon.imageTintList = accent
+                row.label.setTextColor(accent)
+            }
+            row.root.setOnClickListener {
+                dialog.dismiss()
+                if (!option.selected) option.pick()
             }
             group.addView(row.root)
         }

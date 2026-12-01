@@ -15,7 +15,6 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -25,6 +24,7 @@ import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.MessageType
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.SortOption
 import scorpion.stingerlab.sn.databinding.ActivityMainBinding
 import scorpion.stingerlab.sn.databinding.ItemRepoBinding
 import scorpion.stingerlab.sn.databinding.ItemStoreModuleBinding
@@ -48,12 +48,12 @@ class StoreScreen(
         UPDATES(R.id.chip_updates),
     }
 
-    private enum class Sort(val id: String, val label: Int) {
-        NAME_ASC("name_asc", R.string.sort_name_asc),
-        NAME_DESC("name_desc", R.string.sort_name_desc),
-        UPDATED("updated", R.string.sort_recently_updated),
-        INSTALLED_FIRST("installed_first", R.string.sort_installed_first),
-        STARS("stars", R.string.sort_star_count),
+    private enum class Sort(val id: String, val icon: Int, val label: Int) {
+        NAME_ASC("name_asc", R.drawable.ic_sort_az, R.string.sort_name_asc),
+        NAME_DESC("name_desc", R.drawable.ic_sort_za, R.string.sort_name_desc),
+        UPDATED("updated", R.drawable.ic_schedule, R.string.sort_recently_updated),
+        INSTALLED_FIRST("installed_first", R.drawable.ic_download, R.string.sort_installed_first),
+        STARS("stars", R.drawable.ic_star, R.string.sort_star_count),
     }
 
     private val prefs = activity.getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
@@ -250,21 +250,13 @@ class StoreScreen(
         }
     }
 
-    fun showSort() {
-        val options = Sort.entries
-        MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
-            .setTitle(R.string.sort_by)
-            .setSingleChoiceItems(
-                options.map { activity.getString(it.label) }.toTypedArray(),
-                options.indexOf(sort)
-            ) { d, which ->
-                sort = options[which]
-                prefs.edit { putString(KEY_STORE_SORT, sort.id) }
-                applyFilter()
-                binding.storeList.scrollToPosition(0)
-                d.dismiss()
-            }
-            .show()
+    fun sortOptions() = Sort.entries.map { option ->
+        SortOption(option.icon, option.label, option == sort) {
+            sort = option
+            prefs.edit { putString(KEY_STORE_SORT, option.id) }
+            applyFilter()
+            binding.storeList.scrollToPosition(0)
+        }
     }
 
     fun showRepos() {
