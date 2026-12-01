@@ -55,10 +55,10 @@ fun moduleNavCounts(prefs: SharedPreferences, items: List<NavItem>): Map<Int, In
     )
 }
 
-fun LiftedNavBar.setNavTabs(tabs: List<NavTab>, prefs: SharedPreferences) {
+fun LiftedNavBar.setNavTabs(tabs: List<NavTab>, prefs: SharedPreferences, selectId: Int) {
     showLabels = prefs.getBoolean(KEY_OPT_NAV_LABELS, true)
     showCounts = prefs.getBoolean(KEY_OPT_NAV_COUNTS, true)
-    setTabs(tabs + NavTab(R.id.nav_store, R.string.nav_store, R.drawable.ic_store))
+    setTabs(tabs + NavTab(R.id.nav_store, R.string.nav_store, R.drawable.ic_store), selectId)
 }
 
 fun View.floatOverSystemBars() {

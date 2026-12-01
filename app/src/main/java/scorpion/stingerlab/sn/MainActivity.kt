@@ -1823,8 +1823,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.bottomNav.selectedItemId = ids[(cur + (if (direction < 0) 1 else -1) + ids.size) % ids.size]
     }
 
-    private fun showNavItems() {
-        binding.bottomNav.setNavTabs(navTabs(prefs), prefs)
+    private fun showNavItems(selectId: Int = binding.bottomNav.selectedItemId) {
+        binding.bottomNav.setNavTabs(navTabs(prefs), prefs, selectId)
     }
 
     private fun currentNavId() = when (activeMode) {
@@ -1861,8 +1861,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun setupNavigation() {
-        showNavItems()
-        binding.bottomNav.selectedItemId = currentNavId()
+        showNavItems(currentNavId())
         shownTabId = currentNavId()
         binding.bottomNav.floatOverSystemBars()
         refreshListPadding = binding.bottomNav.attachContent(

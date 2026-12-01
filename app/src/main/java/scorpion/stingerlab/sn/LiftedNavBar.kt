@@ -166,10 +166,10 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
         blur?.frozen = animating || backdropPaused || !focused
     }
 
-    fun setTabs(list: List<NavTab>) {
+    fun setTabs(list: List<NavTab>, selectId: Int) {
         stopAnimation()
         tabs = list
-        selected = if (list.isEmpty()) -1 else selected.coerceIn(0, list.size - 1)
+        selected = list.indexOfFirst { it.id == selectId }
         lift = FloatArray(list.size) { if (it == selected) 1f else 0f }
         labels = list.map { context.getString(it.title) }
         icons = list.map { ContextCompat.getDrawable(context, it.icon)?.mutate() }
