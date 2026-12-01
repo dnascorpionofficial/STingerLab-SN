@@ -256,6 +256,7 @@
     <string name="sort_star_count">Nombre d\'étoiles</string>
     <string name="open_homepage">Ouvrir la page d\'accueil</string>
     <string name="choose_package">Choisissez un forfait</string>
+    <string name="detail_packages">Forfaits : %1$d</string>
     <string name="package_cancel">Annuler</string>
     <string name="detail_not_installed">Non installé</string>
     <string name="uninstall_module">Désinstaller</string>

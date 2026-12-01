@@ -256,6 +256,7 @@
     <string name="sort_star_count">Número de estrelas</string>
     <string name="open_homepage">Abrir página inicial</string>
     <string name="choose_package">Escolha um pacote</string>
+    <string name="detail_packages">Pacotes: %1$d</string>
     <string name="package_cancel">Cancelar</string>
     <string name="detail_not_installed">Não instalado</string>
     <string name="uninstall_module">Desinstalar</string>

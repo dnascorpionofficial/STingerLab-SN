@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Outline
 import android.os.Bundle
+import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -27,6 +28,7 @@ import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.changelogWebView
 import scorpion.stingerlab.sn.databinding.ActivityModuleDetailBinding
+import scorpion.stingerlab.sn.databinding.ItemDetailPackageBinding
 import scorpion.stingerlab.sn.databinding.ItemDetailRowBinding
 import scorpion.stingerlab.sn.loadChangelog
 import scorpion.stingerlab.sn.showConfirmDialog
@@ -50,6 +52,7 @@ class ModuleDetailActivity : AppCompatActivity() {
     private var selected: StoreVersion? = null
     private var started = false
     private var installedLoaded = false
+    private var packagesOpen = false
     private val changelogs = HashMap<String, String>()
     private var changelogWeb: WebView? = null
     private var shownChangelog: String? = null
@@ -216,7 +219,24 @@ class ModuleDetailActivity : AppCompatActivity() {
         }
         if (latest != null) {
             val tag = if (latest.prerelease) " \u00b7 " + getString(R.string.badge_prerelease) else ""
-            row(R.string.detail_latest_version, "${latest.version} (${latest.versionCode})$tag")
+            val version = "${latest.version} (${latest.versionCode})$tag"
+            val packages = latest.choices
+            if (packages.size == 1) {
+                row(R.string.detail_latest_version, version)
+            } else {
+                val header = row(R.string.detail_latest_version, "$version\n${getString(R.string.detail_packages, packages.size)}")
+                val items = packages.map { packageRow(it) }
+                fun sync() {
+                    val arrow = if (packagesOpen) R.drawable.ic_arrow_up else R.drawable.ic_arrow_down
+                    header.value.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, arrow, 0)
+                    items.forEach { it.isVisible = packagesOpen }
+                }
+                header.root.setOnClickListener {
+                    packagesOpen = !packagesOpen
+                    sync()
+                }
+                sync()
+            }
         }
         st?.license?.takeIf { it.isNotEmpty() }?.let { row(R.string.detail_license, it) }
         st?.category?.takeIf { it.isNotEmpty() }?.let { row(R.string.detail_category, it) }
@@ -273,12 +293,22 @@ class ModuleDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun row(label: Int, value: String, onClick: (() -> Unit)? = null) {
+    private fun row(label: Int, value: String, onClick: (() -> Unit)? = null): ItemDetailRowBinding {
         val r = ItemDetailRowBinding.inflate(layoutInflater, binding.infoGroup, false)
         r.label.setText(label)
         r.value.text = value
         if (onClick != null) r.root.setOnClickListener { onClick() } else r.root.isClickable = false
         binding.infoGroup.addView(r.root)
+        return r
+    }
+
+    private fun packageRow(asset: StoreAsset): View {
+        val r = ItemDetailPackageBinding.inflate(layoutInflater, binding.infoGroup, false)
+        r.name.text = asset.name
+        r.size.isVisible = asset.size > 0
+        r.size.text = Formatter.formatShortFileSize(this, asset.size)
+        binding.infoGroup.addView(r.root)
+        return r.root
     }
 
     private fun install(v: StoreVersion) {
