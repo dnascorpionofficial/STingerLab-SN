@@ -257,7 +257,7 @@
     <string name="open_homepage">Ouvrir la page d\'accueil</string>
     <string name="choose_package">Choisissez un forfait</string>
     <string name="detail_packages">Forfaits : %1$d</string>
-    <string name="package_cancel">Annuler</string>
+    <string name="package_matches_device">Compatible avec votre appareil</string>
     <string name="detail_not_installed">Non installé</string>
     <string name="uninstall_module">Désinstaller</string>
     <string name="uninstall_pending_module_message">Ce module n\'a pas encore été activé. Il sera supprimé au prochain redémarrage.</string>

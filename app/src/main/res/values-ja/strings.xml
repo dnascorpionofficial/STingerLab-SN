@@ -257,7 +257,7 @@
     <string name="open_homepage">ホームページを開く</string>
     <string name="choose_package">パッケージを選択</string>
     <string name="detail_packages">パッケージ: %1$d</string>
-    <string name="package_cancel">キャンセル</string>
+    <string name="package_matches_device">お使いのデバイスに対応</string>
     <string name="detail_not_installed">未インストール</string>
     <string name="uninstall_module">アンインストール</string>
     <string name="uninstall_pending_module_message">このモジュールはまだ有効になっていません。次回の再起動時に削除されます。</string>

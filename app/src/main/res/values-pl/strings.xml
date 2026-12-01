@@ -257,7 +257,7 @@
     <string name="open_homepage">Otwórz stronę główną</string>
     <string name="choose_package">Wybierz pakiet</string>
     <string name="detail_packages">Pakiety: %1$d</string>
-    <string name="package_cancel">Anuluj</string>
+    <string name="package_matches_device">Pasuje do Twojego urządzenia</string>
     <string name="detail_not_installed">Niezainstalowany</string>
     <string name="uninstall_module">Odinstaluj</string>
     <string name="uninstall_pending_module_message">Ten moduł nie został jeszcze aktywowany. Zostanie usunięty przy następnym restarcie.</string>

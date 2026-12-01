@@ -257,7 +257,7 @@
     <string name="open_homepage">فتح الصفحة الرئيسية</string>
     <string name="choose_package">اختر حزمة</string>
     <string name="detail_packages">الحزم: %1$d</string>
-    <string name="package_cancel">إلغاء</string>
+    <string name="package_matches_device">يناسب جهازك</string>
     <string name="detail_not_installed">غير مثبّتة</string>
     <string name="uninstall_module">إزالة</string>
     <string name="uninstall_pending_module_message">لم يتم تفعيل هذه الإضافة بعد. ستتم إزالتها عند إعادة التشغيل التالية.</string>

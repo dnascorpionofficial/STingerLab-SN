@@ -257,7 +257,7 @@
     <string name="open_homepage">打开主页</string>
     <string name="choose_package">选择安装包</string>
     <string name="detail_packages">安装包：%1$d</string>
-    <string name="package_cancel">取消</string>
+    <string name="package_matches_device">适合你的设备</string>
     <string name="detail_not_installed">未安装</string>
     <string name="uninstall_module">卸载</string>
     <string name="uninstall_pending_module_message">此模块尚未激活，将在下次重启时被移除。</string>
