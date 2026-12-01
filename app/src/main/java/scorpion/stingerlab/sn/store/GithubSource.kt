@@ -1,5 +1,7 @@
 package scorpion.stingerlab.sn.store
 
+import scorpion.stingerlab.sn.App
+import scorpion.stingerlab.sn.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -25,12 +27,18 @@ object GithubSource {
 
     fun indexJson(url: String): String {
         val (owner, repo) = RE.matchEntire(url)!!.destructured
-        val rel = JSONObject(Http.text("https://api.github.com/repos/$owner/$repo/releases/latest"))
+        val rel = JSONObject(
+            try {
+                Http.text("https://api.github.com/repos/$owner/$repo/releases/latest")
+            } catch (e: Exception) {
+                throw if (e.message == "HTTP 404") IllegalArgumentException(App.instance.getString(R.string.repo_no_release)) else e
+            }
+        )
         val tag = rel.optString("tag_name")
         val assets = rel.optJSONArray("assets") ?: JSONArray()
         val zip = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
             .firstOrNull { it.optString("name").endsWith(".zip", true) }
-            ?: throw IllegalArgumentException("No .zip in the latest release")
+            ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
         val raw = "https://raw.githubusercontent.com/$owner/$repo"
         val p = props("$raw/$tag/module.prop").ifEmpty { props("$raw/HEAD/module.prop") }
         val digest = zip.optString("digest")

@@ -183,6 +183,9 @@
     <string name="repo_invalid">مستودع غير صالح: %s</string>
     <string name="repo_exists">تمت إضافته مسبقًا</string>
     <string name="repo_module_exists">%s موجودة بالفعل</string>
+    <string name="repo_no_release">لم يتم العثور على إصدارات لهذا المستودع</string>
+    <string name="repo_no_zip">لا يوجد ملف .zip في أحدث إصدار</string>
+    <string name="repo_no_modules">لم يتم العثور على إضافات</string>
     <string name="repo_remove">إزالة</string>
     <string name="repo_default">افتراضي</string>
     <string name="badge_installed">مثبّتة</string>

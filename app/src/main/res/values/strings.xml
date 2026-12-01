@@ -194,6 +194,9 @@
     <string name="repo_invalid">Not a valid repository: %s</string>
     <string name="repo_exists">Already added</string>
     <string name="repo_module_exists">%s already exists</string>
+    <string name="repo_no_release">No releases found for this repo</string>
+    <string name="repo_no_zip">No .zip in the latest release</string>
+    <string name="repo_no_modules">No modules found</string>
     <string name="repo_remove">Remove</string>
     <string name="repo_default">Default</string>
     <string name="badge_installed">Installed</string>

@@ -183,6 +183,9 @@
     <string name="repo_invalid">Dépôt invalide : %s</string>
     <string name="repo_exists">Déjà ajouté</string>
     <string name="repo_module_exists">%s existe déjà</string>
+    <string name="repo_no_release">Aucune version publiée trouvée pour ce dépôt</string>
+    <string name="repo_no_zip">Aucun .zip dans la dernière version publiée</string>
+    <string name="repo_no_modules">Aucun module trouvé</string>
     <string name="repo_remove">Supprimer</string>
     <string name="repo_default">Par défaut</string>
     <string name="badge_installed">Installé</string>

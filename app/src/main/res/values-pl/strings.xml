@@ -183,6 +183,9 @@
     <string name="repo_invalid">Nieprawidłowe repozytorium: %s</string>
     <string name="repo_exists">Już dodano</string>
     <string name="repo_module_exists">%s już istnieje</string>
+    <string name="repo_no_release">Nie znaleziono wydań dla tego repozytorium</string>
+    <string name="repo_no_zip">Brak pliku .zip w najnowszym wydaniu</string>
+    <string name="repo_no_modules">Nie znaleziono modułów</string>
     <string name="repo_remove">Usuń</string>
     <string name="repo_default">Domyślne</string>
     <string name="badge_installed">Zainstalowany</string>

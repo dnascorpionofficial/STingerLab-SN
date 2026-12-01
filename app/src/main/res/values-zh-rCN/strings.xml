@@ -183,6 +183,9 @@
     <string name="repo_invalid">无效的仓库：%s</string>
     <string name="repo_exists">已添加过</string>
     <string name="repo_module_exists">%s 已存在</string>
+    <string name="repo_no_release">未找到此仓库的发布版本</string>
+    <string name="repo_no_zip">最新发布版本中没有 .zip 文件</string>
+    <string name="repo_no_modules">未找到模块</string>
     <string name="repo_remove">移除</string>
     <string name="repo_default">默认</string>
     <string name="badge_installed">已安装</string>

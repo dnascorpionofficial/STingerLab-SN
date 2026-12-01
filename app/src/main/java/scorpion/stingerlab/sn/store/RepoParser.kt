@@ -2,6 +2,8 @@ package scorpion.stingerlab.sn.store
 
 import org.json.JSONArray
 import org.json.JSONObject
+import scorpion.stingerlab.sn.App
+import scorpion.stingerlab.sn.R
 import java.net.URL
 
 object RepoParser {
@@ -42,7 +44,7 @@ object RepoParser {
         } else {
             val o = JSONObject(body)
             name = str(o, "name").ifEmpty { fallbackName }
-            arr = o.optJSONArray("modules") ?: throw IllegalArgumentException("no modules list")
+            arr = o.optJSONArray("modules") ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_modules))
         }
         val out = ArrayList<StoreModule>()
         for (i in 0 until arr.length()) {

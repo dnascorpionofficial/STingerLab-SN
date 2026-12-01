@@ -183,6 +183,9 @@
     <string name="repo_invalid">無効なリポジトリです: %s</string>
     <string name="repo_exists">追加済みです</string>
     <string name="repo_module_exists">%s はすでに存在します</string>
+    <string name="repo_no_release">このリポジトリにリリースが見つかりません</string>
+    <string name="repo_no_zip">最新のリリースに .zip がありません</string>
+    <string name="repo_no_modules">モジュールが見つかりません</string>
     <string name="repo_remove">削除</string>
     <string name="repo_default">デフォルト</string>
     <string name="badge_installed">インストール済み</string>

@@ -6,6 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.PREFS_SETTINGS
+import scorpion.stingerlab.sn.R
 import java.io.File
 import java.net.URL
 import java.security.MessageDigest
@@ -133,7 +134,7 @@ object RepoStore {
     fun validate(input: String): Added {
         val url = resolve(input)
         val parsed = RepoParser.parse(fetch(url), url, hostOf(url))
-        if (parsed.modules.isEmpty()) throw IllegalArgumentException("No modules found")
+        if (parsed.modules.isEmpty()) throw IllegalArgumentException(App.instance.getString(R.string.repo_no_modules))
         val known = cachedCatalog().values.flatten()
         val dup = parsed.modules.filter { m -> known.any { ModuleSource.sameModule(m, it) } }
         val existing = if (dup.size == parsed.modules.size) dup.first().name else ""

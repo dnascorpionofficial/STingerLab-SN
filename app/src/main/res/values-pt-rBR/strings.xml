@@ -183,6 +183,9 @@
     <string name="repo_invalid">Repositório inválido: %s</string>
     <string name="repo_exists">Já adicionado</string>
     <string name="repo_module_exists">%s já existe</string>
+    <string name="repo_no_release">Nenhum release encontrado para este repositório</string>
+    <string name="repo_no_zip">Nenhum .zip no último release</string>
+    <string name="repo_no_modules">Nenhum módulo encontrado</string>
     <string name="repo_remove">Remover</string>
     <string name="repo_default">Padrão</string>
     <string name="badge_installed">Instalado</string>
