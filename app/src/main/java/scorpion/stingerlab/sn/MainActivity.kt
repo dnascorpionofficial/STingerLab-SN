@@ -705,7 +705,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             } catch (e: Exception) {
             }
             fs.getFile("/data/adb/modules").listFiles()!!.forEach { f ->
-                if (!f.isDirectory) return@forEach
+                if (!f.isDirectory || f.name.startsWith(".")) return@forEach
                 if (!fs.getFile(f, "module.prop").exists()) return@forEach
                 val hasWebUI = fs.getFile(f, "webroot").isDirectory
                 val removing = fs.getFile(f, "remove").exists()
