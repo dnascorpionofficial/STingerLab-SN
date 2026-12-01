@@ -110,8 +110,15 @@ private const val ERUDA_CLOSE_JS = """
 })()
 """
 
+private fun Intent.extra(vararg names: String) =
+    extras?.keySet()?.firstOrNull { it.replace("_", "").lowercase() in names }?.let { getStringExtra(it) }
+
+val Intent.moduleId get() = extra("id", "modid", "moduleid")
+
+val Intent.moduleName get() = extra("name", "modname", "modulename")
+
 fun WebUIActivity.closeErudaIfOpen(web: WebView, onResult: (Boolean) -> Unit) {
-    val moduleId = intent.getStringExtra("id")
+    val moduleId = intent.moduleId
     val consoleModules = getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
         .getStringSet(KEY_CONSOLE_MODULES, emptySet()).orEmpty()
     if (moduleId == null || moduleId !in consoleModules) {
@@ -213,12 +220,12 @@ private fun WebUIActivity.showJsDialog(title: Int, message: String?, result: JsR
 }
 
 fun WebUIActivity.prepareWebView(state: WebUIState): Boolean {
-    val moduleId = intent.getStringExtra("id")
+    val moduleId = intent.moduleId
     if (moduleId == null) {
         finish()
         return false
     }
-    state.moduleName = intent.getStringExtra("name") ?: moduleId
+    state.moduleName = intent.moduleName ?: moduleId
     state.moduleDir = "/data/adb/modules/$moduleId"
     return true
 }

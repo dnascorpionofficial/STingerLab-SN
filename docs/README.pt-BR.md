@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- Alternativas a `-e id`: `-e modid`, `-e module_id`, `-e MOD_ID`, `-e moduleId`
+- Alternativas a `-e name`: `-e modname`, `-e module_name`, `-e MOD_NAME`, `-e moduleName`
+- As chaves não diferenciam maiúsculas de minúsculas e `_` é ignorado.
+
 Coloque isto antes de qualquer verificação que encerre cedo, como `[ -n "$MAGISKTMP" ] || exit 0`
 
 ## Banner e ícone

@@ -51,12 +51,12 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
     private var pendingSaveData: ByteArray? = null
     private var pageDark: Boolean? = null
     private val bgPrefs by lazy { getSharedPreferences("page_bg", MODE_PRIVATE) }
-    private val bgKey get() = "bg_${intent.getStringExtra("id")}"
+    private val bgKey get() = "bg_${intent.moduleId}"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val moduleId = intent.getStringExtra("id")
+        val moduleId = intent.moduleId
         if (moduleId != null && getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).isOff(KEY_WEBUI_OFF, moduleId)) {
             showMessage(R.string.webui_disabled_dev, MessageType.WARNING, onDismiss = { finish() })
             return
@@ -144,7 +144,7 @@ class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
     }
 
     override fun onServiceAvailable(fs: FileSystemManager) {
-        val id = intent.getStringExtra("id")
+        val id = intent.moduleId
         if (id == null) {
             initWebView(fs, webUIState)
             return

@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- Alternatives to `-e id`: `-e modid`, `-e module_id`, `-e MOD_ID`, `-e moduleId`
+- Alternatives to `-e name`: `-e modname`, `-e module_name`, `-e MOD_NAME`, `-e moduleName`
+- Keys are case-insensitive and `_` is ignored.
+
 Put this before any check that exits early such as `[ -n "$MAGISKTMP" ] || exit 0`
 
 ## Banner and icon

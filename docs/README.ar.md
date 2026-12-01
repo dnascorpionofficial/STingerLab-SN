@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- بدائل `-e id`: ‏`-e modid`، ‏`-e module_id`، ‏`-e MOD_ID`، ‏`-e moduleId`
+- بدائل `-e name`: ‏`-e modname`، ‏`-e module_name`، ‏`-e MOD_NAME`، ‏`-e moduleName`
+- المفاتيح غير حساسة لحالة الأحرف ويتم تجاهل `_`.
+
 ضع هذا قبل أي فحص ينهي السكربت مبكرًا مثل `[ -n "$MAGISKTMP" ] || exit 0`
 
 ## البانر والأيقونة

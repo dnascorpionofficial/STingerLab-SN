@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- `-e id` の代わりに使えるもの: `-e modid`、`-e module_id`、`-e MOD_ID`、`-e moduleId`
+- `-e name` の代わりに使えるもの: `-e modname`、`-e module_name`、`-e MOD_NAME`、`-e moduleName`
+- キーは大文字小文字を区別せず、`_` は無視されます。
+
 `[ -n "$MAGISKTMP" ] || exit 0` のように早期終了するチェックより前に、これを記述してください。
 
 ## バナーとアイコン

@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- Alternatywy dla `-e id`: `-e modid`, `-e module_id`, `-e MOD_ID`, `-e moduleId`
+- Alternatywy dla `-e name`: `-e modname`, `-e module_name`, `-e MOD_NAME`, `-e moduleName`
+- Klucze nie rozróżniają wielkości liter, a `_` jest pomijane.
+
 Umieść to przed każdym sprawdzeniem, które kończy skrypt wcześniej, np. `[ -n "$MAGISKTMP" ] || exit 0`
 
 ## Baner i ikona

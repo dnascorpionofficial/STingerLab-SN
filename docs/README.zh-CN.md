@@ -42,6 +42,10 @@ if [ -n "$STINGERLAB_WEBUI" ]; then
 fi
 ```
 
+- `-e id` 的替代写法：`-e modid`、`-e module_id`、`-e MOD_ID`、`-e moduleId`
+- `-e name` 的替代写法：`-e modname`、`-e module_name`、`-e MOD_NAME`、`-e moduleName`
+- 键名不区分大小写，并忽略 `_`。
+
 请将其放在任何会提前退出的检查之前，例如 `[ -n "$MAGISKTMP" ] || exit 0`
 
 ## 横幅和图标
