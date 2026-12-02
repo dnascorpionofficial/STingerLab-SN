@@ -1781,6 +1781,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.storeSwipe.isVisible = on
         binding.storeHeader.isVisible = on
         binding.toolbar.setSearchHint(if (on) R.string.store_search_hint else R.string.search_modules)
+        store.updateEmptyState()
         if (on) store.onShown()
         syncFabs()
         syncToolbar()
