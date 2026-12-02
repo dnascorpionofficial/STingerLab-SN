@@ -65,7 +65,6 @@
     <string name="navigate_back">Retour</string>
     <string name="action_undo">Annuler</string>
     <string name="action_redo">Rétablir</string>
-    <string name="action_search">Rechercher</string>
     <string name="search_hint">Rechercher dans le fichier</string>
     <string name="search_previous">Résultat précédent</string>
     <string name="search_next">Résultat suivant</string>
@@ -101,7 +100,6 @@
     <string name="module_update_available">Mise à jour disponible</string>
     <string name="module_toggle">Activer ou désactiver le module</string>
     <string name="info_title">Informations</string>
-    <string name="info_close">Fermer</string>
     <string name="info_theme_title">Thème</string>
     <string name="info_theme_body">Choisissez Sombre, Clair ou Auto. Auto suit le thème de votre téléphone.</string>
     <string name="info_banners_body">Affiche l\'image de bannière de chaque module en haut de sa carte.</string>
@@ -327,8 +325,6 @@
     <string name="sort_favourite_first">Favoris en premier, puis A\u2013Z</string>
     <string name="info_subtitle">Appuyez sur un élément pour voir ce qu\'il fait.</string>
     <string name="info_section_navigation">NavigationNavigation</string>
-    <string name="info_section_favourites">Mes Favoris</string>
-    <string name="info_section_module_settings">Paramètres du module</string>
     <string name="info_section_marking">Sélection et mode grille</string>
     <string name="info_tabs_title">Onglets inférieurs</string>
     <string name="info_tabs_body">Basculez entre vos modules et le Store. Selon vos paramètres, vous disposez également des onglets WebUI, Non-WebUI, Mode grille et Désactivés. Balayez latéralement pour passer d\'un onglet à l\'autre.</string>
@@ -345,9 +341,7 @@
     <string name="info_favourite_toggle_body">Ajoutez ou retirez un favori depuis les paramètres du module, ou depuis les actions rapides du Mode grille.</string>
     <string name="info_favourite_sort_title">Favoris en premier</string>
     <string name="info_favourite_sort_body">Choisissez Favoris en premier, puis A–Z dans Trier par pour placer vos favoris en haut, sous les modules épinglés.</string>
-    <string name="info_favourite_enable_title">Activer les favoris</string>
     <string name="info_favourite_enable_body">Dans les sections « Modules » et « Redémarrage », activez tous vos modules favoris en un seul clic.</string>
-    <string name="info_favourite_unmark_title">Retirer des favoris</string>
     <string name="info_favourite_unmark_body">Lors du marquage des modules, désélectionnez tous les modules que vous avez ajoutés aux favoris.</string>
     <string name="info_ms_update_body">Affiché lorsqu\'une nouvelle version du module est disponible. Permet d\'installer la mise à jour.</string>
     <string name="info_ms_pin_body">Maintient le module en haut de la liste. Appuyez à nouveau pour le désépingler.</string>

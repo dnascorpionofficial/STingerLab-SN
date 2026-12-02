@@ -65,7 +65,6 @@
     <string name="navigate_back">رجوع</string>
     <string name="action_undo">تراجع</string>
     <string name="action_redo">إعادة</string>
-    <string name="action_search">بحث</string>
     <string name="search_hint">بحث في الملف</string>
     <string name="search_previous">المطابقة السابقة</string>
     <string name="search_next">المطابقة التالية</string>
@@ -101,7 +100,6 @@
     <string name="module_update_available">يتوفر تحديث</string>
     <string name="module_toggle">تفعيل الإضافة أو تعطيلها</string>
     <string name="info_title">معلومات</string>
-    <string name="info_close">إغلاق</string>
     <string name="info_theme_title">المظهر</string>
     <string name="info_theme_body">اختر داكن أو فاتح أو تلقائي. الوضع التلقائي يتبع مظهر هاتفك.</string>
     <string name="info_banners_body">عرض صورة غلاف كل إضافة في أعلى بطاقتها.</string>
@@ -327,8 +325,6 @@
     <string name="sort_favourite_first">المفضلة أولًا ثم أ–ي</string>
     <string name="info_subtitle">اضغط على أي عنصر لمعرفة وظيفته</string>
     <string name="info_section_navigation">التنقل في التطبيق</string>
-    <string name="info_section_favourites">المفضلة</string>
-    <string name="info_section_module_settings">إعدادات الإضافة</string>
     <string name="info_section_marking">التحديد ووضع الشبكة</string>
     <string name="info_tabs_title">علامات التبويب السفلية</string>
     <string name="info_tabs_body">للتبديل بين إضافاتك والمتجر. وبحسب إعداداتك، تظهر أيضًا علامات تبويب WebUI وغير WebUI ووضع الشبكة والمعطّلة. مرّر جانبيًا للانتقال بين علامات التبويب.</string>
@@ -345,9 +341,7 @@
     <string name="info_favourite_toggle_body">أضف إضافة إلى المفضلة أو أزلها من «إعدادات الإضافة»، أو من الإجراءات السريعة في وضع الشبكة.</string>
     <string name="info_favourite_sort_title">المفضلة أولًا</string>
     <string name="info_favourite_sort_body">اختر «المفضلة أولًا ثم أ–ي» في «الفرز حسب» لعرض المفضلة في الأعلى، أسفل الإضافات المثبّتة.</string>
-    <string name="info_favourite_enable_title">تفعيل المفضلة</string>
     <string name="info_favourite_enable_body">في «الإضافات وإعادة التشغيل»، فعّل كل إضافاتك المفضلة بضغطة واحدة.</string>
-    <string name="info_favourite_unmark_title">إلغاء تحديد المفضلة</string>
     <string name="info_favourite_unmark_body">أثناء تحديد الإضافات، يلغي تحديد كل إضافة مفضلة حددتها.</string>
     <string name="info_ms_update_body">تظهر عند توفر إصدار أحدث من الإضافة. تقوم بتثبيت التحديث.</string>
     <string name="info_ms_pin_body">تُبقي الإضافة في أعلى القائمة. اضغط مرة أخرى لإزالتها من الأعلى.</string>

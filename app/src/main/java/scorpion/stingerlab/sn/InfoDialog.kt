@@ -107,7 +107,6 @@ private class InfoAdapter(
 
         fun bind(item: InfoItem.Row, open: Boolean, animate: Boolean) {
             current = item
-            val d = b.root.resources.displayMetrics.density
             b.title.setText(item.title)
             b.body.setText(item.body)
             if (item.tagBg != 0) {
@@ -115,7 +114,7 @@ private class InfoAdapter(
                 b.title.backgroundTintList = ColorStateList.valueOf(item.tagBg)
                 b.title.setTextColor(item.tagFg)
                 b.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                b.title.setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+                b.root.resources.run { b.title.setPadding(dp(8), dp(2), dp(8), dp(2)) }
             } else {
                 b.title.background = null
                 b.title.backgroundTintList = null
@@ -232,13 +231,13 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.info_pinned_title, R.string.info_pinned_body, R.drawable.ic_push_pin)
     row(R.string.info_favourite_badge_title, R.string.info_favourite_badge_body, R.drawable.ic_star, primary)
 
-    header(R.string.info_section_favourites)
+    header(R.string.nav_favourite)
     row(R.string.favourite_add, R.string.info_favourite_toggle_body, R.drawable.ic_star_outline, primary)
     row(R.string.info_favourite_sort_title, R.string.info_favourite_sort_body, R.drawable.ic_sort)
-    row(R.string.info_favourite_enable_title, R.string.info_favourite_enable_body, R.drawable.ic_toggle)
-    row(R.string.info_favourite_unmark_title, R.string.info_favourite_unmark_body, R.drawable.ic_star_outline)
+    row(R.string.enable_favourites, R.string.info_favourite_enable_body, R.drawable.ic_toggle)
+    row(R.string.unmark_favourites, R.string.info_favourite_unmark_body, R.drawable.ic_star_outline)
 
-    header(R.string.info_section_module_settings)
+    header(R.string.module_settings)
     row(R.string.update_module, R.string.info_ms_update_body, R.drawable.ic_update, ContextCompat.getColor(this, R.color.update_chip))
     row(R.string.pin, R.string.info_ms_pin_body, R.drawable.ic_push_pin)
     row(R.string.favourite_add, R.string.info_favourite_toggle_body, R.drawable.ic_star_outline, primary)
@@ -288,6 +287,6 @@ fun Activity.showInfoDialog(anchor: View) {
 
     MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
         .setView(binding.root)
-        .setPositiveButton(R.string.info_close, null)
+        .setPositiveButton(R.string.close, null)
         .showBlurred(this)
 }

@@ -10,10 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.topjohnwu.superuser.nio.FileSystemManager
 import scorpion.stingerlab.sn.databinding.ActivityFileBrowserBinding
@@ -78,11 +75,7 @@ class FileBrowserActivity : AppCompatActivity(), FileSystemService.Listener {
         super.onCreate(savedInstanceState)
         binding = ActivityFileBrowserBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
+        binding.root.fitSystemBars(top = true, bottom = true)
 
         val id = intent.getStringExtra(EXTRA_ID).orEmpty()
         if (id.isEmpty() || id.contains('/') || id.contains("..")) {

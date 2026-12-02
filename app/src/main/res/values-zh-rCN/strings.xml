@@ -65,7 +65,6 @@
     <string name="navigate_back">返回</string>
     <string name="action_undo">撤销</string>
     <string name="action_redo">重做</string>
-    <string name="action_search">搜索</string>
     <string name="search_hint">在文件中查找</string>
     <string name="search_previous">上一个匹配项</string>
     <string name="search_next">下一个匹配项</string>
@@ -101,7 +100,6 @@
     <string name="module_update_available">有可用更新</string>
     <string name="module_toggle">启用或禁用模块</string>
     <string name="info_title">说明</string>
-    <string name="info_close">关闭</string>
     <string name="info_theme_title">主题</string>
     <string name="info_theme_body">可选择深色、浅色或自动。自动将跟随手机的主题。</string>
     <string name="info_banners_body">在每个模块卡片的顶部显示其横幅图片。</string>
@@ -327,8 +325,6 @@
     <string name="sort_favourite_first">收藏优先，然后 A–Z</string>
     <string name="info_subtitle">点按任意项目了解其作用</string>
     <string name="info_section_navigation">基本操作</string>
-    <string name="info_section_favourites">收藏</string>
-    <string name="info_section_module_settings">模块设置</string>
     <string name="info_section_marking">标记与网格模式</string>
     <string name="info_tabs_title">底部标签页</string>
     <string name="info_tabs_body">在模块和商店之间切换。根据你的设置，还可能出现 WebUI、非 WebUI、网格模式和已禁用标签页。左右滑动可切换标签页。</string>
@@ -345,9 +341,7 @@
     <string name="info_favourite_toggle_body">可在“模块设置”中，或在网格模式的快捷操作中添加或移除收藏。</string>
     <string name="info_favourite_sort_title">收藏优先</string>
     <string name="info_favourite_sort_body">在“排序方式”中选择“收藏优先，然后 A–Z”，可将收藏的模块放在置顶模块下方的顶部。</string>
-    <string name="info_favourite_enable_title">启用收藏</string>
     <string name="info_favourite_enable_body">在“模块与重启”中，一键启用所有收藏的模块。</string>
-    <string name="info_favourite_unmark_title">取消标记收藏</string>
     <string name="info_favourite_unmark_body">标记模块时，取消选择你已标记的所有收藏模块。</string>
     <string name="info_ms_update_body">模块有新版本时显示。点按即可安装更新。</string>
     <string name="info_ms_pin_body">将模块保持在列表顶部。再次点按可取消置顶。</string>

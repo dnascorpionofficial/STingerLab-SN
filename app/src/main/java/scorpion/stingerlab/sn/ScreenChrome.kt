@@ -98,7 +98,7 @@ class TitleMarquee(toolbar: Toolbar) {
                 tv.scrollTo(0, 0)
                 if (range <= 0) return@addOnLayoutChangeListener
                 anim = ValueAnimator.ofInt(0, range).apply {
-                    duration = (range * 1000L / (24 * tv.resources.displayMetrics.density)).toLong().coerceAtLeast(2000L)
+                    duration = (range * 1000L / (24 * tv.resources.density)).toLong().coerceAtLeast(2000L)
                     startDelay = 1200L
                     interpolator = LinearInterpolator()
                     repeatMode = ValueAnimator.REVERSE

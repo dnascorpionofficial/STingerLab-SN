@@ -22,10 +22,7 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
@@ -34,6 +31,7 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.FileSystemService
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
 import scorpion.stingerlab.sn.reapplyTheme
@@ -135,15 +133,10 @@ class InstallActivity : AppCompatActivity() {
         begin()
     }
 
-
     private fun setupViews() {
         binding = ActivityInstallBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.updatePadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        binding.root.fitSystemBars(top = true, bottom = true)
         binding.btnClose.setOnClickListener { finish() }
         binding.btnCopy.setOnClickListener { copyLog() }
         binding.btnAbort.setOnClickListener { requestAbort() }

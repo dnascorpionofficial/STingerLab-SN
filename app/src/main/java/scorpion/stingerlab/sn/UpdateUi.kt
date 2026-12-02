@@ -15,12 +15,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 fun AppCompatActivity.showUpdateDialog(update: UpdateChecker.Update) {
-    val density = resources.displayMetrics.density
     val maxHeight = (resources.displayMetrics.heightPixels * 0.5).toInt()
     val web = changelogWebView(this, maxHeight, true)
     val box = FrameLayout(this).apply {
-        val pad = (24 * density).toInt()
-        setPadding(pad, (8 * density).toInt(), pad, 0)
+        val pad = resources.dp(24)
+        setPadding(pad, resources.dp(8), pad, 0)
         addView(web)
     }
     web.loadChangelog(update.changelogHtml.ifBlank { TextUtils.htmlEncode(getString(R.string.update_no_changelog)) }, update.title)
@@ -41,7 +40,7 @@ private fun AppCompatActivity.startUpdate(update: UpdateChecker.Update) {
         isIndeterminate = true
         max = 100
     }
-    val pad = (24 * resources.displayMetrics.density).toInt()
+    val pad = resources.dp(24)
     val box = FrameLayout(this).apply {
         setPadding(pad, pad / 2, pad, 0)
         addView(bar)

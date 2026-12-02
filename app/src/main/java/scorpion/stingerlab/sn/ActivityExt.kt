@@ -23,9 +23,8 @@ fun Toolbar.setDrawerButton(drawer: DrawerLayout) {
     setNavigationIcon(R.drawable.ic_menu)
     setNavigationContentDescription(R.string.open_menu)
     children.filterIsInstance<ImageButton>().firstOrNull()?.let { nav ->
-        val d = resources.displayMetrics.density
-        nav.minimumWidth = (48 * d).toInt()
-        nav.setPaddingRelative((8 * d).toInt(), nav.paddingTop, 0, nav.paddingBottom)
+        nav.minimumWidth = resources.dp(48)
+        nav.setPaddingRelative(resources.dp(8), nav.paddingTop, 0, nav.paddingBottom)
     }
     setNavigationOnClickListener { drawer.openDrawer(GravityCompat.START) }
 }

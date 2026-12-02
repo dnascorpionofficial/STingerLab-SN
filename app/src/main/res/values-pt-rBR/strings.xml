@@ -65,7 +65,6 @@
     <string name="navigate_back">Voltar</string>
     <string name="action_undo">Desfazer</string>
     <string name="action_redo">Refazer</string>
-    <string name="action_search">Pesquisar</string>
     <string name="search_hint">Localizar no arquivo</string>
     <string name="search_previous">Correspondência anterior</string>
     <string name="search_next">Próxima correspondência</string>
@@ -101,7 +100,6 @@
     <string name="module_update_available">Atualização disponível</string>
     <string name="module_toggle">Ativar ou desativar o módulo</string>
     <string name="info_title">Informações</string>
-    <string name="info_close">Fechar</string>
     <string name="info_theme_title">Tema</string>
     <string name="info_theme_body">Escolha Escuro, Claro ou Automático. O Automático segue o tema do seu telefone.</string>
     <string name="info_banners_body">Mostra a imagem do banner de cada módulo no topo do seu cartão.</string>
@@ -327,8 +325,6 @@
     <string name="sort_favourite_first">Favoritos primeiro, depois A–Z</string>
     <string name="info_subtitle">Toque em qualquer item para ver o que ele faz</string>
     <string name="info_section_navigation">Navegação</string>
-    <string name="info_section_favourites">Favoritos</string>
-    <string name="info_section_module_settings">Configurações do módulo</string>
     <string name="info_section_marking">Marcação e Modo grade</string>
     <string name="info_tabs_title">Abas inferiores</string>
     <string name="info_tabs_body">Alterne entre seus módulos e a Loja. Dependendo das suas configurações, você também terá as abas WebUI, sem WebUI, Modo grade e Desativados. Deslize para os lados para trocar de aba.</string>
@@ -345,9 +341,7 @@
     <string name="info_favourite_toggle_body">Adicione ou remova um favorito nas Configurações do módulo ou nas ações rápidas do Modo grade.</string>
     <string name="info_favourite_sort_title">Favoritos primeiro</string>
     <string name="info_favourite_sort_body">Escolha Favoritos primeiro, depois A–Z em Ordenar por para levar seus favoritos ao topo, abaixo dos módulos fixados.</string>
-    <string name="info_favourite_enable_title">Ativar favoritos</string>
     <string name="info_favourite_enable_body">Em Módulos e reiniciar, ative todos os seus módulos favoritos com um toque.</string>
-    <string name="info_favourite_unmark_title">Desmarcar favoritos</string>
     <string name="info_favourite_unmark_body">Ao marcar módulos, desmarca todos os favoritos que você marcou.</string>
     <string name="info_ms_update_body">Aparece quando há uma versão mais recente do módulo. Instala a atualização.</string>
     <string name="info_ms_pin_body">Mantém o módulo no topo da lista. Toque novamente para desafixar.</string>

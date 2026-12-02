@@ -318,7 +318,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         binding.appbar.fitSystemBars(top = true)
         binding.list.fitSystemBars()
         binding.storeList.fitSystemBars()
-        binding.gridList.fitSystemBars(extra = (10 * resources.displayMetrics.density).toInt())
+        binding.gridList.fitSystemBars(extra = resources.dp(10))
         binding.drawer.findViewById<View>(R.id.drawer_panel).fitSystemBars(right = false, top = true, bottom = true)
 
         setupMenu(binding.toolbar.menu)
@@ -443,13 +443,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         )
         val dialog = BottomSheetDialog(this)
         val sheet = SheetPowerBinding.inflate(layoutInflater)
-        val density = resources.displayMetrics.density
         options.forEachIndexed { index, option ->
             if (index > 0) {
                 val divider = View(this)
                 divider.layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, (1 * density).toInt()
-                ).apply { marginStart = (76 * density).toInt() }
+                    ViewGroup.LayoutParams.MATCH_PARENT, resources.dp(1)
+                ).apply { marginStart = resources.dp(76) }
                 divider.setBackgroundColor(ContextCompat.getColor(this, R.color.divider))
                 sheet.list.addView(divider)
             }
@@ -500,9 +499,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             row.check
         }
         if (boxes.size > MAX_VISIBLE_MODULES) {
-            val dp = resources.displayMetrics.density
-            val visibleHeight = ((MODULE_ROW_HEIGHT_DP * MAX_VISIBLE_MODULES + (MAX_VISIBLE_MODULES - 1)) * dp).toInt()
-            sheet.listScroll.layoutParams.height = visibleHeight
+            sheet.listScroll.layoutParams.height = resources.dp(MODULE_ROW_HEIGHT_DP * MAX_VISIBLE_MODULES + MAX_VISIBLE_MODULES - 1)
         }
         val favouriteIndices = mods.indices.filter { mods[it].id in favouriteIds }
         fun updateButtons() {
@@ -520,7 +517,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
                     .setTitle(R.string.modules_unchanged)
                     .setMessage(R.string.modules_unchanged_message)
-                    .setPositiveButton(R.string.info_close, null)
+                    .setPositiveButton(R.string.close, null)
                     .showBlurred(this)
                 return@setOnClickListener
             }
@@ -1112,7 +1109,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         sheet.preview.clipToOutline = true
         sheet.preview.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, 16 * resources.displayMetrics.density)
+                outline.setRoundRect(0, 0, view.width, view.height, 16 * resources.density)
             }
         }
         sheet.previewName.text = item.name
@@ -1399,7 +1396,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val halo = if (ink == BANNER_INK_LIGHT) Color.BLACK else Color.WHITE
             val busy = blend && scrim < BUSY_SCRIM
             val text = ink ?: normalText
-            val d = resources.displayMetrics.density
+            val d = resources.density
             holder.texts.forEach {
                 it.setTextColor(if (it === holder.binding.name) ink ?: strongText else text)
                 if (busy) it.setShadowLayer(4 * d, 0f, d, ColorUtils.setAlphaComponent(halo, 0xE6))
@@ -1468,13 +1465,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
             }
             val isMarked = id in marked
-            val density = resources.displayMetrics.density
             holder.binding.mark.isVisible = isMarked
             holder.binding.favourite.isVisible = id in favourites
             holder.binding.root.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
             )
-            holder.binding.root.strokeWidth = ((if (isMarked) 2 else 1) * density).toInt()
+            holder.binding.root.strokeWidth = resources.dp(if (isMarked) 2 else 1)
             holder.binding.root.setOnClickListener {
                 if (marked.isNotEmpty()) toggleMark(id) else openDetails(id)
             }
@@ -1500,7 +1496,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val item = moduleList[position]
             val b = holder.binding
             val isMarked = item.id in marked
-            val density = resources.displayMetrics.density
             b.name.text = item.name
             b.name.setTextColor(
                 when {
@@ -1517,7 +1512,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             b.card.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
             )
-            b.card.strokeWidth = ((if (isMarked) 2 else 1) * density).toInt()
+            b.card.strokeWidth = resources.dp(if (isMarked) 2 else 1)
             b.card.setOnClickListener {
                 if (marked.isNotEmpty()) toggleMark(item.id) else showGridActions(item)
             }
@@ -1799,7 +1794,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         swap()
         activeContent.apply {
-            translationX = -24 * resources.displayMetrics.density * direction
+            translationX = -24 * resources.density * direction
             alpha = 0f
             postOnAnimation { animate().translationX(0f).alpha(1f).setDuration(180).withLayer().start() }
         }
@@ -1870,12 +1865,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             listOf(binding.fabRow, binding.storeEmpty),
             listOf(binding.fabInstall)
         ) {
-            val d = resources.displayMetrics.density
             when {
                 storeShown -> 0
-                marked.isNotEmpty() -> (60 * d).toInt()
+                marked.isNotEmpty() -> resources.dp(60)
                 binding.bottomNav.isVisible && activeMode != TabMode.DISABLED ->
-                    (maxOf(binding.fabInstall.height, (44 * d).toInt()) + 16 * d - binding.bottomNav.headroom).toInt().coerceAtLeast(0)
+                    (maxOf(binding.fabInstall.height, resources.dp(44)) + 16 * resources.density - binding.bottomNav.headroom).toInt().coerceAtLeast(0)
                 else -> 0
             }
         }

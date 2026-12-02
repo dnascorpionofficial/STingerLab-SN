@@ -65,7 +65,6 @@
     <string name="navigate_back">Back</string>
     <string name="action_undo">Undo</string>
     <string name="action_redo">Redo</string>
-    <string name="action_search">Search</string>
     <string name="search_hint">Find in file</string>
     <string name="search_previous">Previous match</string>
     <string name="search_next">Next match</string>
@@ -101,7 +100,6 @@
     <string name="module_update_available">Update available</string>
     <string name="module_toggle">Enable or disable module</string>
     <string name="info_title">Information</string>
-    <string name="info_close">Close</string>
     <string name="info_theme_title">Theme</string>
     <string name="info_theme_body">Choose Dark, Light or Auto. Auto follows your phone\'s theme.</string>
     <string name="info_banners_body">Show each module\'s banner image at the top of its card.</string>
@@ -339,8 +337,6 @@
 
     <string name="info_subtitle">Tap any item to see what it does</string>
     <string name="info_section_navigation">Getting around</string>
-    <string name="info_section_favourites">Favourites</string>
-    <string name="info_section_module_settings">Module settings</string>
     <string name="info_section_marking">Marking and Grid Mode</string>
     <string name="info_tabs_title">Bottom tabs</string>
     <string name="info_tabs_body">Switch between your modules and the Store. Depending on your settings you also get WebUI, Non-WebUI, Grid Mode and Disabled tabs. Swipe sideways to move between tabs.</string>
@@ -357,9 +353,7 @@
     <string name="info_favourite_toggle_body">Add or remove a favourite from Module settings, or from the quick actions in Grid Mode.</string>
     <string name="info_favourite_sort_title">Favourites first</string>
     <string name="info_favourite_sort_body">Choose Favourite first then A\u2013Z in Sort by to bring your favourites to the top, under pinned modules.</string>
-    <string name="info_favourite_enable_title">Enable favourites</string>
     <string name="info_favourite_enable_body">In Modules and reboot, turn all your favourite modules on with one tap.</string>
-    <string name="info_favourite_unmark_title">Unmark Favourites</string>
     <string name="info_favourite_unmark_body">While marking modules, deselect every favourite you have marked.</string>
     <string name="info_ms_update_body">Shown when a newer version of the module is available. Installs the update.</string>
     <string name="info_ms_pin_body">Keeps the module at the top of the list. Tap again to unpin.</string>

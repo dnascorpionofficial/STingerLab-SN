@@ -33,7 +33,7 @@ fun Context.showMessage(
     App.handler.post {
         if (activity.isFinishing || activity.isDestroyed) return@post
         val root = anchor ?: activity.findViewById(android.R.id.content)
-        val density = resources.displayMetrics.density
+        val density = resources.density
         val accent = activity.getColor(type.color)
         val surface = MaterialColors.getColor(root, M.attr.colorSurface)
         val chip = LayerDrawable(
@@ -45,9 +45,9 @@ fun Context.showMessage(
                 AppCompatResources.getDrawable(activity, type.icon)!!.mutate().apply { setTint(surface) }
             )
         ).apply {
-            val inset = (7 * density).toInt()
+            val inset = resources.dp(7)
             setLayerInset(1, inset, inset, inset, inset)
-            setBounds(0, 0, (32 * density).toInt(), (32 * density).toInt())
+            setBounds(0, 0, resources.dp(32), resources.dp(32))
         }
         Snackbar.make(root, text, Snackbar.LENGTH_LONG).apply {
             view.backgroundTintList = null
@@ -59,7 +59,7 @@ fun Context.showMessage(
             setActionTextColor(accent)
             view.findViewById<TextView>(M.id.snackbar_text).apply {
                 maxLines = 4
-                compoundDrawablePadding = (12 * density).toInt()
+                compoundDrawablePadding = resources.dp(12)
                 setCompoundDrawablesRelative(chip, null, null, null)
             }
             action?.let { (label, click) -> setAction(label) { click() } }

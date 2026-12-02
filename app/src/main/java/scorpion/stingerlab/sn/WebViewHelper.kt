@@ -43,7 +43,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 
-
 private const val WEB_DOMAIN = "mui.kernelsu.org"
 private const val KSU_SCHEME = "ksu"
 private const val ICON_HOST = "icon"
@@ -230,9 +229,11 @@ fun WebUIActivity.prepareWebView(state: WebUIState): Boolean {
     return true
 }
 
+private fun Context.readAsset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
+
 private suspend fun WebView.swapStyles(paths: List<String>): Boolean =
     suspendCancellableCoroutine { cont ->
-        val script = context.assets.open("livereload_css.js").bufferedReader().use { it.readText() }
+        val script = context.readAsset("livereload_css.js")
             .replace("PATHS_JSON", JSONArray(paths).toString())
         evaluateJavascript(script) { result -> if (cont.isActive) cont.resume(result == "true") }
     }
@@ -277,7 +278,7 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
 
     val erudaParts = HashMap<String, String>()
     fun erudaJs(name: String) = erudaParts.getOrPut(name) {
-        assets.open("eruda/$name.js").bufferedReader().use { it.readText() }
+        readAsset("eruda/$name.js")
     }
     fun erudaSetupJs(center: Boolean, dark: Boolean) = """
         eruda.init();
@@ -299,11 +300,11 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
         ${erudaJs("editor")}
     """
     val downloadSource by lazy {
-        assets.open("download.js").bufferedReader().use { it.readText() }
+        readAsset("download.js")
             .replace("__WEB_DOMAIN__", WEB_DOMAIN)
             .replace("__DOMAIN__", domain)
     }
-    val erudaSource by lazy { assets.open("eruda.min.js").bufferedReader().use { it.readText() } }
+    val erudaSource by lazy { readAsset("eruda.min.js") }
     fun erudaBootJs(center: Boolean, dark: Boolean) = """
         if (!window.__erudaInit) {
         try {

@@ -11,10 +11,9 @@ import androidx.core.view.WindowInsetsCompat
 @SuppressLint("SetJavaScriptEnabled")
 fun WebUIActivity.setupWebUIScreen(state: WebUIState, container: FrameLayout) {
     container.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-    
     state.webView = WebView(this).apply {
         setBackgroundColor(Color.TRANSPARENT)
-        val density = resources.displayMetrics.density
+        val density = resources.density
 
         ViewCompat.setOnApplyWindowInsetsListener(container) { view, windowInsets ->
             val inset = windowInsets.getInsets(

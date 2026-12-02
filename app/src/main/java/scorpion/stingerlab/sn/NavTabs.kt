@@ -62,14 +62,13 @@ fun LiftedNavBar.setNavTabs(tabs: List<NavTab>, prefs: SharedPreferences, select
 }
 
 fun View.floatOverSystemBars() {
-    val d = resources.displayMetrics.density
     ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
         val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
         val lp = v.layoutParams as ViewGroup.MarginLayoutParams
-        val l = b.left + (16 * d).toInt()
+        val l = b.left + resources.dp(16)
         val t = 0
-        val r = b.right + (16 * d).toInt()
-        val bt = b.bottom + (10 * d).toInt()
+        val r = b.right + resources.dp(16)
+        val bt = b.bottom + resources.dp(10)
         if (lp.leftMargin != l || lp.topMargin != t || lp.rightMargin != r || lp.bottomMargin != bt) {
             lp.setMargins(l, t, r, bt)
             v.layoutParams = lp
@@ -110,7 +109,7 @@ fun LiftedNavBar.attachContent(
             touching.forEach {
                 val params = it.layoutParams as ViewGroup.MarginLayoutParams
                 val base = (it.getTag(R.id.nav_reserve_base) as? Int) ?: params.bottomMargin.also { b -> it.setTag(R.id.nav_reserve_base, b) }
-                params.bottomMargin = base + total - headroom + (8 * resources.displayMetrics.density).toInt()
+                params.bottomMargin = base + total - headroom + resources.dp(8)
                 it.layoutParams = params
             }
         }
@@ -131,7 +130,7 @@ class TabSwipe(
     private val enabled: () -> Boolean,
     private val onSwipe: (direction: Int) -> Unit,
 ) {
-    private val density = activity.resources.displayMetrics.density
+    private val density = activity.resources.density
     private val config = ViewConfiguration.get(activity)
     private var velocity: VelocityTracker? = null
     private var downX = 0f

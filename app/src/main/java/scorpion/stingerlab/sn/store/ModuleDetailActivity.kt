@@ -13,10 +13,7 @@ import android.view.ViewOutlineProvider
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
@@ -26,6 +23,8 @@ import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.ModuleUpdateChecker
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.fitSystemBars
+import scorpion.stingerlab.sn.setBackButton
 import scorpion.stingerlab.sn.changelogWebView
 import scorpion.stingerlab.sn.databinding.ActivityModuleDetailBinding
 import scorpion.stingerlab.sn.databinding.ItemDetailPackageBinding
@@ -68,11 +67,7 @@ class ModuleDetailActivity : AppCompatActivity() {
         id = moduleId
         binding = ActivityModuleDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.updatePadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        binding.root.fitSystemBars(top = true, bottom = true)
         binding.icon.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setOval(0, 0, view.width, view.height)
@@ -80,9 +75,7 @@ class ModuleDetailActivity : AppCompatActivity() {
         }
         binding.icon.clipToOutline = true
         binding.toolbar.title = getString(R.string.module_details)
-        binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
-        binding.toolbar.setNavigationContentDescription(R.string.navigate_back)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setBackButton(this)
 
         store = try {
             intent.getStringExtra(EXTRA_STORE)?.let { RepoParser.module(JSONObject(it), "", "") }

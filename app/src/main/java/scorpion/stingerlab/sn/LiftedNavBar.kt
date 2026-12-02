@@ -25,7 +25,7 @@ import kotlin.math.hypot
 
 class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
-    private val density = resources.displayMetrics.density
+    private val density = resources.density
     private val fontScale = resources.configuration.fontScale.coerceAtMost(1.15f)
 
     var showLabels = true

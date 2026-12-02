@@ -129,9 +129,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         }
 
         binding.toolbar.title = fileName
-        binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
-        binding.toolbar.setNavigationContentDescription(R.string.navigate_back)
-        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.toolbar.setBackButton(this)
         binding.toolbar.inflateMenu(R.menu.editor_menu)
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {

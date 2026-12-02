@@ -30,7 +30,6 @@ import kotlinx.coroutines.launch
 import scorpion.stingerlab.sn.store.PendingReboot
 
 class WebUIActivity : ComponentActivity(), FileSystemService.Listener {
-    
     private val webUIState = WebUIState()
     private var exitDialog: AlertDialog? = null
     private val backCallback = object : OnBackPressedCallback(true) {

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.RenderEffect
 import android.graphics.Shader
@@ -18,6 +19,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
 import java.util.WeakHashMap
 import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
+
+val Resources.density: Float get() = displayMetrics.density
+
+fun Resources.dp(value: Int): Int = (value * density).toInt()
 
 object ShEnv {
     val EXPORT: String
@@ -52,7 +57,7 @@ fun Dialog.showBlurred(
     window?.setDimAmount(0f)
     val token = Any()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val radius = 16f * owner.resources.displayMetrics.density
+        val radius = 16f * owner.resources.density
         val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
         targets.forEach { blurOwner[it] = token; it.setRenderEffect(blur) }
         setOnDismissListener {

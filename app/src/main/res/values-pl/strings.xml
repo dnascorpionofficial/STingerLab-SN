@@ -65,7 +65,6 @@
   <string name="navigate_back">Wstecz</string>
   <string name="action_undo">Cofnij</string>
   <string name="action_redo">Ponów</string>
-  <string name="action_search">Szukaj</string>
   <string name="search_hint">Szukaj w pliku</string>
   <string name="search_previous">Poprzednie dopasowanie</string>
   <string name="search_next">Następne dopasowanie</string>
@@ -101,7 +100,6 @@
   <string name="module_update_available">Dostępna aktualizacja</string>
   <string name="module_toggle">Włącz lub wyłącz moduł</string>
   <string name="info_title">Informacje</string>
-  <string name="info_close">Zamknij</string>
   <string name="info_theme_title">Motyw</string>
   <string name="info_theme_body">Wybierz Ciemny, Jasny lub Auto. Auto korzysta z motywu telefonu.</string>
   <string name="info_banners_body">Pokazuje baner każdego modułu u góry jego karty.</string>
@@ -327,8 +325,6 @@
     <string name="sort_favourite_first">Ulubione najpierw, potem A–Z</string>
     <string name="info_subtitle">Dotknij dowolnego elementu, aby zobaczyć, do czego służy</string>
     <string name="info_section_navigation">Poruszanie się po aplikacji</string>
-    <string name="info_section_favourites">Ulubione</string>
-    <string name="info_section_module_settings">Ustawienia modułu</string>
     <string name="info_section_marking">Zaznaczanie i Tryb siatki</string>
     <string name="info_tabs_title">Dolne zakładki</string>
     <string name="info_tabs_body">Przełączaj się między modułami a Sklepem. W zależności od ustawień dostępne są też zakładki WebUI, bez WebUI, Tryb siatki i Wyłączone. Przesuń palcem w bok, aby zmienić zakładkę.</string>
@@ -345,9 +341,7 @@
     <string name="info_favourite_toggle_body">Dodaj lub usuń ulubiony w Ustawieniach modułu albo w szybkich akcjach w Trybie siatki.</string>
     <string name="info_favourite_sort_title">Ulubione najpierw</string>
     <string name="info_favourite_sort_body">Wybierz „Ulubione najpierw, potem A–Z” w opcji Sortuj według, aby ulubione trafiły na górę, pod przypięte moduły.</string>
-    <string name="info_favourite_enable_title">Włącz ulubione</string>
     <string name="info_favourite_enable_body">W oknie Moduły i restart włącz wszystkie ulubione moduły jednym dotknięciem.</string>
-    <string name="info_favourite_unmark_title">Odznacz ulubione</string>
     <string name="info_favourite_unmark_body">Podczas zaznaczania modułów odznacza wszystkie zaznaczone ulubione.</string>
     <string name="info_ms_update_body">Widoczne, gdy dostępna jest nowsza wersja modułu. Instaluje aktualizację.</string>
     <string name="info_ms_pin_body">Utrzymuje moduł na górze listy. Dotknij ponownie, aby odpiąć.</string>
