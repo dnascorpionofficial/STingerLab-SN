@@ -36,11 +36,11 @@ banner=banner.png
 MODID="test_module"
 MODNAME="Black Sheep"
 
-if [ -n "$STINGERLAB_WEBUI" ]; then
-  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
-  exit 0
-fi
+WEBUI="${STINGERLAB_WEBUI:-scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity}"
+am start -n "$WEBUI" -e id "$MODID" -e name "$MODNAME" 2>&1 | grep -q Error || exit 0
 ```
+
+W STingerLab-SN komponent pochodzi z `STINGERLAB_WEBUI`. W innych miejscach używana jest zainstalowana aplikacja, a jeśli nie jest zainstalowana, skrypt po prostu działa dalej.
 
 - Alternatywy dla `-e id`: `-e modid`, `-e module_id`, `-e MOD_ID`, `-e moduleId`
 - Alternatywy dla `-e name`: `-e modname`, `-e module_name`, `-e MOD_NAME`, `-e moduleName`

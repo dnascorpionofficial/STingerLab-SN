@@ -36,11 +36,11 @@ banner=banner.png
 MODID="test_module"
 MODNAME="Black Sheep"
 
-if [ -n "$STINGERLAB_WEBUI" ]; then
-  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
-  exit 0
-fi
+WEBUI="${STINGERLAB_WEBUI:-scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity}"
+am start -n "$WEBUI" -e id "$MODID" -e name "$MODNAME" 2>&1 | grep -q Error || exit 0
 ```
+
+在 STingerLab-SN 内，组件取自 `STINGERLAB_WEBUI`。在其他环境中则回退到已安装的应用；如果未安装该应用，脚本将直接继续执行。
 
 - `-e id` 的替代写法：`-e modid`、`-e module_id`、`-e MOD_ID`、`-e moduleId`
 - `-e name` 的替代写法：`-e modname`、`-e module_name`、`-e MOD_NAME`、`-e moduleName`

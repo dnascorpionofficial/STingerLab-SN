@@ -36,11 +36,11 @@ banner=banner.png
 MODID="test_module"
 MODNAME="Black Sheep"
 
-if [ -n "$STINGERLAB_WEBUI" ]; then
-  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
-  exit 0
-fi
+WEBUI="${STINGERLAB_WEBUI:-scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity}"
+am start -n "$WEBUI" -e id "$MODID" -e name "$MODNAME" 2>&1 | grep -q Error || exit 0
 ```
+
+داخل STingerLab-SN يأتي المكوّن من `STINGERLAB_WEBUI`. ومن أي مكان آخر يعود إلى التطبيق المثبّت، وإذا لم يكن التطبيق مثبّتًا يتابع السكربت عمله ببساطة.
 
 - بدائل `-e id`: ‏`-e modid`، ‏`-e module_id`، ‏`-e MOD_ID`، ‏`-e moduleId`
 - بدائل `-e name`: ‏`-e modname`، ‏`-e module_name`، ‏`-e MOD_NAME`، ‏`-e moduleName`

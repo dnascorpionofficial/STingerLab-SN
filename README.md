@@ -36,11 +36,11 @@ banner=banner.png
 MODID="test_module"
 MODNAME="Black Sheep"
 
-if [ -n "$STINGERLAB_WEBUI" ]; then
-  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
-  exit 0
-fi
+WEBUI="${STINGERLAB_WEBUI:-scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity}"
+am start -n "$WEBUI" -e id "$MODID" -e name "$MODNAME" 2>&1 | grep -q Error || exit 0
 ```
+
+Inside STingerLab-SN the component comes from `STINGERLAB_WEBUI`. From anywhere else it falls back to the installed app, and if the app isn't installed the script simply continues.
 
 - Alternatives to `-e id`: `-e modid`, `-e module_id`, `-e MOD_ID`, `-e moduleId`
 - Alternatives to `-e name`: `-e modname`, `-e module_name`, `-e MOD_NAME`, `-e moduleName`

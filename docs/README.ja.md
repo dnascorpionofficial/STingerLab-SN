@@ -36,11 +36,11 @@ banner=banner.png
 MODID="test_module"
 MODNAME="Black Sheep"
 
-if [ -n "$STINGERLAB_WEBUI" ]; then
-  am start -n "$STINGERLAB_WEBUI" -e id "$MODID" -e name "$MODNAME" >/dev/null 2>&1
-  exit 0
-fi
+WEBUI="${STINGERLAB_WEBUI:-scorpion.stingerlab.sn/scorpion.stingerlab.sn.WebUIActivity}"
+am start -n "$WEBUI" -e id "$MODID" -e name "$MODNAME" 2>&1 | grep -q Error || exit 0
 ```
+
+STingerLab-SN 内ではコンポーネントは `STINGERLAB_WEBUI` から取得されます。それ以外の環境ではインストール済みのアプリにフォールバックし、アプリがインストールされていない場合はスクリプトがそのまま続行されます。
 
 - `-e id` の代わりに使えるもの: `-e modid`、`-e module_id`、`-e MOD_ID`、`-e moduleId`
 - `-e name` の代わりに使えるもの: `-e modname`、`-e module_name`、`-e MOD_NAME`、`-e moduleName`
