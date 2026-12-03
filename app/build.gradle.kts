@@ -61,7 +61,7 @@ val buildSuffix = versionInfo.second
 
 android {
     namespace = "scorpion.stingerlab.sn"
-    compileSdk = 36
+    compileSdk = 37
 
     signingConfigs {
         if (keystoreProperties != null) {
@@ -138,7 +138,6 @@ android {
             )
         }
     }
-    compileSdkMinor = 1
     buildToolsVersion = "36.1.0"
 }
 
