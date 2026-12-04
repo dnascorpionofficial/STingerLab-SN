@@ -84,3 +84,22 @@ python3 scripts/language_extension.py
 ```
 
 CI 会运行 `--check --warn-only`，将问题作为警告报告，而不会导致构建失败。
+
+## 官方构建
+
+所有官方发布版本都使用同一密钥签名。请只从[发布页面](https://github.com/dnascorpionofficial/STingerLab-SN/releases)下载。
+
+**签名密钥 (SHA-256)**
+
+```
+6540005f89815bca5e410e18be70a90ca5b5fcfc60328c24fcae1495e8fa2af6
+```
+
+<details>
+<summary><b>如何验证 APK</b></summary>
+
+1. 运行 `apksigner verify --print-certs "/path/to/app.apk"`。
+2. 将 `certificate SHA-256 digest` 行与上面的签名密钥进行比较。
+3. 如果不一致，则不是官方构建。
+
+</details>

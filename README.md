@@ -84,3 +84,22 @@ python3 scripts/language_extension.py
 ```
 
 CI runs `--check --warn-only`, which reports problems as warnings without failing the build.
+
+## Official builds
+
+Every official release is signed with the same key. Get releases only from the [Releases page](https://github.com/dnascorpionofficial/STingerLab-SN/releases).
+
+**Signing key (SHA-256)**
+
+```
+6540005f89815bca5e410e18be70a90ca5b5fcfc60328c24fcae1495e8fa2af6
+```
+
+<details>
+<summary><b>How to verify an APK</b></summary>
+
+1. Run `apksigner verify --print-certs "/path/to/app.apk"`.
+2. Compare the `certificate SHA-256 digest` line with the signing key above.
+3. If it does not match, it is not an official build.
+
+</details>

@@ -84,3 +84,22 @@ python3 scripts/language_extension.py
 ```
 
 CI uruchamia `--check --warn-only`, co zgłasza problemy jako ostrzeżenia bez przerywania kompilacji.
+
+## Oficjalne wersje
+
+Każde oficjalne wydanie jest podpisane tym samym kluczem. Pobieraj wydania wyłącznie ze [strony wydań](https://github.com/dnascorpionofficial/STingerLab-SN/releases).
+
+**Klucz podpisu (SHA-256)**
+
+```
+6540005f89815bca5e410e18be70a90ca5b5fcfc60328c24fcae1495e8fa2af6
+```
+
+<details>
+<summary><b>Jak zweryfikować plik APK</b></summary>
+
+1. Uruchom `apksigner verify --print-certs "/path/to/app.apk"`.
+2. Porównaj wiersz `certificate SHA-256 digest` z kluczem podpisu powyżej.
+3. Jeśli się nie zgadza, to nie jest oficjalna wersja.
+
+</details>

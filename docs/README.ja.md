@@ -84,3 +84,22 @@ python3 scripts/language_extension.py
 ```
 
 CI は `--check --warn-only` を実行し、問題をビルドを失敗させずに警告として報告します。
+
+## 公式ビルド
+
+公式リリースはすべて同じ鍵で署名されています。リリースは[リリースページ](https://github.com/dnascorpionofficial/STingerLab-SN/releases)からのみ入手してください。
+
+**署名鍵 (SHA-256)**
+
+```
+6540005f89815bca5e410e18be70a90ca5b5fcfc60328c24fcae1495e8fa2af6
+```
+
+<details>
+<summary><b>APK の確認方法</b></summary>
+
+1. `apksigner verify --print-certs "/path/to/app.apk"` を実行します。
+2. `certificate SHA-256 digest` の行を上の署名鍵と比較します。
+3. 一致しない場合、公式ビルドではありません。
+
+</details>
