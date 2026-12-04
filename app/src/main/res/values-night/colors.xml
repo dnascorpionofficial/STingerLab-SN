@@ -15,6 +15,7 @@
     <color name="bg">#000000</color>
     <color name="card">#000000</color>
     <color name="card_stroke">#2A2A2A</color>
+    <color name="founder_card">#0F2A1A</color>
     <color name="menu_bg">#1C1C1C</color>
     <color name="text">#F2F2F2</color>
     <color name="text_secondary">#C8C8C8</color>

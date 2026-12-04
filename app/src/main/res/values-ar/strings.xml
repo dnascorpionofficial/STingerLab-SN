@@ -357,4 +357,9 @@
     <string name="info_marked_actions_body">اضغط على زر «المحدد» لتعطيل الإضافات المحددة أو تفعيلها أو إزالتها معًا، أو لإلغاء التحديد.</string>
     <string name="info_grid_tile_title">مربعات الشبكة</string>
     <string name="info_grid_tile_body">اضغط على مربع للإجراءات السريعة: فتح WebUI، أو تشغيل الإجراء، أو فتح التفاصيل، أو التثبيت في الأعلى، أو الإضافة إلى المفضلة، أو التحديد.</string>
+    <string name="contributors_title">المساهمون</string>
+    <string name="contributors_source">الكود المصدري لـ STingerLab-SN</string>
+    <string name="contributors_founder">المؤسس</string>
+    <string name="contributor_commits">الإيداعات: %1$d</string>
+    <string name="contributors_load_failed">تعذّر تحميل المساهمين</string>
 </resources>

@@ -358,4 +358,9 @@
     <string name="info_marked_actions_body">Toque no botão Marcados para desativar, ativar ou desinstalar os módulos marcados juntos, ou para limpar as marcações.</string>
     <string name="info_grid_tile_title">Blocos da grade</string>
     <string name="info_grid_tile_body">Toque em um bloco para ações rápidas: abrir a WebUI, executar a ação, abrir detalhes, fixar, favoritar ou marcar.</string>
+    <string name="contributors_title">Colaboradores</string>
+    <string name="contributors_source">Código-fonte do STingerLab-SN</string>
+    <string name="contributors_founder">Fundador</string>
+    <string name="contributor_commits">Commits: %1$d</string>
+    <string name="contributors_load_failed">Não foi possível carregar os colaboradores</string>
 </resources>

@@ -412,6 +412,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 R.id.power -> showPowerSheet()
                 R.id.sort -> showSortSheet()
                 R.id.repos -> store.showRepos()
+                R.id.github -> startActivity(Intent(this, ContributorsActivity::class.java))
                 else -> return@setOnMenuItemClickListener false
             }
             true
@@ -631,7 +632,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val menu = binding.toolbar.menu
         val tools = rootGranted && !updateShown
         if (!tools && !storeShown) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
-        menu.findItem(R.id.update)?.isVisible = updateShown && !storeShown
+        val updateVisible = updateShown && !storeShown
+        menu.findItem(R.id.update)?.isVisible = updateVisible
+        menu.findItem(R.id.github)?.isVisible = !updateVisible
         menu.findItem(R.id.search)?.isVisible = tools || storeShown
         menu.findItem(R.id.sort)?.isVisible = if (storeShown) store.sortable else tools
         menu.findItem(R.id.power)?.isVisible = tools && !storeShown

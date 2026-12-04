@@ -357,4 +357,9 @@
     <string name="info_marked_actions_body">Appuyez sur le bouton Sélectionnés pour désactiver, activer ou désinstaller ensemble les modules sélectionnés, ou pour effacer les sélections.</string>
     <string name="info_grid_tile_title">Tuiles de la grille</string>
     <string name="info_grid_tile_body">Appuyez sur une tuile pour accéder aux actions rapides : ouvrir le WebUI, exécuter l\'action, ouvrir les détails, épingler, ajouter aux favoris ou sélectionner.</string>
+    <string name="contributors_title">Contributeurs</string>
+    <string name="contributors_source">Code source de STingerLab-SN</string>
+    <string name="contributors_founder">Fondateur</string>
+    <string name="contributor_commits">Commits : %1$d</string>
+    <string name="contributors_load_failed">Impossible de charger les contributeurs</string>
 </resources>

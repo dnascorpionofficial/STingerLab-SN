@@ -357,4 +357,9 @@
     <string name="info_marked_actions_body">Dotknij przycisku Zaznaczone, aby wyłączyć, włączyć lub odinstalować zaznaczone moduły razem albo wyczyścić zaznaczenie.</string>
     <string name="info_grid_tile_title">Kafelki siatki</string>
     <string name="info_grid_tile_body">Dotknij kafelka, aby użyć szybkich akcji: otworzyć WebUI, uruchomić akcję, otworzyć szczegóły, przypiąć, dodać do ulubionych lub zaznaczyć.</string>
+    <string name="contributors_title">Współtwórcy</string>
+    <string name="contributors_source">Kod źródłowy STingerLab-SN</string>
+    <string name="contributors_founder">Założyciel</string>
+    <string name="contributor_commits">Commity: %1$d</string>
+    <string name="contributors_load_failed">Nie udało się wczytać współtwórców</string>
 </resources>

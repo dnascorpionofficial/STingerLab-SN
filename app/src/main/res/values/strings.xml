@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">STingerLab-SN</string>
+    <string name="github" translatable="false">GitHub</string>
     <string name="update">Update App</string>
     <string name="update_title">STingerLab-SN Update available</string>
     <string name="update_no_changelog">No changelog</string>
@@ -369,4 +370,9 @@
     <string name="info_marked_actions_body">Tap the Marked button to disable, enable or uninstall the marked modules together, or to clear the marks.</string>
     <string name="info_grid_tile_title">Grid tiles</string>
     <string name="info_grid_tile_body">Tap a tile for quick actions: open the WebUI, run the action, open details, pin, favourite or mark.</string>
+    <string name="contributors_title">Contributors</string>
+    <string name="contributors_source">STingerLab-SN Source Code</string>
+    <string name="contributors_founder">Founder</string>
+    <string name="contributor_commits">Commits: %1$d</string>
+    <string name="contributors_load_failed">Couldn\'t load contributors</string>
 </resources>

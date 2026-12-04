@@ -357,4 +357,9 @@
     <string name="info_marked_actions_body">点按“已标记”按钮，可一起禁用、启用或卸载已标记的模块，或清除标记。</string>
     <string name="info_grid_tile_title">网格磁贴</string>
     <string name="info_grid_tile_body">点按磁贴可使用快捷操作：打开 WebUI、运行操作、打开详情、置顶、收藏或标记。</string>
+    <string name="contributors_title">贡献者</string>
+    <string name="contributors_source">STingerLab-SN 源代码</string>
+    <string name="contributors_founder">创始人</string>
+    <string name="contributor_commits">提交：%1$d</string>
+    <string name="contributors_load_failed">无法加载贡献者</string>
 </resources>

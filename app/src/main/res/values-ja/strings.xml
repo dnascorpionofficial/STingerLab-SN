@@ -357,4 +357,9 @@
     <string name="info_marked_actions_body">「選択中」ボタンをタップすると、選択したモジュールをまとめて無効化・有効化・アンインストールしたり、選択を解除したりできます。</string>
     <string name="info_grid_tile_title">グリッドタイル</string>
     <string name="info_grid_tile_body">タイルをタップするとクイックアクションが使えます: WebUI を開く、アクションを実行、詳細を開く、ピン留め、お気に入り、選択。</string>
+    <string name="contributors_title">コントリビューター</string>
+    <string name="contributors_source">STingerLab-SN ソースコード</string>
+    <string name="contributors_founder">創設者</string>
+    <string name="contributor_commits">コミット: %1$d</string>
+    <string name="contributors_load_failed">コントリビューターを読み込めませんでした</string>
 </resources>
