@@ -18,7 +18,6 @@ import java.io.File
 
 private const val FOUNDER = "dnascorpionofficial"
 private const val UPSTREAM = "$FOUNDER/STingerLab-SN"
-private const val TTL = 6 * 60 * 60 * 1000L
 
 class ContributorsActivity : AppCompatActivity() {
 
@@ -64,16 +63,18 @@ class ContributorsActivity : AppCompatActivity() {
         binding.toolbar.setBackButton(this)
         binding.btnSource.setOnClickListener { openLink("https://github.com/" + BuildConfig.UPDATE_REPO.ifEmpty { UPSTREAM }) }
         binding.info.setText(R.string.loading)
+        val cacheFile = File(cacheDir, "contributors.json")
         App.executor.execute {
-            val list = load()
-            App.handler.post {
-                if (isDestroyed) return@post
-                if (list.isNullOrEmpty()) {
-                    binding.info.setText(R.string.contributors_load_failed)
-                    return@post
-                }
-                binding.info.isVisible = false
-                binding.list.adapter = Adapter(list.sortedBy { !it.founder })
+            val cachedText = cacheFile.takeIf { it.exists() }?.readText()
+            val cached = cachedText?.let { parse(it) }?.takeIf { it.isNotEmpty() }
+            cached?.let { show(binding, it) }
+            val url = RepoStore.DEFAULT_URL.substringBeforeLast('/') + "/contributors/contribution.json"
+            val fresh = runCatching { Http.text(url) }.getOrNull()?.takeIf { it != cachedText }?.let { text ->
+                parse(text)?.takeIf { it.isNotEmpty() }?.also { cacheFile.writeText(text) }
+            }
+            when {
+                fresh != null -> show(binding, fresh)
+                cached == null -> App.handler.post { if (!isDestroyed) binding.info.setText(R.string.contributors_load_failed) }
             }
         }
     }
@@ -85,11 +86,9 @@ class ContributorsActivity : AppCompatActivity() {
         List(array.length()) { array.getJSONObject(it).run { Contributor(getString("login"), getInt("contributions"), optString("icon")) } }
     }.getOrNull()
 
-    private fun load(): List<Contributor>? {
-        val file = File(cacheDir, "contributors.json")
-        if (file.exists() && System.currentTimeMillis() - file.lastModified() < TTL) parse(file.readText())?.let { return it }
-        val url = RepoStore.DEFAULT_URL.substringBeforeLast('/') + "/contributors/contribution.json"
-        runCatching { Http.text(url) }.getOrNull()?.let { text -> parse(text)?.let { file.writeText(text); return it } }
-        return file.takeIf { it.exists() }?.let { parse(it.readText()) }
+    private fun show(binding: ActivityContributorsBinding, list: List<Contributor>) = App.handler.post {
+        if (isDestroyed) return@post
+        binding.info.isVisible = false
+        binding.list.adapter = Adapter(list.sortedBy { !it.founder })
     }
 }
