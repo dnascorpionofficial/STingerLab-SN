@@ -44,7 +44,7 @@ class ZipPickerActivity : AppCompatActivity(), FileSystemService.Listener {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val entry = items[position]
             val b = holder.binding
-            bindFileEntry(entry, b.icon, b.name, b.meta)
+            bindFileEntry(entry, b.icon, b.name, b.meta, showDate = true)
             b.check.isVisible = !entry.directory
             b.check.isChecked = entry.path in selected
             holder.itemView.setOnClickListener {

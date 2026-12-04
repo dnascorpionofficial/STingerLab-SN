@@ -3,6 +3,7 @@ package scorpion.stingerlab.sn
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -17,21 +18,26 @@ import scorpion.stingerlab.sn.databinding.ActivityFileBrowserBinding
 import scorpion.stingerlab.sn.databinding.ItemFileBinding
 import java.io.File
 
-internal class FileEntry(val name: String, val path: String, val directory: Boolean, val size: Long)
+internal class FileEntry(val name: String, val path: String, val directory: Boolean, val size: Long, val modified: Long)
 
 internal fun File.toEntry(): FileEntry {
     val directory = isDirectory
-    return FileEntry(name, path, directory, if (directory) 0L else length())
+    return FileEntry(name, path, directory, if (directory) 0L else length(), lastModified())
 }
 
 internal fun Iterable<FileEntry>.sortedForListing(): List<FileEntry> =
     sortedWith(compareByDescending<FileEntry> { it.directory }.thenBy { it.name.lowercase() })
 
-internal fun bindFileEntry(entry: FileEntry, icon: ImageView, name: TextView, meta: TextView) {
+internal fun bindFileEntry(entry: FileEntry, icon: ImageView, name: TextView, meta: TextView, showDate: Boolean = false) {
     icon.setImageResource(if (entry.directory) R.drawable.ic_folder else R.drawable.ic_file)
     name.text = entry.name
     meta.isVisible = !entry.directory
-    if (!entry.directory) meta.text = Formatter.formatShortFileSize(meta.context, entry.size)
+    if (entry.directory) return
+    val size = Formatter.formatShortFileSize(meta.context, entry.size)
+    meta.text = if (showDate) {
+        val date = DateUtils.formatDateTime(meta.context, entry.modified, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH)
+        "$size · $date"
+    } else size
 }
 
 private class FileAdapter(private val onClick: (FileEntry) -> Unit) : RecyclerView.Adapter<FileAdapter.Holder>() {
