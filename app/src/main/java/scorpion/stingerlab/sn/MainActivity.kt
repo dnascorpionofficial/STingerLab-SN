@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             pushNavCounts()
         }
         titleMarquee = binding.toolbar.setupAppBar(binding.drawer)
-        setRootUi(false)
+        setRootUi(null)
         onBackPressedDispatcher.addCallback(this, storeBack)
         onBackPressedDispatcher.addCallback(this, markBack)
         onBackPressedDispatcher.addCallback(this, searchBack)
@@ -620,7 +620,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private var rootGranted = false
+    private var rootGranted: Boolean? = null
     private var updateShown = false
 
     private fun showUpdate(visible: Boolean) {
@@ -630,11 +630,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun syncToolbar() {
         val menu = binding.toolbar.menu
-        val tools = rootGranted && !updateShown
+        val tools = rootGranted == true && !updateShown
         if (!tools && !storeShown) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
         val updateVisible = updateShown && !storeShown
         menu.findItem(R.id.update)?.isVisible = updateVisible
-        menu.findItem(R.id.github)?.isVisible = !updateVisible
+        menu.findItem(R.id.github)?.isVisible = rootGranted != null && !updateVisible
         menu.findItem(R.id.search)?.isVisible = tools || storeShown
         menu.findItem(R.id.sort)?.isVisible = if (storeShown) store.sortable else tools
         menu.findItem(R.id.power)?.isVisible = tools && !storeShown
@@ -1277,15 +1277,16 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         return IconCompat.createWithAdaptiveBitmap(bmp)
     }
 
-    private fun setRootUi(granted: Boolean) {
+    private fun setRootUi(granted: Boolean?) {
         rootGranted = granted
+        val on = granted == true
         syncToolbar()
-        binding.bottomNav.isVisible = granted
+        binding.bottomNav.isVisible = on
         syncFabs()
         binding.drawer.setDrawerLockMode(
-            if (granted) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+            if (on) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         )
-        if (granted) {
+        if (on) {
             binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
             binding.toolbar.setNavigationContentDescription(R.string.open_menu)
         } else {
