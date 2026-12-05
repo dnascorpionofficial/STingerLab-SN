@@ -2,8 +2,6 @@ package scorpion.stingerlab.sn
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -451,8 +449,7 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
                     }
                     msg == PROMPT_COPY || msg == PROMPT_COPIED -> {
                         if (msg == PROMPT_COPY) {
-                            val clipboard = this@initWebView.getSystemService(ClipboardManager::class.java)
-                            clipboard?.setPrimaryClip(ClipData.newPlainText("text", defaultValue.orEmpty()))
+                            copyText("text", defaultValue.orEmpty())
                         }
                         showMessage("Copied", MessageType.SUCCESS)
                         result?.confirm("")

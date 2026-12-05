@@ -362,4 +362,8 @@
     <string name="contributors_founder">Założyciel</string>
     <string name="contributor_commits">Commity: %1$d</string>
     <string name="contributors_load_failed">Nie udało się wczytać współtwórców</string>
+    <string name="status_title">Stan systemu</string>
+    <string name="status_copy">Kopiuj</string>
+    <string name="status_copied">Skopiowano stan systemu</string>
+    <string name="info_status_screen_body">Pokazuje menedżera roota, środowisko modułów oraz szczegóły urządzenia i jądra. Kopiuj umieszcza cały raport w schowku.</string>
 </resources>

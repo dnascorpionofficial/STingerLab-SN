@@ -594,6 +594,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 tabCount = ::tabCount,
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
+                onStatus = { showSystemStatus(allModules) },
                 onStyle = {
                     store.syncPrefs()
                     refresh()

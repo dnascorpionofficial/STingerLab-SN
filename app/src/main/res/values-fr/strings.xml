@@ -362,4 +362,8 @@
     <string name="contributors_founder">Fondateur</string>
     <string name="contributor_commits">Commits : %1$d</string>
     <string name="contributors_load_failed">Impossible de charger les contributeurs</string>
+    <string name="status_title">État du système</string>
+    <string name="status_copy">Copier</string>
+    <string name="status_copied">État du système copié</string>
+    <string name="info_status_screen_body">Affiche votre gestionnaire root, l\'environnement des modules ainsi que des détails sur l\'appareil et le noyau. Copier place le rapport complet dans le presse-papiers.</string>
 </resources>

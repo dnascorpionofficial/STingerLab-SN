@@ -18,6 +18,7 @@ class DrawerCallbacks(
     val tabCount: () -> Int,
     val onTabsFull: () -> Unit,
     val onInfo: () -> Unit,
+    val onStatus: () -> Unit,
     val onStyle: () -> Unit = {},
     val onVisibility: () -> Unit = {},
     val onNavMode: () -> Unit = {},
@@ -136,6 +137,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         container.addView(group)
     }
+    container.addView(inflater.inflate(R.layout.item_drawer_link, container, false).apply { setOnClickListener { cb.onStatus() } })
     refresh()
 }
 

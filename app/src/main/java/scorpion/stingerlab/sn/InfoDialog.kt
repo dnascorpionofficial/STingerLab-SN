@@ -220,6 +220,7 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.opt_favourite_view, R.string.info_favourite_view_body, R.drawable.ic_star)
     row(R.string.opt_grid_view, R.string.info_grid_view_body, R.drawable.ic_grid)
     row(R.string.opt_disabled_mode, R.string.info_disabled_mode_body, R.drawable.ic_block)
+    row(R.string.status_title, R.string.info_status_screen_body, R.drawable.ic_info)
 
     header(R.string.info_section_cards)
     note(R.string.info_cards_note)

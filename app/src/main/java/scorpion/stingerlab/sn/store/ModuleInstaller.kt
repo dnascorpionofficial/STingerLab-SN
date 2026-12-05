@@ -17,7 +17,7 @@ class ManagerInfo(val type: Manager, val bin: String)
 object ModuleInstaller {
     private const val MODULES_DIR = "/data/adb/modules"
 
-    private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
+    fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
     fun detect(): ManagerInfo? {
         val script = "if [ -x /data/adb/ksud ]; then echo \"ksu /data/adb/ksud\"; " +

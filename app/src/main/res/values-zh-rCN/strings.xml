@@ -362,4 +362,8 @@
     <string name="contributors_founder">创始人</string>
     <string name="contributor_commits">提交：%1$d</string>
     <string name="contributors_load_failed">无法加载贡献者</string>
+    <string name="status_title">系统状态</string>
+    <string name="status_copy">复制</string>
+    <string name="status_copied">已复制系统状态</string>
+    <string name="info_status_screen_body">显示 Root 管理器、模块环境以及设备和内核详情。点击“复制”可将完整报告复制到剪贴板。</string>
 </resources>

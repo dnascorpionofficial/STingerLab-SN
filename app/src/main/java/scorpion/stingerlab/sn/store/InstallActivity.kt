@@ -1,7 +1,5 @@
 package scorpion.stingerlab.sn.store
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -31,6 +29,7 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.FileSystemService
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.copyText
 import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
@@ -646,8 +645,7 @@ class InstallActivity : AppCompatActivity() {
     }
 
     private fun copyLog() {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("log", plainLog.toString()))
+        copyText("log", plainLog)
         showMessage(R.string.log_copied, MessageType.SUCCESS)
     }
 }

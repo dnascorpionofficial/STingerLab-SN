@@ -2,6 +2,8 @@ package scorpion.stingerlab.sn
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Resources
@@ -23,6 +25,10 @@ import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
 val Resources.density: Float get() = displayMetrics.density
 
 fun Resources.dp(value: Int): Int = (value * density).toInt()
+
+fun Context.copyText(label: String, text: CharSequence) {
+    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
+}
 
 object ShEnv {
     val EXPORT: String
