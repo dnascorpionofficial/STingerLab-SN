@@ -6,7 +6,9 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.os.Build
 import android.os.SystemClock
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
@@ -141,6 +143,10 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
                 val item = ItemStatusRowBinding.inflate(layoutInflater, binding.container, false)
                 item.label.text = it.label
                 item.value.text = it.value
+                if (section.numbered) {
+                    item.label.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.1f }
+                    item.value.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.9f }
+                }
                 binding.container.addView(item.root)
             }
         }
