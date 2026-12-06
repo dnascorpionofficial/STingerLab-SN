@@ -26,7 +26,7 @@ import scorpion.stingerlab.sn.store.RepoStore
 
 private class StatusRow(val label: String, val value: String)
 
-private class StatusSection(val title: String, val rows: List<StatusRow>)
+private class StatusSection(val title: String, val rows: List<StatusRow>, val numbered: Boolean = false)
 
 private fun row(label: String, value: String?) = value?.takeIf { it.isNotBlank() }?.let { StatusRow(label, it) }
 
@@ -67,6 +67,9 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
     val sys = shellLines("echo \"\$(getenforce)|\$(getprop ro.boot.slot_suffix)\"").firstOrNull().orEmpty().split('|')
     val uptime = SystemClock.elapsedRealtime()
     val repos = RepoStore.repos()
+    val list = modules.sortedBy { it.name.lowercase() }.mapIndexed { i, m ->
+        StatusRow("${i + 1}", "${m.name} ${if (m.disabled) "\u2718" else "\u2714"}\n" + listOf(m.id, m.versionCode).filter { it.isNotBlank() }.joinToString(" \u00b7 "))
+    }
 
     return listOf(
         StatusSection(
@@ -117,20 +120,15 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
                 row("Repositories", "${repos.count { it.enabled }} of ${repos.size} active"),
             ),
         ),
-    )
+    ) + listOfNotNull(StatusSection("Module list", list, numbered = true).takeIf { list.isNotEmpty() })
 }
 
-private fun statusReport(sections: List<StatusSection>, modules: List<MainActivity.Module>): String {
-    val blocks = sections.map { section ->
-        section.title + "\n" + section.rows.joinToString("\n") { "${it.label}: ${it.value}" }
+private fun statusReport(sections: List<StatusSection>): String =
+    sections.joinToString("\n\n") { section ->
+        section.title + "\n" + section.rows.joinToString("\n") {
+            if (section.numbered) "${it.label}. ${it.value.replace("\n", "\n" + " ".repeat(it.label.length + 2))}" else "${it.label}: ${it.value}"
+        }
     }
-    val rows = modules.sortedBy { it.name.lowercase() }.mapIndexed { i, m ->
-        val n = "${i + 1}. "
-        "$n${m.name} ${if (m.disabled) "\u2718" else "\u2714"}\n" + " ".repeat(n.length) +
-            listOf(m.id, m.versionCode).filter { it.isNotBlank() }.joinToString(" \u00b7 ")
-    }
-    return (if (rows.isEmpty()) blocks else blocks + listOf("Module list", rows.joinToString("\n"))).joinToString("\n\n")
-}
 
 fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
     lifecycleScope.launch {
@@ -150,7 +148,7 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
             .setView(binding.root)
             .setNegativeButton(R.string.close, null)
             .setPositiveButton(R.string.status_copy) { _, _ ->
-                copyText("system status", statusReport(sections, modules))
+                copyText("system status", statusReport(sections))
                 showMessage(R.string.status_copied, MessageType.SUCCESS)
             }
             .showBlurred(this@showSystemStatus)
