@@ -62,10 +62,7 @@ object InstalledModules {
                 line == "@@REMOVE" -> removing = true
                 line == "@@WEBUI" -> webui = true
                 line.startsWith("@@UPDATED:") -> updated = line.removePrefix("@@UPDATED:").trim().toLongOrNull() ?: 0L
-                else -> {
-                    val i = line.indexOf('=')
-                    if (i > 0) props[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
-                }
+                else -> props.putProp(line)
             }
         }
         flush()

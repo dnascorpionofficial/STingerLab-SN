@@ -11,12 +11,20 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.drawerlayout.widget.DrawerLayout
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 
 fun ComponentActivity.enableClearEdgeToEdge() {
     enableEdgeToEdge()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         window.isNavigationBarContrastEnforced = false
     }
+}
+
+fun BottomSheetDialog.setExpandedContent(root: View) {
+    setContentView(root)
+    behavior.skipCollapsed = true
+    behavior.state = BottomSheetBehavior.STATE_EXPANDED
 }
 
 fun Toolbar.setDrawerButton(drawer: DrawerLayout) {

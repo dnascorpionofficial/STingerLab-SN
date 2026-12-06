@@ -13,7 +13,6 @@ import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -29,6 +28,7 @@ import scorpion.stingerlab.sn.databinding.ActivityMainBinding
 import scorpion.stingerlab.sn.databinding.ItemRepoBinding
 import scorpion.stingerlab.sn.databinding.ItemStoreModuleBinding
 import scorpion.stingerlab.sn.databinding.SheetReposBinding
+import scorpion.stingerlab.sn.setExpandedContent
 import scorpion.stingerlab.sn.showMessage
 
 private const val KEY_STORE_SORT = "store_sort"
@@ -335,9 +335,7 @@ class StoreScreen(
                 load()
             }
         }
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.setExpandedContent(sheet.root)
         dialog.show()
     }
 

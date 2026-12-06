@@ -14,6 +14,11 @@ enum class Manager(val label: String) {
 
 class ManagerInfo(val type: Manager, val bin: String)
 
+internal fun MutableMap<String, String>.putProp(line: String) {
+    val i = line.indexOf('=')
+    if (i > 0) put(line.substring(0, i).trim().lowercase(), line.substring(i + 1).trim())
+}
+
 object ModuleInstaller {
     private const val MODULES_DIR = "/data/adb/modules"
 
@@ -61,10 +66,7 @@ object ModuleInstaller {
             val entry = z.getEntry("module.prop") ?: return@use null
             val props = HashMap<String, String>()
             z.getInputStream(entry).bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    val i = line.indexOf('=')
-                    if (i > 0) props[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
-                }
+                lines.forEach { props.putProp(it) }
             }
             props
         }

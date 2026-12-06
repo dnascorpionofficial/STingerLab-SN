@@ -6,11 +6,11 @@ import android.os.Build
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import androidx.core.view.isVisible
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.databinding.ItemSheetPackageBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
+import scorpion.stingerlab.sn.setExpandedContent
 
 object AssetPicker {
     private val ABI_TOKENS = mapOf(
@@ -55,9 +55,7 @@ object AssetPicker {
             }
             sheet.actions.addView(row.root)
         }
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.setExpandedContent(sheet.root)
         dialog.show()
     }
 }

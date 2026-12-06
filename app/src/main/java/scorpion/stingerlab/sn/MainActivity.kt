@@ -84,7 +84,6 @@ import scorpion.stingerlab.sn.store.StoreScreen
 import scorpion.stingerlab.sn.store.StorePrefetch
 import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.StoreVersion
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.core.net.toUri
 import androidx.core.content.edit
@@ -422,9 +421,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private fun blurTargets(): List<View> = listOf(binding.swipeRefresh, binding.bottomNav)
 
     private fun showSheet(dialog: BottomSheetDialog, root: View) {
-        dialog.setContentView(root)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.setExpandedContent(root)
         dialog.showBlurred(this, blurTargets())
     }
 
@@ -552,10 +549,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
         updateButtons()
-        dialog.setContentView(sheet.root)
-        dialog.behavior.skipCollapsed = true
+        dialog.setExpandedContent(sheet.root)
         dialog.behavior.isDraggable = false
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.showBlurred(this, blurTargets())
     }
 
@@ -1153,10 +1148,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         sheet.done.setOnClickListener { dialog.dismiss() }
 
-        dialog.setContentView(sheet.root)
+        dialog.setExpandedContent(sheet.root)
         dialog.window?.setDimAmount(0f)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.show()
     }
 
