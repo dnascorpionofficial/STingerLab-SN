@@ -801,9 +801,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun formatSize(kb: Long): String =
-        if (kb >= 1024) String.format(Locale.getDefault(), "%.2f MB", kb / 1024.0) else "$kb KB"
-
     private fun readRemote(fs: FileSystemManager, path: String, max: Long): ByteArray? = try {
         val f = fs.getFile(path)
         if (!f.isFile || f.length() > max) null else f.newInputStream().use { it.readBytes() }

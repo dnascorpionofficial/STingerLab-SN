@@ -87,6 +87,7 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
                 row("Disabled", modules.size - enabled),
                 row("Reboot required", modules.count { it.pendingReboot }),
                 row("Removing", modules.count { it.removing }),
+                row("Total Storage", modules.sumOf { it.sizeKb }.takeIf { it > 0 }?.let(::formatSize)),
             ),
         ),
         StatusSection(
@@ -119,10 +120,17 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
     )
 }
 
-private fun statusReport(sections: List<StatusSection>): String =
-    sections.joinToString("\n\n") { section ->
+private fun statusReport(sections: List<StatusSection>, modules: List<MainActivity.Module>): String {
+    val blocks = sections.map { section ->
         section.title + "\n" + section.rows.joinToString("\n") { "${it.label}: ${it.value}" }
     }
+    val rows = modules.sortedBy { it.name.lowercase() }.mapIndexed { i, m ->
+        val n = "${i + 1}. "
+        "$n${m.name} ${if (m.disabled) "\u2718" else "\u2714"}\n" + " ".repeat(n.length) +
+            listOf(m.id, m.versionCode).filter { it.isNotBlank() }.joinToString(" \u00b7 ")
+    }
+    return (if (rows.isEmpty()) blocks else blocks + listOf("Module list", rows.joinToString("\n"))).joinToString("\n\n")
+}
 
 fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
     lifecycleScope.launch {
@@ -142,7 +150,7 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
             .setView(binding.root)
             .setNegativeButton(R.string.close, null)
             .setPositiveButton(R.string.status_copy) { _, _ ->
-                copyText("system status", statusReport(sections))
+                copyText("system status", statusReport(sections, modules))
                 showMessage(R.string.status_copied, MessageType.SUCCESS)
             }
             .showBlurred(this@showSystemStatus)

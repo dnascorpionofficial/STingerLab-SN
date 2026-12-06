@@ -19,6 +19,7 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
+import java.util.Locale
 import java.util.WeakHashMap
 import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
 
@@ -192,3 +193,6 @@ fun Activity.showConfirmDialog(
     if (blurred) dialog.showBlurred(this) else dialog.show()
     return dialog
 }
+
+fun formatSize(kb: Long): String =
+    if (kb >= 1024) String.format(Locale.getDefault(), "%.2f MB", kb / 1024.0) else "$kb KB"
