@@ -30,6 +30,8 @@ private class StatusSection(val title: String, val rows: List<StatusRow>)
 
 private fun row(label: String, value: String?) = value?.takeIf { it.isNotBlank() }?.let { StatusRow(label, it) }
 
+private fun row(label: String, count: Int) = row(label, count.takeIf { it > 0 }?.toString())
+
 private fun shellLines(command: String): List<String> =
     Shell.cmd(command).exec().out.map { it.trim() }.filter { it.isNotEmpty() }
 
@@ -80,10 +82,11 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
                 row("Zygisk", zygisk.ifEmpty { if (magisk != null && builtInZygisk(magisk)) "Built-in" else "" }),
                 row("Metamodule", meta),
                 row("SUSFS", susfsVersion()),
-                row(
-                    "Installed",
-                    "${modules.size} total \u00b7 $enabled enabled \u00b7 ${modules.size - enabled} disabled \u00b7 ${modules.count { it.pendingReboot }} reboot required \u00b7 ${modules.count { it.removing }} removing",
-                ),
+                row("Installed", modules.size),
+                row("Enabled", enabled),
+                row("Disabled", modules.size - enabled),
+                row("Reboot required", modules.count { it.pendingReboot }),
+                row("Removing", modules.count { it.removing }),
             ),
         ),
         StatusSection(
@@ -104,7 +107,6 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
                 row("Boot slot", sys.getOrNull(1)?.trim()?.removePrefix("_")?.uppercase()),
                 row("Uptime", duration(uptime)),
                 row("Last boot", SimpleDateFormat("d MMM yyyy, HH:mm", Locale.ENGLISH).format(Date(System.currentTimeMillis() - uptime))),
-                row("Safe mode", if (packageManager.isSafeMode) "Yes" else "No"),
             ),
         ),
         StatusSection(
