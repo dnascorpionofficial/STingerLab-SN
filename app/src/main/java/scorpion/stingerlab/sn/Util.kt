@@ -194,5 +194,9 @@ fun Activity.showConfirmDialog(
     return dialog
 }
 
-fun formatSize(kb: Long): String =
-    if (kb >= 1024) String.format(Locale.getDefault(), "%.2f MB", kb / 1024.0) else "$kb KB"
+fun formatSize(kb: Long): String = when {
+    kb >= 1024L * 1024 * 1024 -> String.format(Locale.getDefault(), "%.2f TB", kb / (1024.0 * 1024 * 1024))
+    kb >= 1024 * 1024 -> String.format(Locale.getDefault(), "%.2f GB", kb / (1024.0 * 1024))
+    kb >= 1024 -> String.format(Locale.getDefault(), "%.2f MB", kb / 1024.0)
+    else -> "$kb KB"
+}

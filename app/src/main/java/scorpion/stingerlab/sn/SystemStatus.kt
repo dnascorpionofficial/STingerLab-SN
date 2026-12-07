@@ -5,6 +5,8 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.os.Build
+import android.os.Environment
+import android.os.StatFs
 import android.os.SystemClock
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
@@ -32,7 +34,7 @@ private class StatusSection(val title: String, val rows: List<StatusRow>, val nu
 
 private fun row(label: String, value: String?) = value?.takeIf { it.isNotBlank() }?.let { StatusRow(label, it) }
 
-private fun row(label: String, count: Int) = row(label, count.takeIf { it > 0 }?.toString())
+private fun row(label: String, count: Int) = row(label, count.takeIf { it > 0 }?.let { "$it ${if (it == 1) "Module" else "Modules"}" })
 
 private fun shellLines(command: String): List<String> =
     Shell.cmd(command).exec().out.map { it.trim() }.filter { it.isNotEmpty() }
@@ -92,7 +94,7 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
                 row("Disabled", modules.size - enabled),
                 row("Reboot required", modules.count { it.pendingReboot }),
                 row("Removing", modules.count { it.removing }),
-                row("Total Storage", modules.sumOf { it.sizeKb }.takeIf { it > 0 }?.let(::formatSize)),
+                row("Storage", modules.sumOf { it.sizeKb }.takeIf { it > 0 }?.let { "${formatSize(it)} / ${formatSize(StatFs(Environment.getDataDirectory().path).totalBytes / 1024)}" }),
             ),
         ),
         StatusSection(
