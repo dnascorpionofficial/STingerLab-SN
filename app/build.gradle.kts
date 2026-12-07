@@ -14,21 +14,18 @@ val keystoreProperties = if (keystorePropertiesFile.exists() && keystoreProperti
     }
 } else null
 
-val gitCommitCount = run {
-    val process = Runtime.getRuntime().exec(arrayOf("git", "rev-list", "--count", "HEAD"))
-    process.inputStream.bufferedReader().use { it.readText().trim().toInt() }
-}
-
-fun gitOutput(vararg args: String): String? = try {
-    val process = ProcessBuilder(listOf("git") + args)
-        .directory(rootProject.projectDir)
-        .redirectErrorStream(true)
-        .start()
-    val out = process.inputStream.bufferedReader().use { it.readText() }.trim()
-    if (process.waitFor() == 0) out else null
+fun gitOutput(vararg git: String): String? = try {
+    val output = providers.exec {
+        commandLine(listOf("git") + git)
+        workingDir = rootProject.projectDir
+        isIgnoreExitValue = true
+    }
+    if (output.result.get().exitValue == 0) output.standardOutput.asText.get().trim() else null
 } catch (e: Exception) {
     null
 }
+
+val gitCommitCount = gitOutput("rev-list", "--count", "HEAD")?.toIntOrNull() ?: 1
 
 val commitsPerVersion = 99
 fun versionCycle(count: Int) = (maxOf(count, 1) - 1) / commitsPerVersion
