@@ -4,6 +4,7 @@ import android.content.Context
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -14,6 +15,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,6 +29,15 @@ import scorpion.stingerlab.sn.store.Manager
 import scorpion.stingerlab.sn.store.ManagerInfo
 import scorpion.stingerlab.sn.store.ModuleInstaller
 import scorpion.stingerlab.sn.store.RepoStore
+
+private fun Context.exportStatus(report: String): Boolean {
+    val temp = File(cacheDir, "system-status.txt").apply { writeText(report) }
+    val target = "${ModuleInstaller.DOWNLOAD_DIR}/system-status-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.txt"
+    val saved = ModuleInstaller.copy(temp.path, target)
+    temp.delete()
+    if (saved) MediaScannerConnection.scanFile(this, arrayOf(target), null, null)
+    return saved
+}
 
 private class StatusRow(val label: String, val value: String)
 
@@ -72,7 +83,9 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
     val uptime = SystemClock.elapsedRealtime()
     val repos = RepoStore.repos()
     val list = modules.sortedBy { it.name.lowercase() }.mapIndexed { i, m ->
-        StatusRow("${i + 1}", "${m.name} ${if (m.disabled) "\u2718" else "\u2714"}\n" + listOf(m.id, m.versionCode).filter { it.isNotBlank() }.joinToString(" \u00b7 "))
+        val version = m.version.takeIf { it.isNotBlank() && it != "?" }
+        val code = m.versionCode.takeIf { it.isNotBlank() }
+        StatusRow("${i + 1}", listOfNotNull("${m.name} ${if (m.disabled) "\u2718" else "\u2714"}", m.id.takeIf { it.isNotBlank() }, listOfNotNull(version, code?.let { if (version != null) "($it)" else it }).joinToString(" ").takeIf { it.isNotEmpty() }).joinToString("\n"))
     }
 
     return listOf(
@@ -155,9 +168,11 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
         MaterialAlertDialogBuilder(this@showSystemStatus, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
             .setView(binding.root)
             .setNegativeButton(R.string.close, null)
-            .setPositiveButton(R.string.status_copy) { _, _ ->
-                copyText("system status", statusReport(sections))
-                showMessage(R.string.status_copied, MessageType.SUCCESS)
+            .setPositiveButton(R.string.status_export) { _, _ ->
+                lifecycleScope.launch {
+                    val saved = withContext(Dispatchers.IO) { exportStatus(statusReport(sections)) }
+                    if (saved) showMessage(getString(R.string.status_exported, ModuleInstaller.DOWNLOAD_FOLDER), MessageType.SUCCESS) else showMessage(R.string.file_save_failed, MessageType.ERROR)
+                }
             }
             .showBlurred(this@showSystemStatus)
     }

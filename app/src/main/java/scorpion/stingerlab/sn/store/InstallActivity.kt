@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.provider.OpenableColumns
 import android.text.SpannableString
 import android.text.Spanned
@@ -52,7 +51,6 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
-        private const val FOLDER = "STingerLab-SN"
         private const val CHECK_TIMEOUT_S = 8L
         private const val DOWNLOAD_ATTEMPTS = 2
         private const val RETRY_DELAY_MS = 500L
@@ -219,10 +217,10 @@ class InstallActivity : AppCompatActivity() {
         setStatus(getString(R.string.install_preparing), busy = true)
         if (url != null) {
             val fileName = RepoParser.fileName(url).replace('/', '_').let { if (it.endsWith(".zip", true)) it else "$it.zip" }
-            saved = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "$FOLDER/$fileName").path
+            saved = "${ModuleInstaller.DOWNLOAD_DIR}/$fileName"
             binding.fileCard.isVisible = true
             binding.fileName.text = fileName
-            binding.fileSub.text = "Download/$FOLDER"
+            binding.fileSub.text = ModuleInstaller.DOWNLOAD_FOLDER
         }
         App.executor.execute {
             val zip: File = try {
@@ -328,7 +326,7 @@ class InstallActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         downloaded = zip
         setStatus(getString(R.string.install_downloaded), busy = false)
-        binding.fileSub.text = listOf(Formatter.formatShortFileSize(this, zip.length()), "Download/$FOLDER").joinToString(" \u00b7 ")
+        binding.fileSub.text = listOf(Formatter.formatShortFileSize(this, zip.length()), ModuleInstaller.DOWNLOAD_FOLDER).joinToString(" \u00b7 ")
         binding.btnInstall.isVisible = true
     }
 

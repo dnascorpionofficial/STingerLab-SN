@@ -367,7 +367,7 @@
     <string name="contributor_commits">Commits: %1$d</string>
     <string name="contributors_load_failed">Não foi possível carregar os colaboradores</string>
     <string name="status_title">Status do sistema</string>
-    <string name="status_copy">Copiar</string>
-    <string name="status_copied">Status do sistema copiado</string>
-    <string name="info_status_screen_body">Mostra seu gerenciador de root, o ambiente de módulos e detalhes do dispositivo e do kernel. Copiar coloca o relatório completo na área de transferência.</string>
+    <string name="status_export">Exportar</string>
+    <string name="status_exported">Salvo em %1$s</string>
+    <string name="info_status_screen_body">Mostra seu gerenciador de root, o ambiente de módulos e detalhes do dispositivo e do kernel. Exportar salva o relatório completo em Download/STingerLab-SN.</string>
 </resources>

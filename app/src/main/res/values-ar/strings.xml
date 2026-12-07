@@ -366,7 +366,7 @@
     <string name="contributor_commits">الإيداعات: %1$d</string>
     <string name="contributors_load_failed">تعذّر تحميل المساهمين</string>
     <string name="status_title">حالة النظام</string>
-    <string name="status_copy">نسخ</string>
-    <string name="status_copied">تم نسخ حالة النظام</string>
-    <string name="info_status_screen_body">يعرض مدير الروت وبيئة الوحدات ومعلومات الجهاز والنواة. زر «نسخ» ينسخ التقرير كاملاً إلى الحافظة.</string>
+    <string name="status_export">تصدير</string>
+    <string name="status_exported">تم الحفظ في %1$s</string>
+    <string name="info_status_screen_body">يعرض مدير الروت وبيئة الوحدات ومعلومات الجهاز والنواة. زر «تصدير» يحفظ التقرير كاملاً في Download/STingerLab-SN.</string>
 </resources>

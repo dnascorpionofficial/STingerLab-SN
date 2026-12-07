@@ -21,6 +21,8 @@ internal fun MutableMap<String, String>.putProp(line: String) {
 
 object ModuleInstaller {
     private const val MODULES_DIR = "/data/adb/modules"
+    const val DOWNLOAD_FOLDER = "Download/STingerLab-SN"
+    const val DOWNLOAD_DIR = "/storage/emulated/0/$DOWNLOAD_FOLDER"
 
     fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 

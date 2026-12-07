@@ -366,7 +366,7 @@
     <string name="contributor_commits">コミット: %1$d</string>
     <string name="contributors_load_failed">コントリビューターを読み込めませんでした</string>
     <string name="status_title">システム状態</string>
-    <string name="status_copy">コピー</string>
-    <string name="status_copied">システム状態をコピーしました</string>
-    <string name="info_status_screen_body">ルート管理アプリ、モジュール環境、デバイスとカーネルの詳細を表示します。「コピー」でレポート全体をクリップボードにコピーします。</string>
+    <string name="status_export">エクスポート</string>
+    <string name="status_exported">%1$s に保存しました</string>
+    <string name="info_status_screen_body">ルート管理アプリ、モジュール環境、デバイスとカーネルの詳細を表示します。「エクスポート」でレポート全体を Download/STingerLab-SN に保存します。</string>
 </resources>
