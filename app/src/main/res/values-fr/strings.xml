@@ -222,6 +222,9 @@
     <string name="zip_picker_root">Stockage interne</string>
     <string name="zip_picker_empty">Aucun fichier zip ici</string>
     <string name="zip_selected_count">%1$d sélectionné(s)</string>
+    <string name="install_link">Installer depuis un lien</string>
+    <string name="install_link_hint">Lien du ZIP du module</string>
+    <string name="install_link_invalid">Saisissez un lien http ou https valide</string>
     <string name="install_preparing">Préparation en cours\u2026</string>
     <string name="install_downloading">Téléchargement en cours\u2026 %1$d%%</string>
     <string name="install_downloading_size">Téléchargement en cours\u2026 %1$s</string>

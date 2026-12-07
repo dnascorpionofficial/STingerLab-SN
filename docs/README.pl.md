@@ -8,7 +8,7 @@ Menedżer modułów dla Magisk, KernelSU i APatch z wbudowanym hostem [KernelSU 
 
 - **Modules:** wszystkie zainstalowane moduły na jednej liście. Włączaj, wyłączaj, odinstalowuj, przypinaj, ukrywaj i otwieraj WebUI.
 - **Store:** przeglądaj repozytoria, instaluj i aktualizuj moduły. Format repozytoriów: [REPOSITORY.pl.md](REPOSITORY.pl.md).
-- **Installer:** instalacja z repozytorium lub z pamięci urządzenia, z dziennikiem instalacji na żywo. Świeżo zainstalowany lub zaktualizowany moduł jest oznaczony jako **Reboot required**, a jego WebUI i Action pozostają zablokowane do czasu ponownego uruchomienia (zobacz [REPOSITORY.pl.md](REPOSITORY.pl.md#po-instalacji)).
+- **Installer:** instalacja z repozytorium, z pamięci urządzenia lub z linku, z dziennikiem instalacji na żywo. Świeżo zainstalowany lub zaktualizowany moduł jest oznaczony jako **Reboot required**, a jego WebUI i Action pozostają zablokowane do czasu ponownego uruchomienia (zobacz [REPOSITORY.pl.md](REPOSITORY.pl.md#po-instalacji)).
 - **WebUI:** konsola dla każdego modułu, przeglądarka plików, edytor i przeładowanie na żywo. Host jest zbudowany z mojego własnego [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
 
 ## Skrypty modułów

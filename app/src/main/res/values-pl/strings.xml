@@ -222,6 +222,9 @@
     <string name="zip_picker_root">Pamięć wewnętrzna</string>
     <string name="zip_picker_empty">Brak plików ZIP</string>
     <string name="zip_selected_count">Zaznaczono: %1$d</string>
+    <string name="install_link">Zainstaluj z linku</string>
+    <string name="install_link_hint">Link do pliku zip modułu</string>
+    <string name="install_link_invalid">Wpisz prawidłowy link http lub https</string>
     <string name="install_preparing">Przygotowywanie…</string>
     <string name="install_downloading">Pobieranie… %1$d%%</string>
     <string name="install_downloading_size">Pobieranie… %1$s</string>

@@ -8,7 +8,7 @@ Un gestionnaire de modules pour Magisk, KernelSU et APatch avec un hôte [Kernel
 
 - **Modules :** tous les modules installés dans une seule liste. Activez, désactivez, désinstallez, épinglez, masquez et ouvrez la WebUI.
 - **Store :** parcourez les dépôts, installez et mettez à jour les modules. Format des dépôts : [REPOSITORY.fr.md](REPOSITORY.fr.md).
-- **Installer :** installation depuis un dépôt ou depuis le stockage, avec un journal d'installation en direct. Un module fraîchement installé ou mis à jour est marqué **Reboot required** et sa WebUI ainsi que son Action restent bloquées jusqu'au redémarrage (voir [REPOSITORY.fr.md](REPOSITORY.fr.md#après-linstallation)).
+- **Installer :** installation depuis un dépôt, depuis le stockage ou depuis un lien, avec un journal d'installation en direct. Un module fraîchement installé ou mis à jour est marqué **Reboot required** et sa WebUI ainsi que son Action restent bloquées jusqu'au redémarrage (voir [REPOSITORY.fr.md](REPOSITORY.fr.md#après-linstallation)).
 - **WebUI :** console par module, explorateur de fichiers, éditeur et rechargement en direct. L'hôte est construit à partir de mon propre [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
 
 ## Scripts de module

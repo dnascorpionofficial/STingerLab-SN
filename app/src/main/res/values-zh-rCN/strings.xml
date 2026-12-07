@@ -222,6 +222,9 @@
     <string name="zip_picker_root">内部存储</string>
     <string name="zip_picker_empty">此处没有 zip 文件</string>
     <string name="zip_selected_count">已选择 %1$d 项</string>
+    <string name="install_link">通过链接安装</string>
+    <string name="install_link_hint">模块 zip 链接</string>
+    <string name="install_link_invalid">请输入有效的 http 或 https 链接</string>
     <string name="install_preparing">正在准备…</string>
     <string name="install_downloading">正在下载… %1$d%%</string>
     <string name="install_downloading_size">正在下载… %1$s</string>

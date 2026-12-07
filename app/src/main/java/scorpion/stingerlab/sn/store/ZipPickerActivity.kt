@@ -1,18 +1,24 @@
 package scorpion.stingerlab.sn.store
 
+import android.content.ClipboardManager
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.nio.ExtendedFile
 import java.io.File
 import java.io.IOException
+import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.EntryAdapter
 import scorpion.stingerlab.sn.FileListActivity
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.bindFileEntry
 import scorpion.stingerlab.sn.databinding.ActivityZipPickerBinding
+import scorpion.stingerlab.sn.databinding.DialogLinkBinding
 import scorpion.stingerlab.sn.databinding.ItemZipBinding
 import scorpion.stingerlab.sn.enableClearEdgeToEdge
 import scorpion.stingerlab.sn.fitSystemBars
+import scorpion.stingerlab.sn.showBlurred
 
 class ZipPickerActivity : FileListActivity() {
     private lateinit var binding: ActivityZipPickerBinding
@@ -54,8 +60,49 @@ class ZipPickerActivity : FileListActivity() {
             startActivity(InstallActivity.fromPaths(this, ArrayList(selected)))
             finish()
         }
+        binding.toolbar.inflateMenu(R.menu.zip_picker_menu)
+        binding.toolbar.setOnMenuItemClickListener {
+            showLinkDialog()
+            true
+        }
         updateButton()
         startBrowsing(savedInstanceState)
+    }
+
+    private fun showLinkDialog() {
+        val input = DialogLinkBinding.inflate(layoutInflater)
+        val clip = getSystemService(ClipboardManager::class.java)?.primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
+        if (LINK.matches(clip)) input.urlInput.setText(clip)
+        val dialog = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
+            .setTitle(R.string.install_link)
+            .setView(input.root)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.install, null)
+            .create()
+        dialog.showBlurred(this)
+        val confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        confirm.setOnClickListener {
+            val link = input.urlInput.text?.toString().orEmpty().trim()
+            if (!LINK.matches(link)) {
+                input.urlLayout.error = getString(R.string.install_link_invalid)
+                return@setOnClickListener
+            }
+            input.urlLayout.error = null
+            confirm.isEnabled = false
+            App.executor.execute {
+                val result = runCatching { LinkResolver.resolve(link) }
+                runOnUiThread {
+                    result.onSuccess { url ->
+                        dialog.dismiss()
+                        startActivity(InstallActivity.fromUrl(this, url, ""))
+                        finish()
+                    }.onFailure {
+                        confirm.isEnabled = true
+                        input.urlLayout.error = getString(R.string.download_failed, it.message.orEmpty())
+                    }
+                }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -82,5 +129,6 @@ class ZipPickerActivity : FileListActivity() {
         const val ROOT = "/storage/emulated/0"
         const val START = "$ROOT/Download"
         const val STATE_SELECTED = "state_selected"
+        val LINK = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
     }
 }

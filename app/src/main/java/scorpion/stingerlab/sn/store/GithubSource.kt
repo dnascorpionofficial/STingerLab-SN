@@ -25,15 +25,25 @@ object GithubSource {
         emptyMap()
     }
 
+    private fun release(owner: String, repo: String, tag: String? = null) = JSONObject(
+        try {
+            Http.text("https://api.github.com/repos/$owner/$repo/releases/${if (tag == null) "latest" else "tags/$tag"}")
+        } catch (e: Exception) {
+            throw if (e.message == "HTTP 404") IllegalArgumentException(App.instance.getString(R.string.repo_no_release)) else e
+        }
+    )
+
+    fun releaseZipUrl(owner: String, repo: String, tag: String? = null): String {
+        val assets = release(owner, repo, tag).optJSONArray("assets") ?: JSONArray()
+        return (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
+            .firstOrNull { it.optString("name").endsWith(".zip", true) }
+            ?.optString("browser_download_url")
+            ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
+    }
+
     fun indexJson(url: String): String {
         val (owner, repo) = RE.matchEntire(url)!!.destructured
-        val rel = JSONObject(
-            try {
-                Http.text("https://api.github.com/repos/$owner/$repo/releases/latest")
-            } catch (e: Exception) {
-                throw if (e.message == "HTTP 404") IllegalArgumentException(App.instance.getString(R.string.repo_no_release)) else e
-            }
-        )
+        val rel = release(owner, repo)
         val tag = rel.optString("tag_name")
         val assets = rel.optJSONArray("assets") ?: JSONArray()
         val zip = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }

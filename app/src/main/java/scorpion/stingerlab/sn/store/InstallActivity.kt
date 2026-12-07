@@ -218,7 +218,7 @@ class InstallActivity : AppCompatActivity() {
         binding.title.text = name.ifEmpty { getString(R.string.install_title) }
         setStatus(getString(R.string.install_preparing), busy = true)
         if (url != null) {
-            val fileName = RepoParser.fileName(url).replace('/', '_')
+            val fileName = RepoParser.fileName(url).replace('/', '_').let { if (it.endsWith(".zip", true)) it else "$it.zip" }
             saved = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "$FOLDER/$fileName").path
             binding.fileCard.isVisible = true
             binding.fileName.text = fileName

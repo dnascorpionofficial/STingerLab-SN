@@ -222,6 +222,9 @@
     <string name="zip_picker_root">内部ストレージ</string>
     <string name="zip_picker_empty">ここに ZIP ファイルはありません</string>
     <string name="zip_selected_count">%1$d 件選択中</string>
+    <string name="install_link">リンクからインストール</string>
+    <string name="install_link_hint">モジュール ZIP のリンク</string>
+    <string name="install_link_invalid">有効な http または https のリンクを入力してください</string>
     <string name="install_preparing">準備中 …</string>
     <string name="install_downloading">ダウンロード中 … %1$d%%</string>
     <string name="install_downloading_size">ダウンロード中 … %1$s</string>
