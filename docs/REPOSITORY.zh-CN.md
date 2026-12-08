@@ -113,7 +113,7 @@ STingerLab-SN 内置了一个仓库：
 
 如果 GitHub 链接没有 `modules.json`，应用会根据该仓库的**最新 release** 构建一个只含一个模块的目录：
 
-- release 中的第一个 `.zip` 资源即为下载文件（release 必须有一个）；
+- release 中与设备 ABI 匹配的 `.zip` 资源即为下载文件（release 必须有一个）：文件名中的 ABI（`arm64`、`armeabi`、`x86_64`、`x86`、`riscv64`）会与设备进行匹配，不含 ABI 的 zip 视为通用包，其他 ABI 排在最后，`debug` 构建排在 release 构建之后；
 - `id`、`name`、`author`、`description`、`version`、`versionCode` 和 `updateJson` 从 release 标签（或默认分支）处的 `module.prop` 读取；
 - release 说明成为更新日志，发布时间成为日期，GitHub 资源的摘要（digest）在可用时成为 `sha256`。
 

@@ -113,7 +113,7 @@ Si un module n'a pas de `versions` mais un lien `updateJson`, l'application lit 
 
 Si un lien GitHub n'a pas de `modules.json`, l'application construit un catalogue d'un seul module à partir de la **dernière release** du dépôt :
 
-- le premier fichier `.zip` de la release est le téléchargement (la release doit en avoir un) ;
+- le fichier `.zip` de la release qui correspond à l'ABI de l'appareil est le téléchargement (la release doit en avoir un) : une ABI dans le nom du fichier (`arm64`, `armeabi`, `x86_64`, `x86`, `riscv64`) est comparée à l'appareil, un zip sans ABI est considéré comme universel, les autres ABI viennent en dernier et les builds `debug` après les builds release ;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` et `updateJson` sont lus depuis `module.prop` au tag de la release (ou sur la branche par défaut) ;
 - les notes de version deviennent le journal des modifications, la date de publication devient la date, et l'empreinte (digest) de l'asset GitHub devient le `sha256` lorsqu'elle est disponible.
 

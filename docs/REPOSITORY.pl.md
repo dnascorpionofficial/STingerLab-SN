@@ -113,7 +113,7 @@ Jeśli moduł nie ma `versions`, ale ma link `updateJson`, aplikacja odczytuje n
 
 Jeśli link do GitHuba nie ma `modules.json`, aplikacja buduje jednomodułowy katalog z **najnowszego wydania** repozytorium:
 
-- pierwszy plik `.zip` z wydania jest plikiem do pobrania (wydanie musi go mieć);
+- plik `.zip` z wydania pasujący do ABI urządzenia jest plikiem do pobrania (wydanie musi go mieć): ABI w nazwie pliku (`arm64`, `armeabi`, `x86_64`, `x86`, `riscv64`) jest porównywane z urządzeniem, zip bez ABI jest traktowany jako uniwersalny, pozostałe ABI są na końcu, a buildy `debug` po buildach release;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` i `updateJson` są odczytywane z `module.prop` w tagu wydania (lub w domyślnej gałęzi);
 - notatki do wydania stają się dziennikiem zmian, czas publikacji — datą, a skrót (digest) zasobu z GitHuba — `sha256`, jeśli jest dostępny.
 

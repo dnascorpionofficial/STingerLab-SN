@@ -1,5 +1,6 @@
 package scorpion.stingerlab.sn.store
 
+import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -10,7 +11,28 @@ data class StoreAsset(
     val url: String,
     val size: Long = 0L,
     val sha256: String = "",
-)
+) {
+    companion object {
+        private val PATTERNS = mapOf(
+            "arm64-v8a" to "arm64|aarch64",
+            "armeabi-v7a" to "armv7a?|armeabi|arm32",
+            "x86_64" to "x86[_-]64|x64|amd64",
+            "x86" to "x86(?![_-]?64)|i[36]86",
+            "riscv64" to "riscv64",
+        ).mapValues { (_, tokens) -> Regex("(^|[^a-z0-9])($tokens)([^a-z0-9]|$)", RegexOption.IGNORE_CASE) }
+
+        fun abiIndex(name: String) =
+            Build.SUPPORTED_ABIS.indexOfFirst { PATTERNS[it]?.containsMatchIn(name) == true }
+
+        fun foreign(name: String) = abiIndex(name) < 0 && PATTERNS.values.any { it.containsMatchIn(name) }
+
+        fun order(name: String): Int {
+            val tier = (if (foreign(name)) 2 else 0) + (if (name.contains("debug", true)) 1 else 0)
+            val index = abiIndex(name)
+            return tier * 100 + if (index >= 0) index else Build.SUPPORTED_ABIS.size
+        }
+    }
+}
 
 data class StoreVersion(
     val version: String,
@@ -27,7 +49,7 @@ data class StoreVersion(
     val choices: List<StoreAsset>
         get() = assets.ifEmpty {
             listOf(StoreAsset(RepoParser.fileName(zipUrl), zipUrl, size, sha256))
-        }.sortedBy { it.name.contains("debug", true) }
+        }.sortedBy { StoreAsset.order(it.name) }
 }
 
 data class StoreModule(

@@ -33,28 +33,28 @@ object GithubSource {
         }
     )
 
-    fun releaseZipUrl(owner: String, repo: String, tag: String? = null): String {
-        val assets = release(owner, repo, tag).optJSONArray("assets") ?: JSONArray()
+    private fun zipAssets(release: JSONObject): List<JSONObject> {
+        val assets = release.optJSONArray("assets") ?: JSONArray()
         return (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
             .filter { it.optString("name").endsWith(".zip", true) }
-            .minByOrNull { it.optString("name").contains("debug", true) }
-            ?.optString("browser_download_url")
-            ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
     }
+
+    private fun bestZip(zips: List<JSONObject>): JSONObject =
+        zips.minByOrNull { StoreAsset.order(it.optString("name")) }
+            ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
+
+    fun releaseZipUrl(owner: String, repo: String, tag: String? = null): String =
+        bestZip(zipAssets(release(owner, repo, tag))).optString("browser_download_url")
 
     fun indexJson(url: String): String {
         val (owner, repo) = RE.matchEntire(url)!!.destructured
         val rel = release(owner, repo)
         val tag = rel.optString("tag_name")
-        val assets = rel.optJSONArray("assets") ?: JSONArray()
-        val zip = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
-            .firstOrNull { it.optString("name").endsWith(".zip", true) }
-            ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
+        val zips = zipAssets(rel)
+        val zip = bestZip(zips)
         val raw = "https://raw.githubusercontent.com/$owner/$repo"
         val p = props("$raw/$tag/module.prop").ifEmpty { props("$raw/HEAD/module.prop") }
         val digest = zip.optString("digest")
-        val zips = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
-            .filter { it.optString("name").endsWith(".zip", true) }
         val assetList = JSONArray()
         zips.forEach { a ->
             val d = a.optString("digest")

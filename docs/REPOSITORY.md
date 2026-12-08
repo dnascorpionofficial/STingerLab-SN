@@ -113,7 +113,7 @@ If a module has no `versions` but has an `updateJson` link, the app reads the la
 
 If a GitHub link has no `modules.json`, the app builds a one-module catalogue from the repository's **latest release**:
 
-- the first `.zip` asset of the release is the download (the release needs one);
+- the `.zip` asset that fits the device's ABI is the download (the release needs one): an ABI in the file name (`arm64`, `armeabi`, `x86_64`, `x86`, `riscv64`) is matched against the device, a zip without one counts as universal, other ABIs come last and `debug` builds after release builds;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` and `updateJson` are read from `module.prop` at the release tag (or the default branch);
 - the release notes become the changelog, the publish time the date, and GitHub's asset digest the `sha256` when available.
 

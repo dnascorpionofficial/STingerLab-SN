@@ -2,7 +2,6 @@ package scorpion.stingerlab.sn.store
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.os.Build
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import androidx.core.view.isVisible
@@ -13,24 +12,14 @@ import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 import scorpion.stingerlab.sn.setExpandedContent
 
 object AssetPicker {
-    private val ABI_TOKENS = mapOf(
-        "arm64-v8a" to "arm64|aarch64",
-        "armeabi-v7a" to "armv7a?|armeabi|arm32",
-        "x86_64" to "x86[_-]64|x64|amd64",
-        "x86" to "x86(?![_-]?64)|i[36]86",
-        "riscv64" to "riscv64",
-    )
-
     private fun matching(assets: List<StoreAsset>): StoreAsset? =
-        Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
-            val regex = ABI_TOKENS[abi]?.let { Regex("(^|[^a-z0-9])($it)([^a-z0-9]|$)", RegexOption.IGNORE_CASE) }
-            regex?.let { r -> assets.firstOrNull { r.containsMatchIn(it.name) } }
-        }
+        assets.filter { StoreAsset.abiIndex(it.name) >= 0 }.minByOrNull { StoreAsset.abiIndex(it.name) }
 
     fun pick(context: Context, version: StoreVersion, onPick: (StoreAsset) -> Unit) {
         val choices = version.choices
-        if (choices.size == 1) {
-            onPick(choices[0])
+        val single = choices.singleOrNull() ?: choices.filterNot { StoreAsset.foreign(it.name) }.singleOrNull()
+        if (single != null) {
+            onPick(single)
             return
         }
         val inflater = LayoutInflater.from(context)
