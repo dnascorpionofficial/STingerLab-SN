@@ -1,6 +1,7 @@
 package scorpion.stingerlab.sn
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.text.format.Formatter
@@ -14,6 +15,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
+import com.google.android.material.color.MaterialColors
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import java.io.File
@@ -31,6 +33,9 @@ internal fun Iterable<FileEntry>.sortedForListing(): List<FileEntry> =
 internal fun bindFileEntry(entry: FileEntry, icon: ImageView, name: TextView, meta: TextView, showDate: Boolean = false) {
     icon.setImageResource(if (entry.directory) R.drawable.ic_folder else R.drawable.ic_file)
     name.text = entry.name
+    val original = !entry.directory && isOriginalName(entry.name)
+    icon.imageTintList = if (original) ColorStateList.valueOf(ORIGINAL_COLOR) else null
+    name.setTextColor(if (original) ORIGINAL_COLOR else MaterialColors.getColor(name, com.google.android.material.R.attr.colorOnSurface))
     meta.isVisible = !entry.directory
     if (entry.directory) return
     val size = Formatter.formatShortFileSize(meta.context, entry.size)

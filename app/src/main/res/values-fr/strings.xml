@@ -371,5 +371,15 @@
     <string name="info_status_screen_body">Affiche votre gestionnaire root, l\'environnement des modules ainsi que des détails sur l\'appareil et le noyau. Exporter enregistre le rapport complet dans Download/STingerLab-SN.</string>
     <string name="original_confirm_title">Modifier le fichier d\'origine ?</string>
     <string name="original_confirm_message">Ceci est la sauvegarde d\'origine. Voulez-vous continuer à modifier le fichier d\'origine ?</string>
+    <string name="original_open">Ouvrir</string>
+    <string name="original_restore">Restaurer</string>
+    <string name="original_delete">Supprimer</string>
+    <string name="original_restore_title">Restaurer l\'original ?</string>
+    <string name="original_restore_message">Le fichier modifié sera remplacé par la version d\'origine et cette sauvegarde sera supprimée.</string>
+    <string name="original_delete_title">Supprimer la sauvegarde d\'origine ?</string>
+    <string name="original_delete_message">Cette sauvegarde sera supprimée définitivement.</string>
+    <string name="original_restored">Original restauré</string>
+    <string name="original_deleted">Sauvegarde supprimée</string>
+    <string name="original_action_failed">Impossible de terminer l\'action</string>
     <string name="original_backup_failed">Impossible de sauvegarder l\'original, rien n\'a donc été enregistré</string>
 </resources>

@@ -384,5 +384,15 @@
     <string name="info_status_screen_body">Shows your root manager, module environment, device and kernel details. Export saves the whole report to Download/STingerLab-SN.</string>
     <string name="original_confirm_title">Modify original file?</string>
     <string name="original_confirm_message">This is the original backup. Do you want to continue modifying the original file?</string>
+    <string name="original_open">Open</string>
+    <string name="original_restore">Restore</string>
+    <string name="original_delete">Delete</string>
+    <string name="original_restore_title">Restore original?</string>
+    <string name="original_restore_message">The edited file will be replaced by the original version, and this backup will be removed.</string>
+    <string name="original_delete_title">Delete original backup?</string>
+    <string name="original_delete_message">This backup will be permanently deleted.</string>
+    <string name="original_restored">Original restored</string>
+    <string name="original_deleted">Backup deleted</string>
+    <string name="original_action_failed">Couldn\'t complete the action</string>
     <string name="original_backup_failed">Couldn\'t back up the original, so nothing was saved</string>
 </resources>

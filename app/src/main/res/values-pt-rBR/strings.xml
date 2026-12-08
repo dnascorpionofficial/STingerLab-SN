@@ -372,5 +372,15 @@
     <string name="info_status_screen_body">Mostra seu gerenciador de root, o ambiente de módulos e detalhes do dispositivo e do kernel. Exportar salva o relatório completo em Download/STingerLab-SN.</string>
     <string name="original_confirm_title">Modificar o arquivo original?</string>
     <string name="original_confirm_message">Este é o backup original. Deseja continuar modificando o arquivo original?</string>
+    <string name="original_open">Abrir</string>
+    <string name="original_restore">Restaurar</string>
+    <string name="original_delete">Excluir</string>
+    <string name="original_restore_title">Restaurar o original?</string>
+    <string name="original_restore_message">O arquivo editado será substituído pela versão original e este backup será removido.</string>
+    <string name="original_delete_title">Excluir o backup original?</string>
+    <string name="original_delete_message">Este backup será excluído permanentemente.</string>
+    <string name="original_restored">Original restaurado</string>
+    <string name="original_deleted">Backup excluído</string>
+    <string name="original_action_failed">Não foi possível concluir a ação</string>
     <string name="original_backup_failed">Não foi possível fazer backup do original, então nada foi salvo</string>
 </resources>

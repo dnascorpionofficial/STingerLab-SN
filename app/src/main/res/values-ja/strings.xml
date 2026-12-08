@@ -371,5 +371,15 @@
     <string name="info_status_screen_body">ルート管理アプリ、モジュール環境、デバイスとカーネルの詳細を表示します。「エクスポート」でレポート全体を Download/STingerLab-SN に保存します。</string>
   <string name="original_confirm_title">元のファイルを変更しますか？</string>
   <string name="original_confirm_message">これは元のバックアップです。元のファイルの変更を続けますか？</string>
+  <string name="original_open">開く</string>
+  <string name="original_restore">復元</string>
+  <string name="original_delete">削除</string>
+  <string name="original_restore_title">元のファイルを復元しますか？</string>
+  <string name="original_restore_message">編集したファイルは元のバージョンに置き換えられ、このバックアップは削除されます。</string>
+  <string name="original_delete_title">元のバックアップを削除しますか？</string>
+  <string name="original_delete_message">このバックアップは完全に削除されます。</string>
+  <string name="original_restored">元のファイルを復元しました</string>
+  <string name="original_deleted">バックアップを削除しました</string>
+  <string name="original_action_failed">操作を完了できませんでした</string>
   <string name="original_backup_failed">元のファイルをバックアップできなかったため、何も保存されませんでした</string>
 </resources>

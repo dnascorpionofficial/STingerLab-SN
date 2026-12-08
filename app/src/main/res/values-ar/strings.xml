@@ -371,5 +371,15 @@
     <string name="info_status_screen_body">يعرض مدير الروت وبيئة الوحدات ومعلومات الجهاز والنواة. زر «تصدير» يحفظ التقرير كاملاً في Download/STingerLab-SN.</string>
     <string name="original_confirm_title">تعديل الملف الأصلي؟</string>
     <string name="original_confirm_message">هذه هي النسخة الأصلية الاحتياطية. هل تريد متابعة تعديل الملف الأصلي؟</string>
+    <string name="original_open">فتح</string>
+    <string name="original_restore">استعادة</string>
+    <string name="original_delete">حذف</string>
+    <string name="original_restore_title">استعادة الأصل؟</string>
+    <string name="original_restore_message">سيتم استبدال الملف المعدّل بالنسخة الأصلية، وستتم إزالة هذه النسخة الاحتياطية.</string>
+    <string name="original_delete_title">حذف النسخة الأصلية الاحتياطية؟</string>
+    <string name="original_delete_message">سيتم حذف هذه النسخة الاحتياطية نهائيًا.</string>
+    <string name="original_restored">تمت استعادة الأصل</string>
+    <string name="original_deleted">تم حذف النسخة الاحتياطية</string>
+    <string name="original_action_failed">تعذّر إكمال الإجراء</string>
     <string name="original_backup_failed">تعذّر نسخ الملف الأصلي احتياطيًا، لذلك لم يتم حفظ أي شيء</string>
 </resources>
