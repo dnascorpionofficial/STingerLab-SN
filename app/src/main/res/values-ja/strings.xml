@@ -369,4 +369,7 @@
     <string name="status_export">エクスポート</string>
     <string name="status_exported">%1$s に保存しました</string>
     <string name="info_status_screen_body">ルート管理アプリ、モジュール環境、デバイスとカーネルの詳細を表示します。「エクスポート」でレポート全体を Download/STingerLab-SN に保存します。</string>
+  <string name="original_confirm_title">元のファイルを変更しますか？</string>
+  <string name="original_confirm_message">これは元のバックアップです。元のファイルの変更を続けますか？</string>
+  <string name="original_backup_failed">元のファイルをバックアップできなかったため、何も保存されませんでした</string>
 </resources>

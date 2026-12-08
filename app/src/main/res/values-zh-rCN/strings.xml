@@ -369,4 +369,7 @@
     <string name="status_export">导出</string>
     <string name="status_exported">已保存到 %1$s</string>
     <string name="info_status_screen_body">显示 Root 管理器、模块环境以及设备和内核详情。点击“导出”可将完整报告保存到 Download/STingerLab-SN。</string>
+    <string name="original_confirm_title">要修改原始文件吗？</string>
+    <string name="original_confirm_message">这是原始备份。要继续修改原始文件吗？</string>
+    <string name="original_backup_failed">无法备份原始文件，因此未保存任何内容</string>
 </resources>

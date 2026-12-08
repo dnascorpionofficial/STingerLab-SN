@@ -110,7 +110,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
             return
         }
         fileName = intent.getStringExtra(EXTRA_NAME) ?: File(path).name
-        language = Language.forName(fileName)
+        language = Language.forName(fileName.removeSuffix(ORIGINAL_SUFFIX))
 
         setupViews()
         onBackPressedDispatcher.addCallback(this, leaveCallback)
@@ -578,6 +578,15 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun save(finishAfter: Boolean) {
+        if (!isOriginalName(fileName)) return write(finishAfter)
+        showConfirmDialog(
+            getString(R.string.original_confirm_title),
+            getString(R.string.original_confirm_message),
+            R.drawable.ic_info
+        ) { write(finishAfter) }
+    }
+
+    private fun write(finishAfter: Boolean) {
         val manager = fs ?: return
         if (!loaded || saving) return
         val text = binding.editor.text.toString()
@@ -588,9 +597,15 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         saving = true
         updateSaveState()
         App.executor.submit {
+            var failure = R.string.file_save_failed
             val ok = try {
-                manager.getFile(path).newOutputStream(false).use { it.write(data) }
-                true
+                if (!ensureOriginalBackup(path)) {
+                    failure = R.string.original_backup_failed
+                    false
+                } else {
+                    manager.getFile(path).newOutputStream(false).use { it.write(data) }
+                    true
+                }
             } catch (e: Exception) {
                 false
             }
@@ -605,7 +620,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
                     updateSaveState()
                     if (finishAfter) finish()
                 } else {
-                    showMessage(R.string.file_save_failed, MessageType.ERROR)
+                    showMessage(failure, MessageType.ERROR)
                     updateSaveState()
                 }
             }

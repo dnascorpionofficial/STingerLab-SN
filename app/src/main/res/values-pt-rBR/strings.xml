@@ -370,4 +370,7 @@
     <string name="status_export">Exportar</string>
     <string name="status_exported">Salvo em %1$s</string>
     <string name="info_status_screen_body">Mostra seu gerenciador de root, o ambiente de módulos e detalhes do dispositivo e do kernel. Exportar salva o relatório completo em Download/STingerLab-SN.</string>
+    <string name="original_confirm_title">Modificar o arquivo original?</string>
+    <string name="original_confirm_message">Este é o backup original. Deseja continuar modificando o arquivo original?</string>
+    <string name="original_backup_failed">Não foi possível fazer backup do original, então nada foi salvo</string>
 </resources>

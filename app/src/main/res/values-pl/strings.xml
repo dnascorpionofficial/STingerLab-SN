@@ -369,4 +369,7 @@
     <string name="status_export">Eksportuj</string>
     <string name="status_exported">Zapisano w %1$s</string>
     <string name="info_status_screen_body">Pokazuje menedżera roota, środowisko modułów oraz szczegóły urządzenia i jądra. Eksportuj zapisuje cały raport w Download/STingerLab-SN.</string>
+  <string name="original_confirm_title">Zmodyfikować plik oryginalny?</string>
+  <string name="original_confirm_message">To jest oryginalna kopia zapasowa. Czy chcesz nadal modyfikować plik oryginalny?</string>
+  <string name="original_backup_failed">Nie udało się utworzyć kopii oryginału, więc nic nie zapisano</string>
 </resources>

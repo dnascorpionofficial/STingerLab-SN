@@ -369,4 +369,7 @@
     <string name="status_export">تصدير</string>
     <string name="status_exported">تم الحفظ في %1$s</string>
     <string name="info_status_screen_body">يعرض مدير الروت وبيئة الوحدات ومعلومات الجهاز والنواة. زر «تصدير» يحفظ التقرير كاملاً في Download/STingerLab-SN.</string>
+    <string name="original_confirm_title">تعديل الملف الأصلي؟</string>
+    <string name="original_confirm_message">هذه هي النسخة الأصلية الاحتياطية. هل تريد متابعة تعديل الملف الأصلي؟</string>
+    <string name="original_backup_failed">تعذّر نسخ الملف الأصلي احتياطيًا، لذلك لم يتم حفظ أي شيء</string>
 </resources>
