@@ -113,7 +113,8 @@ Jeśli moduł nie ma `versions`, ale ma link `updateJson`, aplikacja odczytuje n
 
 Jeśli link do GitHuba nie ma `modules.json`, aplikacja buduje jednomodułowy katalog z **najnowszego wydania** repozytorium:
 
-- plik `.zip` z wydania pasujący do ABI urządzenia jest plikiem do pobrania (wydanie musi go mieć): ABI w nazwie pliku (`arm64`, `armeabi`, `x86_64`, `x86`, `riscv64`) jest porównywane z urządzeniem, zip bez ABI jest traktowany jako uniwersalny, pozostałe ABI są na końcu, a buildy `debug` po buildach release;
+- plik `.zip` z wydania pasujący do ABI urządzenia jest plikiem do pobrania (wydanie musi go mieć): ABI w nazwie pliku (`arm64`, `aarch64`, `armv7`, `armv7a`, `armeabi`, `arm32`, `x86_64`, `x86-64`, `x64`, `amd64`, `x86`, `i386`, `i686`, `riscv64`) jest porównywane z urządzeniem, zip bez ABI jest traktowany jako uniwersalny, pozostałe ABI są na końcu, a buildy `debug` po buildach release;
+- nazwa ABI jest rozpoznawana tylko wtedy, gdy występuje w nazwie pliku jako osobny człon, bez rozróżniania wielkości liter, a po obu jej stronach stoi znak niebędący literą ani cyfrą (np. `-`, `_` lub `.`) albo początek lub koniec nazwy: `module-arm64-v8a.zip` pasuje, `module-arm64v8a.zip` nie;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` i `updateJson` są odczytywane z `module.prop` w tagu wydania (lub w domyślnej gałęzi);
 - notatki do wydania stają się dziennikiem zmian, czas publikacji — datą, a skrót (digest) zasobu z GitHuba — `sha256`, jeśli jest dostępny.
 

@@ -113,7 +113,8 @@ Se um módulo não tem `versions` mas tem um link `updateJson`, o app lê a vers
 
 Se um link do GitHub não tem `modules.json`, o app monta um catálogo de um único módulo a partir da **última release** do repositório:
 
-- o asset `.zip` da release que corresponde à ABI do dispositivo é o download (a release precisa ter um): uma ABI no nome do arquivo (`arm64`, `armeabi`, `x86_64`, `x86`, `riscv64`) é comparada com o dispositivo, um zip sem ABI conta como universal, as outras ABIs ficam por último e os builds `debug` depois dos builds release;
+- o asset `.zip` da release que corresponde à ABI do dispositivo é o download (a release precisa ter um): uma ABI no nome do arquivo (`arm64`, `aarch64`, `armv7`, `armv7a`, `armeabi`, `arm32`, `x86_64`, `x86-64`, `x64`, `amd64`, `x86`, `i386`, `i686`, `riscv64`) é comparada com o dispositivo, um zip sem ABI conta como universal, as outras ABIs ficam por último e os builds `debug` depois dos builds release;
+- um nome de ABI só é reconhecido quando aparece isolado no nome do arquivo, sem diferenciar maiúsculas de minúsculas, com um caractere não alfanumérico (como `-`, `_` ou `.`) ou o início ou o fim do nome de cada lado: `module-arm64-v8a.zip` corresponde, `module-arm64v8a.zip` não;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` e `updateJson` são lidos do `module.prop` na tag da release (ou na branch padrão);
 - as notas da release viram o changelog, a hora de publicação vira a data e o digest do asset do GitHub vira o `sha256` quando disponível.
 
