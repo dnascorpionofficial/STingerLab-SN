@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.RenderEffect
@@ -16,12 +17,32 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.View
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
 import java.util.Locale
 import java.util.WeakHashMap
 import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
+import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
+
+internal const val DANGER_RED = 0xFFE53935.toInt()
+
+internal fun Activity.sheetAction(dialog: BottomSheetDialog, body: LinearLayout, icon: Int, label: Int, danger: Boolean = false, run: () -> Unit) {
+    val row = ItemSheetActionBinding.inflate(layoutInflater, body, false)
+    row.icon.setImageResource(icon)
+    row.label.setText(label)
+    if (danger) {
+        row.icon.imageTintList = ColorStateList.valueOf(DANGER_RED)
+        row.label.setTextColor(DANGER_RED)
+    }
+    row.root.setOnClickListener {
+        dialog.dismiss()
+        run()
+    }
+    body.addView(row.root)
+}
 
 val Resources.density: Float get() = displayMetrics.density
 

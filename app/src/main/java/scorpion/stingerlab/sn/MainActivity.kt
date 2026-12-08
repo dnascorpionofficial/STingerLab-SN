@@ -63,7 +63,6 @@ import scorpion.stingerlab.sn.databinding.ItemGridModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModulePickBinding
 import scorpion.stingerlab.sn.databinding.ItemPowerRowBinding
-import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetChoiceBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
 import scorpion.stingerlab.sn.databinding.SheetBannerTransparencyBinding
@@ -114,7 +113,6 @@ internal const val KEY_HIDDEN = "hidden_modules"
 private const val STATE_STORE = "store_shown"
 private const val KEY_PENDING_REBOOT = "pending_reboot"
 private const val KEY_PENDING_BOOT = "pending_boot_id"
-private const val DISABLED_RED = 0xFFE53935.toInt()
 private const val PENDING_REBOOT_AMBER = 0xFFF9A825.toInt()
 private const val BANNER_INK_LIGHT = 0xFFF5F5F5.toInt()
 private const val BANNER_INK_DARK = 0xFF121212.toInt()
@@ -285,7 +283,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun bindBlockable(button: ImageView, blocked: Boolean, icon: Int, offIcon: Int, tint: ColorStateList) {
         button.setImageResource(if (blocked) offIcon else icon)
-        button.imageTintList = if (blocked) ColorStateList.valueOf(DISABLED_RED) else tint
+        button.imageTintList = if (blocked) ColorStateList.valueOf(DANGER_RED) else tint
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1011,21 +1009,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         return g.body
     }
 
-    private fun sheetAction(dialog: BottomSheetDialog, body: LinearLayout, icon: Int, label: Int, danger: Boolean = false, run: () -> Unit) {
-        val row = ItemSheetActionBinding.inflate(layoutInflater, body, false)
-        row.icon.setImageResource(icon)
-        row.label.setText(label)
-        if (danger) {
-            row.icon.imageTintList = ColorStateList.valueOf(DISABLED_RED)
-            row.label.setTextColor(DISABLED_RED)
-        }
-        row.root.setOnClickListener {
-            dialog.dismiss()
-            run()
-        }
-        body.addView(row.root)
-    }
-
     private fun navCounts(): Map<Int, Int> =
         moduleNavCounts(prefs, allModules.map { NavItem(it.id, it.hasWebUI, it.disabled) })
 
@@ -1494,7 +1477,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             b.name.text = item.name
             b.name.setTextColor(
                 when {
-                    item.disabled || item.removing -> DISABLED_RED
+                    item.disabled || item.removing -> DANGER_RED
                     item.pendingReboot -> PENDING_REBOOT_AMBER
                     else -> strongText
                 }
