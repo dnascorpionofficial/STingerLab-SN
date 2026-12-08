@@ -24,9 +24,9 @@ class FileWatchService : RootService() {
         @Suppress("DEPRECATION")
         override fun start(root: String, listener: IFileChangeListener) {
             stop(listener)
-            val dirs = File(root).walkTopDown().maxDepth(MAX_DEPTH)
-                .filter { it.isDirectory }.take(MAX_DIRS).toList()
             val rootDir = File(root)
+            val dirs = rootDir.walkTopDown().maxDepth(MAX_DEPTH)
+                .filter { it.isDirectory }.take(MAX_DIRS).toList()
             val observers = dirs.map { dir ->
                 val prefix = dir.relativeTo(rootDir).path
                 object : FileObserver(dir.path, MASK) {

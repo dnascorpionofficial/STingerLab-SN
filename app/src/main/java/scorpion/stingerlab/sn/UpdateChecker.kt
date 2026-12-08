@@ -2,6 +2,7 @@ package scorpion.stingerlab.sn
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.core.content.pm.PackageInfoCompat
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -159,9 +160,9 @@ object UpdateChecker {
         File(App.instance.cacheDir, "update").deleteRecursively()
     }
 
-    @Suppress("DEPRECATION")
     fun apkVersionCode(apk: File): Int? =
-        App.instance.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)?.versionCode
+        App.instance.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
+            ?.let { PackageInfoCompat.getLongVersionCode(it).toInt() }
 
     suspend fun download(update: Update, onProgress: (Int) -> Unit): File {
         val dir = File(App.instance.cacheDir, "update").apply { mkdirs() }
