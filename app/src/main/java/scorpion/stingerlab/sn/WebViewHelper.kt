@@ -376,7 +376,7 @@ fun WebUIActivity.initWebView(fs: FileSystemManager, state: WebUIState) {
         val consoleOn = moduleId in getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
             .getStringSet(KEY_CONSOLE_MODULES, emptySet()).orEmpty()
         val execLog = ExecLog(consoleOn)
-        val webviewInterface = WebViewInterface(state, execLog)
+        val webviewInterface = WebViewInterface(state, execLog, fs)
         state.webviewInterface = webviewInterface
         addJavascriptInterface(webviewInterface, "ksu")
         if (consoleOn) addJavascriptInterface(ExecLogInterface(execLog), "ksu_exec_log")

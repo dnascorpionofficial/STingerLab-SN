@@ -19,19 +19,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.UiThreadHandler
-import com.topjohnwu.superuser.io.SuFile
-import com.topjohnwu.superuser.io.SuFileOutputStream
+import com.topjohnwu.superuser.nio.FileSystemManager
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedOutputStream
 import java.io.File
-import java.util.UUID
 import java.util.concurrent.CompletableFuture
-import java.util.concurrent.ConcurrentHashMap
 
 private const val TAG = "WebViewInterface"
 
-class WebViewInterface(private val state: WebUIState, private val log: ExecLog) {
+class WebViewInterface(private val state: WebUIState, private val log: ExecLog, fs: FileSystemManager) {
 
     private val context get() = state.webView!!.context
     private val webView get() = state.webView!!
@@ -277,16 +273,15 @@ class WebViewInterface(private val state: WebUIState, private val log: ExecLog) 
         }
     }
 
-    private val fileOutputStream = FileOutputStreamInterface()
+    private val io = KsuIo(fs)
 
     @JavascriptInterface
-    fun fileOutputStream(): FileOutputStreamInterface {
-        return fileOutputStream
-    }
+    fun io(): KsuIo = io
 
-    fun destroy() {
-        fileOutputStream.closeAll()
-    }
+    @JavascriptInterface
+    fun fileOutputStream(): FileOutputStreamInterface = io.FileOutputStream()
+
+    fun destroy() = io.closeAll()
 }
 
 class DownloadInterface(private val state: WebUIState) {
@@ -328,75 +323,6 @@ class DownloadInterface(private val state: WebUIState) {
         } catch (e: Exception) {
             Log.e(TAG, "Save failed", e)
         }
-    }
-}
-
-class FileOutputStreamInterface {
-    private val openStreams = ConcurrentHashMap<String, BufferedOutputStream>()
-
-    @JavascriptInterface
-    fun open(path: String, append: Boolean): String {
-        return try {
-            val file = SuFile(path)
-            val fos = SuFileOutputStream.open(file, append)
-            val bos = BufferedOutputStream(fos, 64 * 1024)
-            val id = UUID.randomUUID().toString()
-            openStreams[id] = bos
-            id
-        } catch (e: Exception) {
-            Log.e(TAG, "open failed", e)
-            ""
-        }
-    }
-
-    @JavascriptInterface
-    fun open(path: String): String {
-        return open(path, false)
-    }
-
-    private inline fun withStream(id: String, name: String, block: (BufferedOutputStream) -> Unit): Boolean {
-        val bos = openStreams[id] ?: return false
-        return runCatching {
-            synchronized(bos) { block(bos) }
-            true
-        }.getOrElse {
-            Log.e(TAG, "$name failed", it)
-            false
-        }
-    }
-
-    @JavascriptInterface
-    fun writeByte(id: String, b: Int): Boolean = withStream(id, "writeByte") { it.write(b) }
-
-    @JavascriptInterface
-    fun write(id: String, base64: String): Boolean = withStream(id, "write") {
-        it.write(Base64.decode(base64, Base64.NO_WRAP))
-    }
-
-    @JavascriptInterface
-    fun flush(id: String): Boolean = withStream(id, "flush") { it.flush() }
-
-    @JavascriptInterface
-    fun close(id: String): Boolean {
-        val bos = openStreams.remove(id) ?: return false
-        return runCatching {
-            synchronized(bos) { bos.close() }
-            true
-        }.getOrElse {
-            Log.e(TAG, "close failed", it)
-            false
-        }
-    }
-
-    fun closeAll() {
-        openStreams.forEach { (id, bos) ->
-            runCatching {
-                synchronized(bos) { bos.close() }
-            }.onFailure {
-                Log.e(TAG, "closeAll failed for $id", it)
-            }
-        }
-        openStreams.clear()
     }
 }
 
