@@ -370,4 +370,17 @@
     <string name="status_export">Exportar</string>
     <string name="status_exported">Guardado em %1$s</string>
     <string name="info_status_screen_body">Mostra o seu gestor de root, o ambiente de módulos e os detalhes do dispositivo e do kernel. Exportar guarda o relatório completo em Download/STingerLab-SN.</string>
+    <string name="original_confirm_title">Modificar o ficheiro original?</string>
+    <string name="original_confirm_message">Esta é a cópia de segurança original. Quer continuar a modificar o ficheiro original?</string>
+    <string name="original_open">Abrir</string>
+    <string name="original_restore">Restaurar</string>
+    <string name="original_delete">Eliminar</string>
+    <string name="original_restore_title">Restaurar o original?</string>
+    <string name="original_restore_message">O ficheiro editado será substituído pela versão original e esta cópia de segurança será removida.</string>
+    <string name="original_delete_title">Eliminar a cópia de segurança original?</string>
+    <string name="original_delete_message">Esta cópia de segurança será eliminada permanentemente.</string>
+    <string name="original_restored">Original restaurado</string>
+    <string name="original_deleted">Cópia de segurança eliminada</string>
+    <string name="original_action_failed">Não foi possível concluir a ação</string>
+    <string name="original_backup_failed">Não foi possível fazer a cópia de segurança do original, por isso nada foi guardado</string>
 </resources>
