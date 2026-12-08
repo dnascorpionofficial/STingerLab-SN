@@ -36,7 +36,8 @@ object GithubSource {
     fun releaseZipUrl(owner: String, repo: String, tag: String? = null): String {
         val assets = release(owner, repo, tag).optJSONArray("assets") ?: JSONArray()
         return (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
-            .firstOrNull { it.optString("name").endsWith(".zip", true) }
+            .filter { it.optString("name").endsWith(".zip", true) }
+            .minByOrNull { it.optString("name").contains("debug", true) }
             ?.optString("browser_download_url")
             ?: throw IllegalArgumentException(App.instance.getString(R.string.repo_no_zip))
     }

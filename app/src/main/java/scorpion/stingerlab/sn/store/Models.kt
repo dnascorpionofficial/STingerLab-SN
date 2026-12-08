@@ -27,7 +27,7 @@ data class StoreVersion(
     val choices: List<StoreAsset>
         get() = assets.ifEmpty {
             listOf(StoreAsset(RepoParser.fileName(zipUrl), zipUrl, size, sha256))
-        }
+        }.sortedBy { it.name.contains("debug", true) }
 }
 
 data class StoreModule(
