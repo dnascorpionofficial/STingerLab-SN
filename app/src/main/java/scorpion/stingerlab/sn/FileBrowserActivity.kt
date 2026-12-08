@@ -16,7 +16,7 @@ class FileBrowserActivity : FileListActivity() {
     override val listView get() = binding.list
     override val adapter = EntryAdapter<ItemFileBinding>(
         ItemFileBinding::inflate,
-        { b, entry -> bindFileEntry(entry, b.icon, b.name, b.meta) },
+        { b, entry -> bindFileEntry(entry, b.icon, b.name, b.meta, showDate = true) },
         { entry, _ -> open(entry) },
     )
 
