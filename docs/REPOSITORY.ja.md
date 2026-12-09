@@ -27,7 +27,7 @@ STingerLab-SN には 1 つのリポジトリが組み込まれています:
 | --- | --- |
 | JSON ファイルへの直接リンク（例: `https://example.com/modules.json`） | そのファイルを読み込みます。 |
 | GitHub のファイルリンク `https://github.com/user/repo/blob/branch/path/modules.json` | 対応する `raw.githubusercontent.com` のリンクに変換します。 |
-| GitHub のリポジトリリンク `https://github.com/user/repo` | デフォルトブランチの `modules.json` を読み込みます。なければ、リポジトリを**単一モジュール**として扱い、最新の GitHub リリースを読み込みます（下記参照）。 |
+| GitHub のリポジトリリンク `https://github.com/user/repo` | デフォルトブランチの `modules.json` を読み込みます。なければ、リポジトリを**単一モジュール**として扱い、最新の GitHub リリースを読み込みます（[下記](#単一モジュールの-github-リポジトリ)参照）。 |
 
 `https://` のないリンクには自動で付加されます。`http` と `https` のリンクのみ有効です。各リポジトリには専用のトグルと削除ボタンがあります（デフォルトのものを除く）。
 
@@ -85,7 +85,7 @@ STingerLab-SN には 1 つのリポジトリが組み込まれています:
 | `license` | いいえ | 詳細ページに表示されます。 |
 | `category` | いいえ | カードにチップとして表示され、検索にも使われます。 |
 | `stars` | いいえ | カードに星アイコン付きで表示される数値。 |
-| `updateJson` | いいえ | 標準的な Magisk の更新 JSON（下記参照）。`versions` が空のときに使われます。 |
+| `updateJson` | いいえ | 標準的な Magisk の更新 JSON（[下記](#updatejson)参照）。`versions` が空のときに使われます。 |
 | `versions` | いいえ | バージョンのリスト。 |
 
 モジュールは、`versions` を使わず、`version`、`versionCode`、`zipUrl`（または `url`）をモジュール直下に置くフラットな形式でも記述できます。

@@ -27,7 +27,7 @@ STingerLab-SN 内置了一个仓库：
 | --- | --- |
 | JSON 文件的直接链接，例如 `https://example.com/modules.json` | 读取该文件。 |
 | GitHub 文件链接，`https://github.com/user/repo/blob/branch/path/modules.json` | 转换为对应的 `raw.githubusercontent.com` 链接。 |
-| GitHub 仓库链接，`https://github.com/user/repo` | 读取默认分支上的 `modules.json`。如果没有，则将该仓库视为**单模块**，并读取其最新的 GitHub release（见下文）。 |
+| GitHub 仓库链接，`https://github.com/user/repo` | 读取默认分支上的 `modules.json`。如果没有，则将该仓库视为**单模块**，并读取其最新的 GitHub release（见[下文](#单模块-github-仓库)）。 |
 
 没有 `https://` 的链接会被自动补上。仅支持 `http` 和 `https` 链接。每个仓库都有自己的开关和移除按钮（默认仓库除外）。
 
@@ -85,7 +85,7 @@ STingerLab-SN 内置了一个仓库：
 | `license` | 否 | 显示在详情页。 |
 | `category` | 否 | 在卡片上显示为标签，并用于搜索。 |
 | `stars` | 否 | 在卡片上与星标一同显示的数字。 |
-| `updateJson` | 否 | 标准的 Magisk 更新 JSON（见下文）。在 `versions` 为空时使用。 |
+| `updateJson` | 否 | 标准的 Magisk 更新 JSON（见[下文](#updatejson)）。在 `versions` 为空时使用。 |
 | `versions` | 否 | 版本列表。 |
 
 模块也可以写成扁平形式，将 `version`、`versionCode` 和 `zipUrl`（或 `url`）直接写在模块上，而不是放在 `versions` 中。

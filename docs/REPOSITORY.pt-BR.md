@@ -27,7 +27,7 @@ Abra **Store → Repositories**, cole um link e toque em **Add repository**. O a
 | --- | --- |
 | Link direto para um arquivo JSON, p. ex. `https://example.com/modules.json` | Lê esse arquivo. |
 | Link de arquivo do GitHub, `https://github.com/user/repo/blob/branch/path/modules.json` | Convertido para o link `raw.githubusercontent.com` correspondente. |
-| Link de repositório do GitHub, `https://github.com/user/repo` | Lê o `modules.json` da branch padrão. Se não houver, trata o repositório como um **módulo único** e lê sua última release do GitHub (veja abaixo). |
+| Link de repositório do GitHub, `https://github.com/user/repo` | Lê o `modules.json` da branch padrão. Se não houver, trata o repositório como um **módulo único** e lê sua última release do GitHub (veja [abaixo](#repositórios-do-github-com-módulo-único)). |
 
 Links sem `https://` recebem o prefixo automaticamente. Somente links `http` e `https` funcionam. Cada repositório tem seu próprio botão de alternância e um botão de remover (exceto o padrão).
 
@@ -85,7 +85,7 @@ Um repositório é um arquivo JSON, geralmente chamado `modules.json`. Ele é li
 | `license` | não | Exibida na página de detalhes. |
 | `category` | não | Exibida como um chip no card e usada na busca. |
 | `stars` | não | Número exibido com uma estrela no card. |
-| `updateJson` | não | JSON de atualização padrão do Magisk (veja abaixo). Usado quando `versions` está vazio. |
+| `updateJson` | não | JSON de atualização padrão do Magisk (veja [abaixo](#updatejson)). Usado quando `versions` está vazio. |
 | `versions` | não | Lista de versões. |
 
 Um módulo também pode ser escrito de forma plana, com `version`, `versionCode` e `zipUrl` (ou `url`) diretamente no módulo em vez de em `versions`.

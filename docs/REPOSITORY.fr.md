@@ -27,7 +27,7 @@ Ouvrez **Store → Repositories**, collez un lien et touchez **Add repository**.
 | --- | --- |
 | Lien direct vers un fichier JSON, p. ex. `https://example.com/modules.json` | Lit ce fichier. |
 | Lien vers un fichier GitHub, `https://github.com/user/repo/blob/branch/path/modules.json` | Converti en lien `raw.githubusercontent.com` correspondant. |
-| Lien vers un dépôt GitHub, `https://github.com/user/repo` | Lit `modules.json` sur la branche par défaut. S'il n'y en a pas, traite le dépôt comme un **module unique** et lit sa dernière release GitHub (voir plus bas). |
+| Lien vers un dépôt GitHub, `https://github.com/user/repo` | Lit `modules.json` sur la branche par défaut. S'il n'y en a pas, traite le dépôt comme un **module unique** et lit sa dernière release GitHub (voir [plus bas](#dépôts-github-à-module-unique)). |
 
 Les liens sans `https://` se le voient ajouter. Seuls les liens `http` et `https` fonctionnent. Chaque dépôt a son propre interrupteur et un bouton de suppression (sauf le dépôt par défaut).
 
@@ -85,7 +85,7 @@ Un dépôt est un fichier JSON, généralement nommé `modules.json`. Il est lim
 | `license` | non | Affichée sur la page de détail. |
 | `category` | non | Affichée comme une puce sur la carte et utilisée par la recherche. |
 | `stars` | non | Nombre affiché avec une étoile sur la carte. |
-| `updateJson` | non | JSON de mise à jour Magisk standard (voir plus bas). Utilisé quand `versions` est vide. |
+| `updateJson` | non | JSON de mise à jour Magisk standard (voir [plus bas](#updatejson)). Utilisé quand `versions` est vide. |
 | `versions` | non | Liste de versions. |
 
 Un module peut aussi être écrit à plat, avec `version`, `versionCode` et `zipUrl` (ou `url`) directement sur le module au lieu de `versions`.

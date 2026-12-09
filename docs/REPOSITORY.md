@@ -27,7 +27,7 @@ Open **Store → Repositories**, paste a link and tap **Add repository**. The ap
 | --- | --- |
 | Direct link to a JSON file, e.g. `https://example.com/modules.json` | Reads that file. |
 | GitHub file link, `https://github.com/user/repo/blob/branch/path/modules.json` | Converted to the matching `raw.githubusercontent.com` link. |
-| GitHub repository link, `https://github.com/user/repo` | Reads `modules.json` from the default branch. If there is none, treats the repository as a **single module** and reads its latest GitHub release (see below). |
+| GitHub repository link, `https://github.com/user/repo` | Reads `modules.json` from the default branch. If there is none, treats the repository as a **single module** and reads its latest GitHub release (see [below](#single-module-github-repositories)). |
 
 Links without `https://` get it added. Only `http` and `https` links work. Each repository has its own toggle and a remove button (except the default one).
 
@@ -85,7 +85,7 @@ A repository is one JSON file, usually named `modules.json`. It is limited to 8 
 | `license` | no | Shown on the detail page. |
 | `category` | no | Shown as a chip on the card and used by search. |
 | `stars` | no | Number shown with a star on the card. |
-| `updateJson` | no | Standard Magisk update JSON (see below). Used when `versions` is empty. |
+| `updateJson` | no | Standard Magisk update JSON (see [below](#updatejson)). Used when `versions` is empty. |
 | `versions` | no | List of versions. |
 
 A module can also be written flat, with `version`, `versionCode` and `zipUrl` (or `url`) directly on the module instead of in `versions`.

@@ -7,8 +7,8 @@
 ## 概览
 
 - **Modules：** 在一个列表中显示所有已安装的模块。可启用、停用、卸载、置顶、隐藏，并打开 WebUI。
-- **Store：** 浏览仓库，安装和更新模块。仓库格式：[REPOSITORY.zh-CN.md](REPOSITORY.zh-CN.md)。
-- **Installer：** 从仓库、存储空间或链接安装，并实时显示安装日志。刚安装或更新的模块会标记为 **Reboot required**，在重启之前其 WebUI 和 Action 会保持被阻止状态（参见 [REPOSITORY.zh-CN.md](REPOSITORY.zh-CN.md#安装之后)）。
+- **Store：** 浏览仓库，安装和更新模块。仓库格式：[文件格式](REPOSITORY.zh-CN.md#文件格式)。
+- **Installer：** 从仓库、存储空间或链接安装，并实时显示安装日志。刚安装或更新的模块会标记为 **Reboot required**，在重启之前其 WebUI 和 Action 会保持被阻止状态（参见 [安装之后](REPOSITORY.zh-CN.md#安装之后)）。
 - **WebUI：** 每个模块独立的控制台、文件浏览器、编辑器和实时重载。宿主基于我自己的 [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN) 构建。
 
 ## 模块脚本

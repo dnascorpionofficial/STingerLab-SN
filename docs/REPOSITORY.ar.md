@@ -27,7 +27,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 | --- | --- |
 | رابط مباشر لملف JSON، مثل `https://example.com/modules.json` | يقرأ هذا الملف. |
 | رابط ملف على GitHub، `https://github.com/user/repo/blob/branch/path/modules.json` | يُحوَّل إلى رابط `raw.githubusercontent.com` المقابل. |
-| رابط مستودع GitHub، `https://github.com/user/repo` | يقرأ `modules.json` من الفرع الافتراضي. وإن لم يوجد، يعامل المستودع على أنه **وحدة واحدة** ويقرأ أحدث إصدار (release) له على GitHub (انظر أدناه). |
+| رابط مستودع GitHub، `https://github.com/user/repo` | يقرأ `modules.json` من الفرع الافتراضي. وإن لم يوجد، يعامل المستودع على أنه **وحدة واحدة** ويقرأ أحدث إصدار (release) له على GitHub (انظر [أدناه](#مستودعات-github-ذات-الوحدة-الواحدة)). |
 
 الروابط التي بلا `https://` تُضاف إليها تلقائيًا. تعمل روابط `http` و`https` فقط. لكل مستودع مفتاح تبديل خاص به وزر إزالة (عدا المستودع الافتراضي).
 
@@ -85,7 +85,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 | `license` | لا | يظهر في صفحة التفاصيل. |
 | `category` | لا | يظهر كشارة على البطاقة ويُستخدم في البحث. |
 | `stars` | لا | رقم يظهر مع نجمة على البطاقة. |
-| `updateJson` | لا | ملف JSON قياسي لتحديثات Magisk (انظر أدناه). يُستخدم عندما تكون `versions` فارغة. |
+| `updateJson` | لا | ملف JSON قياسي لتحديثات Magisk (انظر [أدناه](#updatejson)). يُستخدم عندما تكون `versions` فارغة. |
 | `versions` | لا | قائمة الإصدارات. |
 
 يمكن أيضًا كتابة الوحدة بصيغة مسطّحة، مع `version` و`versionCode` و`zipUrl` (أو `url`) مباشرة في الوحدة بدلًا من `versions`.

@@ -7,8 +7,8 @@ Magisk、KernelSU、APatch 向けのモジュールマネージャーです。[K
 ## 概要
 
 - **Modules:** インストール済みのすべてのモジュールを 1 つのリストで表示。有効化、無効化、アンインストール、ピン留め、非表示、WebUI の起動ができます。
-- **Store:** リポジトリを閲覧し、モジュールをインストール・更新できます。リポジトリの形式: [REPOSITORY.ja.md](REPOSITORY.ja.md)。
-- **Installer:** リポジトリ、ストレージ、またはリンクからインストールでき、インストールログをリアルタイムで表示します。インストールまたは更新直後のモジュールには **Reboot required** と表示され、再起動するまで WebUI と Action はブロックされます（[REPOSITORY.ja.md](REPOSITORY.ja.md#インストール後) を参照）。
+- **Store:** リポジトリを閲覧し、モジュールをインストール・更新できます。リポジトリの形式: [ファイル形式](REPOSITORY.ja.md#ファイル形式)。
+- **Installer:** リポジトリ、ストレージ、またはリンクからインストールでき、インストールログをリアルタイムで表示します。インストールまたは更新直後のモジュールには **Reboot required** と表示され、再起動するまで WebUI と Action はブロックされます（[インストール後](REPOSITORY.ja.md#インストール後) を参照）。
 - **WebUI:** モジュールごとのコンソール、ファイルブラウザ、エディタ、ライブリロード。ホストは私自身の [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN) からビルドされています。
 
 ## モジュールスクリプト
