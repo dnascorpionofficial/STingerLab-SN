@@ -20,6 +20,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
@@ -93,6 +94,8 @@ class InstallActivity : AppCompatActivity() {
     private var saveJob: java.util.concurrent.Future<*>? = null
     private var night = false
     private var statusError = false
+    private var following = true
+    private var autoScrolling = false
 
     @Volatile
     private var phase = Phase.PREPARE
@@ -141,6 +144,29 @@ class InstallActivity : AppCompatActivity() {
         binding.btnReboot.setOnClickListener {
             App.executor.execute { ModuleInstaller.reboot() }
         }
+        val tolerance = (48 * resources.displayMetrics.density).toInt()
+        binding.logScroll.setOnScrollChangeListener(
+            NestedScrollView.OnScrollChangeListener { v, _, scrollY, _, _ ->
+                if (autoScrolling) return@OnScrollChangeListener
+                val content = v.getChildAt(0) ?: return@OnScrollChangeListener
+                following = content.height - v.height - scrollY <= tolerance
+            }
+        )
+        val stickToEnd = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (following) scrollLogToEnd()
+        }
+        binding.log.addOnLayoutChangeListener(stickToEnd)
+        binding.logScroll.addOnLayoutChangeListener(stickToEnd)
+    }
+
+    private fun scrollLogToEnd() {
+        val scroll = binding.logScroll
+        val content = scroll.getChildAt(0) ?: return
+        val target = (content.height - scroll.height).coerceAtLeast(0)
+        if (scroll.scrollY == target) return
+        autoScrolling = true
+        scroll.scrollTo(0, target)
+        autoScrolling = false
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -638,7 +664,6 @@ class InstallActivity : AppCompatActivity() {
                 }
             }
             binding.log.append(span)
-            binding.logScroll.post { binding.logScroll.fullScroll(View.FOCUS_DOWN) }
         }
     }
 
