@@ -254,8 +254,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun isAllowedPath(value: String): Boolean =
-        value.startsWith("/data/adb/modules/") && value.contains("/webroot/") &&
-            !value.contains("/../") && !value.endsWith("/..")
+        value.startsWith("/data/adb/") && !value.contains("/../") && !value.endsWith("/..")
 
     private fun read(manager: FileSystemManager): LoadResult {
         val file = manager.getFile(path)

@@ -83,6 +83,7 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     internal abstract val adapter: EntryAdapter<*>
     protected open val startPath: String get() = rootPath
     protected open val fallbackToRoot = false
+    protected open val showParentEntry = false
     protected lateinit var currentPath: String
     private var fs: FileSystemManager? = null
     private val upCallback = object : OnBackPressedCallback(false) {
@@ -94,6 +95,13 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     protected abstract fun titleFor(path: String): String
 
     protected abstract fun children(dir: ExtendedFile): List<File>
+
+    internal open fun listEntries(manager: FileSystemManager, path: String): List<FileEntry> =
+        children(manager.getFile(path)).map { it.toEntry() }
+
+    protected open fun inRoot(path: String) = path == rootPath || path.startsWith("$rootPath/")
+
+    protected open fun parentOf(path: String) = File(path).parent?.takeIf { inRoot(it) }
 
     protected fun startBrowsing(state: Bundle?) {
         currentPath = state?.getString(STATE_PATH)?.takeIf { !it.contains("..") && inRoot(it) } ?: startPath
@@ -136,23 +144,20 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
         load(path)
     }
 
-    private fun inRoot(path: String) = path == rootPath || path.startsWith("$rootPath/")
-
     private fun updateTitle() {
         toolbar.title = titleFor(currentPath)
         upCallback.isEnabled = currentPath != rootPath
     }
 
     private fun goUp() {
-        val parent = File(currentPath).parent ?: return
-        if (inRoot(parent)) navigate(parent)
+        parentOf(currentPath)?.let { navigate(it) }
     }
 
     private fun load(path: String) {
         val manager = fs ?: return
         App.executor.submit {
             val entries = try {
-                children(manager.getFile(path)).map { it.toEntry() }.sortedForListing()
+                listEntries(manager, path).sortedForListing()
             } catch (e: Exception) {
                 null
             }
@@ -162,7 +167,8 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
                     navigate(rootPath)
                     return@runOnUiThread
                 }
-                adapter.submit(entries.orEmpty())
+                val parent = if (showParentEntry) parentOf(path) else null
+                adapter.submit(listOfNotNull(parent?.let { FileEntry("..", it, true, 0L, 0L) }) + entries.orEmpty())
                 info.setText(if (entries == null) R.string.file_open_failed else emptyText)
                 info.isVisible = entries.isNullOrEmpty()
             }
