@@ -68,7 +68,7 @@ class ContributorsActivity : AppCompatActivity() {
             val cachedText = cacheFile.takeIf { it.exists() }?.readText()
             val cached = cachedText?.let { parse(it) }?.takeIf { it.isNotEmpty() }
             cached?.let { show(binding, it) }
-            val url = RepoStore.DEFAULT_URL.substringBeforeLast('/') + "/contributors/contribution.json"
+            val url = "${RepoStore.STORE_RAW}/contributors/contribution.json"
             val fresh = runCatching { Http.text(url) }.getOrNull()?.takeIf { it != cachedText }?.let { text ->
                 parse(text)?.takeIf { it.isNotEmpty() }?.also { cacheFile.writeText(text) }
             }

@@ -12,7 +12,7 @@ STingerLab-SN ma wbudowane jedno repozytorium:
 
 | Nazwa | Link |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules.json` |
+| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
 
 - Jest zawsze pierwszą pozycją w **Store → Repositories** i jest oznaczone jako **Default**.
 - Nie można go usunąć. Można je wyłączyć przełącznikiem i włączyć z powrotem w dowolnej chwili.

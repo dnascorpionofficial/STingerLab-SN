@@ -12,7 +12,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 
 | الاسم | الرابط |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules.json` |
+| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
 
 - هو دائمًا أول عنصر في **Store → Repositories** ويحمل علامة **Default**.
 - لا يمكن إزالته. يمكنك إيقافه بمفتاح التبديل الخاص به وإعادة تشغيله في أي وقت.

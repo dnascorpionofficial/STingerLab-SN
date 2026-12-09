@@ -12,7 +12,7 @@ STingerLab-SN 内置了一个仓库：
 
 | 名称 | 链接 |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules.json` |
+| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
 
 - 它始终是 **Store → Repositories** 中的第一项，并标记为 **Default**。
 - 它无法被移除。你可以用开关将其关闭，并随时重新打开。

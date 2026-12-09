@@ -12,7 +12,7 @@ STingerLab-SN には 1 つのリポジトリが組み込まれています:
 
 | 名前 | リンク |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules.json` |
+| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
 
 - **Store → Repositories** の先頭に常に表示され、**Default** と表示されます。
 - 削除はできません。トグルでオフにでき、いつでもオンに戻せます。
