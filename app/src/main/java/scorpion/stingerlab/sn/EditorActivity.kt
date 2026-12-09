@@ -490,15 +490,19 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         for (span in editable.getSpans(0, editable.length, CurrentMatchSpan::class.java)) editable.removeSpan(span)
     }
 
-    private fun colorFor(kind: TokenKind, dark: Boolean): Int = when (kind) {
-        TokenKind.COMMENT -> Color.parseColor(if (dark) "#7F848E" else "#6A737D")
-        TokenKind.STRING -> Color.parseColor(if (dark) "#98C379" else "#0B7A3E")
-        TokenKind.KEYWORD -> Color.parseColor(if (dark) "#C678DD" else "#A626A4")
-        TokenKind.NUMBER -> Color.parseColor(if (dark) "#56B6C2" else "#1F6FEB")
-        TokenKind.TAG -> Color.parseColor(if (dark) "#E06C75" else "#C7254E")
-        TokenKind.ATTRIBUTE -> Color.parseColor(if (dark) "#D19A66" else "#986801")
-        TokenKind.PROPERTY -> Color.parseColor(if (dark) "#61AFEF" else "#0550AE")
-    }
+    private fun colorFor(kind: TokenKind, dark: Boolean): Int = Color.parseColor(
+        when (kind) {
+            TokenKind.COMMENT -> if (dark) "#808080" else "#6A737D"
+            TokenKind.STRING -> if (dark) "#6A8759" else "#0B7A3E"
+            TokenKind.KEYWORD -> if (dark) "#CC7832" else "#A626A4"
+            TokenKind.NUMBER -> if (dark) "#6897BB" else "#1F6FEB"
+            TokenKind.TAG -> if (dark) "#E8BF6A" else "#C7254E"
+            TokenKind.ATTRIBUTE -> if (dark) "#BABABA" else "#986801"
+            TokenKind.PROPERTY -> if (dark) "#CC7832" else "#0550AE"
+            TokenKind.META -> if (dark) "#BBB529" else "#9E880D"
+            TokenKind.FUNCTION -> if (dark) "#FFC66D" else "#00627A"
+        }
+    )
 
     private fun scheduleHighlight(delayMs: Long) {
         highlightJob?.cancel()
