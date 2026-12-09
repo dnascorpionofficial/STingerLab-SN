@@ -17,10 +17,10 @@ enum class Language {
         fun forName(name: String): Language = when (name.substringAfterLast('.', "").lowercase()) {
             "html", "htm", "xml", "svg" -> HTML
             "css" -> CSS
-            "js" -> JS
+            "js", "mjs", "cjs", "ts", "jsx", "tsx" -> JS
             "json" -> JSON
             "md", "markdown" -> MARKDOWN
-            "sh" -> SHELL
+            "sh", "bash", "zsh", "ksh" -> SHELL
             "prop", "properties", "env" -> PROPERTIES
             "conf", "cfg", "ini", "toml", "yaml", "yml", "rule" -> CONFIG
             else -> PLAIN
