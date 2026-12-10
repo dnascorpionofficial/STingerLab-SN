@@ -490,20 +490,6 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         for (span in editable.getSpans(0, editable.length, CurrentMatchSpan::class.java)) editable.removeSpan(span)
     }
 
-    private fun colorFor(kind: TokenKind, dark: Boolean): Int = Color.parseColor(
-        when (kind) {
-            TokenKind.COMMENT -> if (dark) "#808080" else "#6A737D"
-            TokenKind.STRING -> if (dark) "#6A8759" else "#0B7A3E"
-            TokenKind.KEYWORD -> if (dark) "#CC7832" else "#A626A4"
-            TokenKind.NUMBER -> if (dark) "#6897BB" else "#1F6FEB"
-            TokenKind.TAG -> if (dark) "#E8BF6A" else "#C7254E"
-            TokenKind.ATTRIBUTE -> if (dark) "#BABABA" else "#986801"
-            TokenKind.PROPERTY -> if (dark) "#CC7832" else "#0550AE"
-            TokenKind.META -> if (dark) "#BBB529" else "#9E880D"
-            TokenKind.FUNCTION -> if (dark) "#FFC66D" else "#00627A"
-        }
-    )
-
     private fun scheduleHighlight(delayMs: Long) {
         highlightJob?.cancel()
         if (language == Language.PLAIN || !loaded) return
@@ -566,7 +552,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
             val token = tokens[index]
             if (token.start >= to) break
             if (token.end > from && token.start < token.end && token.end <= editable.length) {
-                editable.setSpan(SyntaxSpan(colorFor(token.kind, dark)), token.start, token.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                editable.setSpan(SyntaxSpan(token.kind.color(dark)), token.start, token.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             index++
         }

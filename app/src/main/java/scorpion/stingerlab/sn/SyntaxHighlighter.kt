@@ -28,103 +28,118 @@ enum class Language {
     }
 }
 
-enum class TokenKind {
-    COMMENT,
-    STRING,
-    KEYWORD,
-    NUMBER,
-    TAG,
-    ATTRIBUTE,
-    PROPERTY,
-    META,
-    FUNCTION
+enum class TokenKind(private val night: Int, private val day: Int) {
+    COMMENT(0xFF7F848E.toInt(), 0xFF6A737D.toInt()),
+    STRING(0xFFCE9178.toInt(), 0xFFA31515.toInt()),
+    KEYWORD(0xFFC586C0.toInt(), 0xFFAF00DB.toInt()),
+    NUMBER(0xFFB5CEA8.toInt(), 0xFF098658.toInt()),
+    CONSTANT(0xFF4FC1FF.toInt(), 0xFF0070C1.toInt()),
+    TAG(0xFF569CD6.toInt(), 0xFF800000.toInt()),
+    ATTRIBUTE(0xFFD7BA7D.toInt(), 0xFFB15C00.toInt()),
+    PROPERTY(0xFF9CDCFE.toInt(), 0xFF001080.toInt()),
+    META(0xFFD16D9E.toInt(), 0xFFBF3989.toInt()),
+    FUNCTION(0xFFDCDCAA.toInt(), 0xFF795E26.toInt()),
+    TYPE(0xFF4EC9B0.toInt(), 0xFF267F99.toInt());
+
+    fun color(isNight: Boolean) = if (isNight) night else day
 }
 
 class Token(val start: Int, val end: Int, val kind: TokenKind)
 
 object SyntaxHighlighter {
+    private const val SHELL_VARIABLE = """\$(?:\{[^}\n]*\}|\w+|[@#?!*$-]|\(\(?)?"""
+
     private val jsPattern = Pattern.compile(
-        """(?<comment>//[^\n]*|/\*.*?\*/)|(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(?<number>\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b)|(?<keyword>\b(?:var|let|const|function|return|if|else|for|while|do|switch|case|break|continue|new|delete|typeof|instanceof|in|of|this|class|extends|super|import|export|from|default|async|await|try|catch|finally|throw|null|undefined|true|false|void|yield|static)\b)|(?<function>\b[A-Za-z_$][\w$]*(?=\s*\())""",
+        """(?<comment>//[^\n]*|/\*.*?\*/)|(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(?<number>\b(?:0[xXbBoO][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b)|(?<constant>(?<![\w$.])(?:true|false|null|undefined|NaN|Infinity)(?![\w$]))|(?<keyword>(?<![\w$.])(?:var|let|const|function|return|if|else|for|while|do|switch|case|break|continue|new|delete|typeof|instanceof|in|of|this|class|extends|super|import|export|from|default|async|await|try|catch|finally|throw|void|yield|static|debugger|with|enum|interface|implements|private|protected|public|readonly|abstract|declare|namespace)(?![\w$]))|(?<type>(?<![\w$.])(?:[A-Z][\w$]*|window|document|console|navigator|globalThis|location|history|localStorage|sessionStorage|ksu)(?![\w$]))|(?<property>(?<=[\w$)\]]\.)[A-Za-z_$][\w$]*+(?!\s*\())|(?<function>(?<![\w$])[A-Za-z_$][\w$]*(?=\s*\())""",
         Pattern.DOTALL
     )
     private val jsGroups = listOf(
         "comment" to TokenKind.COMMENT,
         "string" to TokenKind.STRING,
         "number" to TokenKind.NUMBER,
+        "constant" to TokenKind.CONSTANT,
         "keyword" to TokenKind.KEYWORD,
+        "type" to TokenKind.TYPE,
+        "property" to TokenKind.PROPERTY,
         "function" to TokenKind.FUNCTION
     )
 
     private val cssPattern = Pattern.compile(
-        """(?<comment>/\*.*?\*/)|(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(?<atrule>@[a-zA-Z-]+)|(?<number>#[0-9a-fA-F]{3,8}\b|-?\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|vmin|vmax|ms|s|deg|fr|ch|pt|cm|mm)?)|(?<property>[a-zA-Z-]+(?=\s*:))|(?<function>[a-zA-Z-]+(?=\())""",
+        """(?<comment>/\*.*?\*/)|(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(?<atrule>@[a-zA-Z-]+(?:[ \t]+[a-zA-Z-]+(?![\w(-]))*)|(?<variable>--[\w-]+)|(?<important>!\s*important\b)|(?<type>[.#][a-zA-Z_-][\w-]*(?=[^{};]*\{))|(?<pseudo>::?[a-zA-Z-]+(?=[^{};]*\{))|(?<tag>(?<![(\w-])[a-zA-Z][\w-]*(?=[^{};]*\{))|(?<number>#[0-9a-fA-F]{3,8}\b|-?\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|vmin|vmax|dvh|svh|lvh|ms|s|deg|turn|rad|fr|ch|ex|pt|cm|mm)?)|(?<property>[a-zA-Z-]+(?=\s*:))|(?<function>[a-zA-Z-]+(?=\())""",
         Pattern.DOTALL
     )
     private val cssGroups = listOf(
         "comment" to TokenKind.COMMENT,
         "string" to TokenKind.STRING,
-        "atrule" to TokenKind.META,
+        "atrule" to TokenKind.KEYWORD,
+        "variable" to TokenKind.PROPERTY,
+        "important" to TokenKind.KEYWORD,
+        "type" to TokenKind.TYPE,
+        "pseudo" to TokenKind.ATTRIBUTE,
+        "tag" to TokenKind.TAG,
         "number" to TokenKind.NUMBER,
         "property" to TokenKind.PROPERTY,
         "function" to TokenKind.FUNCTION
     )
 
     private val jsonPattern = Pattern.compile(
-        """(?<property>"(?:\\.|[^"\\\n])*"(?=\s*:))|(?<string>"(?:\\.|[^"\\\n])*")|(?<number>-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(?<keyword>\b(?:true|false|null)\b)"""
+        """(?<property>"(?:\\.|[^"\\\n])*"(?=\s*:))|(?<string>"(?:\\.|[^"\\\n])*")|(?<number>-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(?<constant>\b(?:true|false|null)\b)"""
     )
     private val jsonGroups = listOf(
         "property" to TokenKind.PROPERTY,
         "string" to TokenKind.STRING,
         "number" to TokenKind.NUMBER,
-        "keyword" to TokenKind.KEYWORD
+        "constant" to TokenKind.CONSTANT
     )
 
     private val shellPattern = Pattern.compile(
-        """(?<comment>(?<![^\s])#[^\n]*)|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<variable>[$]\{?)|(?<number>\b\d+\b)|(?<keyword>\b(?:if|then|else|elif|fi|for|while|until|do|done|case|esac|in|function|return|exit|local|export|readonly|break|continue|shift|set|unset|source|echo|eval|exec|trap|cd|true|false)\b)|(?<function>\b[A-Za-z_][\w-]*(?=[ \t]*\([ \t]*\)))"""
+        """(?<meta>\A#![^\n]*)|(?<comment>(?<![^\s])#[^\n]*)|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<variable>$SHELL_VARIABLE)|(?<assign>(?<![\w$./?&-])[A-Za-z_]\w*(?==(?!=)))|(?<option>(?<![\w$-])-{1,2}[A-Za-z][\w-]*)|(?<number>\b\d+\b)|(?<keyword>(?<![\w.-])(?:if|then|else|elif|fi|for|while|until|do|done|case|esac|in|function|select|return|exit|break|continue|local|export|readonly|declare|true|false)(?![\w.-]))|(?<function>\b[A-Za-z_][\w-]*(?=[ \t]*\([ \t]*\)))|(?<builtin>(?<![\w.-])(?:echo|printf|read|cd|pwd|set|unset|shift|source|eval|exec|trap|test|alias|kill|wait|sleep|chmod|chown|chcon|mkdir|rm|cp|mv|ln|cat|grep|sed|awk|cut|tr|sort|head|tail|find|touch|mount|umount|sync|getprop|setprop|resetprop|ui_print|abort|set_perm|set_perm_recursive)(?![\w.-]))"""
     )
     private val shellGroups = listOf(
+        "meta" to TokenKind.META,
         "comment" to TokenKind.COMMENT,
         "string" to TokenKind.STRING,
-        "variable" to TokenKind.KEYWORD,
+        "variable" to TokenKind.PROPERTY,
+        "assign" to TokenKind.PROPERTY,
+        "option" to TokenKind.ATTRIBUTE,
         "number" to TokenKind.NUMBER,
         "keyword" to TokenKind.KEYWORD,
-        "function" to TokenKind.FUNCTION
+        "function" to TokenKind.FUNCTION,
+        "builtin" to TokenKind.FUNCTION
     )
 
     private val configPattern = Pattern.compile(
-        """(?<comment>^[ \t]*[#;][^\n]*)|(?<section>^[ \t]*\[[^\]\n]*])|(?<property>^[ \t]*[\w.\-]+(?=[ \t]*[=:]))|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<number>\b\d+(?:\.\d+)?\b)|(?<keyword>\b(?:true|false|null)\b)""",
+        """(?<comment>^[ \t]*[#;][^\n]*)|(?<section>^[ \t]*\[\[?[^\]\n]*]]?)|(?<property>^[ \t]*(?:-[ \t]+)?[\w.\-]+(?=[ \t]*[=:]))|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<number>\b\d+(?:\.\d+)?\b)|(?<constant>\b(?:true|false|null|yes|no|on|off)\b)""",
         Pattern.MULTILINE
     )
     private val configGroups = listOf(
         "comment" to TokenKind.COMMENT,
-        "section" to TokenKind.KEYWORD,
+        "section" to TokenKind.TAG,
         "property" to TokenKind.PROPERTY,
         "string" to TokenKind.STRING,
         "number" to TokenKind.NUMBER,
-        "keyword" to TokenKind.KEYWORD
+        "constant" to TokenKind.CONSTANT
     )
 
     private val propertiesPattern = Pattern.compile(
-        """(?<comment>^[ \t]*[#;][^\n]*)|(?<key>^[ \t]*[\w.\-]+[ \t]*=)(?<value>[^\n]*)""",
+        """(?<comment>^[ \t]*[#;][^\n]*)|(?<key>^[ \t]*[\w.\-]+(?=[ \t]*=))[ \t]*=[ \t]*(?:(?<number>-?\d+(?:\.\d+)?(?=[ \t]*$))|(?<constant>(?:true|false)(?=[ \t]*$))|(?<value>[^\n]*))""",
         Pattern.MULTILINE
     )
     private val propertiesGroups = listOf(
         "comment" to TokenKind.COMMENT,
         "key" to TokenKind.PROPERTY,
+        "number" to TokenKind.NUMBER,
+        "constant" to TokenKind.CONSTANT,
         "value" to TokenKind.STRING
     )
 
-    private val shellVariable = Pattern.compile(
-        """(?<open>[$]\{?)(?:(?<=\{)[^}\n]*\}|(?<=[$])(?:\w+|[@#?!*$-])?)"""
-    )
-    private val templateExpression = Pattern.compile("""(?<open>[$]\{)[^}\n]*(?<close>\})""")
+    private class Interpolation(val quote: Char, val pattern: Pattern)
 
-    private class Interpolation(val quote: Char, val pattern: Pattern, val groups: List<String>)
-
-    private val shellInterpolation = Interpolation('"', shellVariable, listOf("open"))
-    private val templateInterpolation = Interpolation('`', templateExpression, listOf("open", "close"))
+    private val shellInterpolation = Interpolation('"', Pattern.compile(SHELL_VARIABLE))
+    private val templateInterpolation = Interpolation('`', Pattern.compile("""\$\{[^}\n]*\}"""))
 
     private val markdownPattern = Pattern.compile(
-        """(?<fence>^```.*?(?:^```[^\n]*|\z))|(?<comment><!--.*?-->|^>[^\n]*|^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$)|(?<heading>^#{1,6}[ \t][^\n]*)|(?<list>^[ \t]*(?:[-*+]|\d+[.)])(?=[ \t]))|(?<code>`[^`\n]+`)|(?<link>!?\[[^\]\n]*]\([^)\n]*\))|(?<emphasis>\*\*[^*\n]+\*\*|(?<!\w)__[^_\n]+__(?!\w)|\*[^*\s][^*\n]*\*|(?<!\w)_[^_\s][^_\n]*_(?!\w))""",
+        """(?<fence>^```.*?(?:^```[^\n]*|\z))|(?<comment><!--.*?-->|^>[^\n]*|^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$)|(?<heading>^#{1,6}[ \t][^\n]*)|(?<list>^[ \t]*(?:[-*+]|\d+[.)])(?=[ \t]))|(?<code>`[^`\n]+`)|(?<linktext>!?\[[^\]\n]*])(?<linkurl>\([^)\n]*\))|(?<emphasis>\*\*[^*\n]+\*\*|(?<!\w)__[^_\n]+__(?!\w)|\*[^*\s][^*\n]*\*|(?<!\w)_[^_\s][^_\n]*_(?!\w))""",
         Pattern.MULTILINE or Pattern.DOTALL
     )
     private val markdownGroups = listOf(
@@ -133,7 +148,8 @@ object SyntaxHighlighter {
         "heading" to TokenKind.TAG,
         "list" to TokenKind.NUMBER,
         "code" to TokenKind.STRING,
-        "link" to TokenKind.META,
+        "linktext" to TokenKind.TYPE,
+        "linkurl" to TokenKind.META,
         "emphasis" to TokenKind.KEYWORD
     )
 
@@ -185,9 +201,7 @@ object SyntaxHighlighter {
         var cursor = start
         while (matcher.find()) {
             if (matcher.start() > cursor) out.add(Token(offset + cursor, offset + matcher.start(), TokenKind.STRING))
-            for (name in interpolation.groups) {
-                if (matcher.start(name) >= 0) out.add(Token(offset + matcher.start(name), offset + matcher.end(name), TokenKind.KEYWORD))
-            }
+            out.add(Token(offset + matcher.start(), offset + matcher.end(), TokenKind.PROPERTY))
             cursor = matcher.end()
         }
         if (cursor < end) out.add(Token(offset + cursor, offset + end, TokenKind.STRING))
@@ -217,7 +231,7 @@ object SyntaxHighlighter {
             while (j < n && (text[j].isLetterOrDigit() || text[j] == '-' || text[j] == ':' || text[j] == '_')) j++
             val name = text.substring(nameStart, j).lowercase()
             val closing = next == '/'
-            val tagKind = if (next == '!') TokenKind.META else TokenKind.TAG
+            val tagKind = if (next == '!' || next == '?') TokenKind.META else TokenKind.TAG
             out.add(Token(offset + lt, offset + j, tagKind))
             while (j < n && text[j] != '>') {
                 val c = text[j]
