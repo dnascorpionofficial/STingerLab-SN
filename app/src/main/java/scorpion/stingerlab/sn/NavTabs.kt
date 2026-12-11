@@ -152,7 +152,7 @@ class TabSwipe(
                 downX = ev.rawX
                 downY = ev.rawY
                 val rect = Rect()
-                tracking = enabled() && ev.rawX > 24 * density &&
+                tracking = enabled() && ev.rawX > 24 * density && !activity.isOnMessage(ev.rawX, ev.rawY) &&
                     area().getGlobalVisibleRect(rect) && rect.contains(ev.rawX.toInt(), ev.rawY.toInt())
                 if (tracking) velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
             }

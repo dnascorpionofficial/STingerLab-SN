@@ -3,9 +3,13 @@ package scorpion.stingerlab.sn
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
@@ -14,6 +18,20 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.R as M
+import kotlin.math.abs
+import kotlin.math.min
+
+private const val MESSAGE_TAG = "message_view"
+
+fun Activity.isOnMessage(x: Float, y: Float): Boolean {
+    val content = findViewById<ViewGroup>(android.R.id.content) ?: return false
+    val rect = Rect()
+    for (i in 0 until content.childCount) {
+        val child = content.getChildAt(i)
+        if (child.tag == MESSAGE_TAG && child.isShown && child.getGlobalVisibleRect(rect) && rect.contains(x.toInt(), y.toInt())) return true
+    }
+    return false
+}
 
 enum class MessageType(val icon: Int, val color: Int) {
     INFO(R.drawable.ic_info, R.color.badge_installed_fg),
@@ -50,6 +68,7 @@ fun Context.showMessage(
             setBounds(0, 0, resources.dp(32), resources.dp(32))
         }
         Snackbar.make(root, text, Snackbar.LENGTH_LONG).apply {
+            view.tag = MESSAGE_TAG
             view.backgroundTintList = null
             view.background = GradientDrawable().apply {
                 cornerRadius = 16 * density
@@ -62,6 +81,7 @@ fun Context.showMessage(
                 compoundDrawablePadding = resources.dp(12)
                 setCompoundDrawablesRelative(chip, null, null, null)
             }
+            enableSwipeDismiss()
             action?.let { (label, click) -> setAction(label) { click() } }
             onDismiss?.let {
                 addCallback(object : BaseTransientBottomBar.BaseCallback<Snackbar>() {
@@ -79,3 +99,60 @@ fun Context.showMessage(
     onDismiss: (() -> Unit)? = null,
     anchor: View? = null
 ) = showMessage(getString(res), type, action, onDismiss, anchor)
+
+private fun Snackbar.enableSwipeDismiss() {
+    val target = view
+    val slop = ViewConfiguration.get(target.context).scaledTouchSlop
+    val flingMin = 400 * target.resources.displayMetrics.density
+    var downX = 0f
+    var lastX = 0f
+    var lastT = 0L
+    var velocity = 0f
+    var dragging = false
+    fun reset() {
+        target.animate().translationX(0f).alpha(1f).setDuration(150).start()
+    }
+    val onTouch = View.OnTouchListener { v, e ->
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.rawX
+                lastX = e.rawX
+                lastT = e.eventTime
+                velocity = 0f
+                dragging = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = e.rawX - downX
+                val dt = e.eventTime - lastT
+                if (dt > 0) velocity = (e.rawX - lastX) / dt * 1000f
+                lastX = e.rawX
+                lastT = e.eventTime
+                if (!dragging && abs(dx) > slop) {
+                    dragging = true
+                    v.isPressed = false
+                    target.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                if (dragging) {
+                    target.translationX = dx
+                    target.alpha = 1f - min(1f, abs(dx) / target.width)
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                if (dragging) {
+                    val dx = e.rawX - downX
+                    val flung = abs(velocity) > flingMin && velocity * dx > 0
+                    if (flung || abs(dx) > target.width * 0.12f) {
+                        val end = if (dx > 0) target.width.toFloat() else -target.width.toFloat()
+                        target.animate().translationX(end).alpha(0f).setDuration(150).withEndAction { dismiss() }.start()
+                    } else {
+                        reset()
+                    }
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> if (dragging) reset()
+        }
+        v === target || dragging
+    }
+    target.setOnTouchListener(onTouch)
+    target.findViewById<View>(M.id.snackbar_action)?.setOnTouchListener(onTouch)
+}
