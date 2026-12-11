@@ -1,6 +1,6 @@
 # STingerLab-SN
 
-[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | **简体中文**
+[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | **简体中文**
 
 适用于 Magisk、KernelSU 和 APatch 的模块管理器，内置 [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) 宿主。
 

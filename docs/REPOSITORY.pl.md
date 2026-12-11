@@ -1,8 +1,8 @@
 # Repozytoria
 
-README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
-REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | **Polski** | [Português (Brasil)](REPOSITORY.pt-BR.md) | [简体中文](REPOSITORY.zh-CN.md)
+REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | **Polski** | [Português (Brasil)](REPOSITORY.pt-BR.md) | [Português (Portugal)](REPOSITORY.pt-PT.md) | [简体中文](REPOSITORY.zh-CN.md)
 
 Karta **Store** w STingerLab-SN wyświetla moduły z jednego lub kilku repozytoriów. Ta strona opisuje, co odczytuje aplikacja, jak łączy repozytoria i co się dzieje podczas instalacji, aktualizacji lub usuwania modułu. Powstała na podstawie kodu źródłowego aplikacji (`app/src/main/java/scorpion/stingerlab/sn/store/`).
 
@@ -116,7 +116,7 @@ Jeśli link do GitHuba nie ma `modules.json`, aplikacja buduje jednomodułowy ka
 - plik `.zip` z wydania pasujący do ABI urządzenia jest plikiem do pobrania (wydanie musi go mieć): ABI w nazwie pliku (`arm64`, `aarch64`, `armv7`, `armv7a`, `armeabi`, `arm32`, `x86_64`, `x86-64`, `x64`, `amd64`, `x86`, `i386`, `i686`, `riscv64`) jest porównywane z urządzeniem, zip bez ABI jest traktowany jako uniwersalny, pozostałe ABI są na końcu, a buildy `debug` po buildach release;
 - nazwa ABI jest rozpoznawana tylko wtedy, gdy występuje w nazwie pliku jako osobny człon, bez rozróżniania wielkości liter, a po obu jej stronach stoi znak niebędący literą ani cyfrą (np. `-`, `_` lub `.`) albo początek lub koniec nazwy: `module-arm64-v8a.zip` pasuje, `module-arm64v8a.zip` nie;
 - `id`, `name`, `author`, `description`, `version`, `versionCode` i `updateJson` są odczytywane z `module.prop` w tagu wydania (lub w domyślnej gałęzi);
-- notatki do wydania stają się dziennikiem zmian, czas publikacji — datą, a skrót (digest) zasobu z GitHuba — `sha256`, jeśli jest dostępny.
+- notatki do wydania stają się dziennikiem zmian, czas publikacji  -  datą, a skrót (digest) zasobu z GitHuba  -  `sha256`, jeśli jest dostępny.
 
 Jeśli `module.prop` nie da się odczytać, `id` modułu przyjmuje nazwę repozytorium.
 

@@ -1,8 +1,8 @@
 # المستودعات
 
-README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
-REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [简体中文](REPOSITORY.zh-CN.md)
+REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [Português (Portugal)](REPOSITORY.pt-PT.md) | [简体中文](REPOSITORY.zh-CN.md)
 
 يعرض تبويب **Store** في STingerLab-SN الوحدات من مستودع واحد أو أكثر. تصف هذه الصفحة ما يقرؤه التطبيق، وكيف يدمج المستودعات، وما يحدث عند تثبيت وحدة أو تحديثها أو إزالتها. كُتبت اعتمادًا على الشيفرة المصدرية للتطبيق (`app/src/main/java/scorpion/stingerlab/sn/store/`).
 

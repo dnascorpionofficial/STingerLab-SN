@@ -1,6 +1,6 @@
 # STingerLab-SN
 
-[English](../README.md) | **العربية** | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+[English](../README.md) | **العربية** | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
 مدير وحدات (Modules) لـ Magisk وKernelSU وAPatch مع مضيف [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) مدمج.
 
