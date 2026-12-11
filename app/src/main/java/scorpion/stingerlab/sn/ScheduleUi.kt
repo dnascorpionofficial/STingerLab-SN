@@ -5,14 +5,20 @@ import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
+import com.google.android.material.R as MaterialR
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -48,6 +54,22 @@ fun Context.formatShort(at: Long): String {
 }
 
 fun Context.scheduleLabel(task: ScheduledTask): String = "${getString(task.kind.label)} \u00b7 ${formatShort(task.at)}"
+
+private fun View.styleTimePickerButtons() {
+    fun tint(attr: Int) = ColorStateList.valueOf(MaterialColors.getColor(this, attr))
+    fun button(id: Int) = findViewById<MaterialButton>(id).apply {
+        strokeWidth = resources.getDimensionPixelSize(R.dimen.time_picker_stroke)
+        strokeColor = tint(MaterialR.attr.colorOutline)
+        backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+    }
+    button(MaterialR.id.material_timepicker_mode_button).iconTint = tint(MaterialR.attr.colorOnSurface)
+    button(MaterialR.id.material_timepicker_cancel_button).setTextColor(tint(MaterialR.attr.colorOnSurface))
+    button(MaterialR.id.material_timepicker_ok_button).apply {
+        strokeWidth = 0
+        backgroundTintList = tint(androidx.appcompat.R.attr.colorPrimary)
+        setTextColor(tint(MaterialR.attr.colorOnPrimary))
+    }
+}
 
 fun AppCompatActivity.showScheduleDialog(
     kinds: List<TaskKind>,
@@ -98,6 +120,7 @@ fun AppCompatActivity.showScheduleDialog(
             .apply {
                 addOnPositiveButtonClickListener { picked(this.hour, this.minute) }
                 addOnDismissListener { release() }
+                viewLifecycleOwnerLiveData.observe(this@showScheduleDialog) { owner -> if (owner != null) requireView().styleTimePickerButtons() }
                 hold()
                 show(supportFragmentManager, null)
             }

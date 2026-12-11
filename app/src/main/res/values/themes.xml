@@ -14,6 +14,7 @@
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/text_hint</item>
         <item name="colorOutlineVariant">@color/divider</item>
+        <item name="materialTimePickerTheme">@style/ThemeOverlay.STingerLabSN.TimePicker</item>
     </style>
 
     <style name="Theme.STingerLabSN.WebUI">
@@ -29,6 +30,14 @@
         <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.OutlinedButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.OutlinedButton</item>
+    </style>
+
+    <style name="ThemeOverlay.STingerLabSN.TimePicker" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="colorPrimaryContainer">@color/accent</item>
+        <item name="colorOnPrimaryContainer">@color/on_accent</item>
+        <item name="colorTertiaryContainer">@color/accent</item>
+        <item name="colorOnTertiaryContainer">@color/on_accent</item>
+        <item name="colorSurfaceContainerHighest">@color/card_stroke</item>
     </style>
 
     <style name="TextAppearance.STingerLabSN.ChipBold" parent="TextAppearance.Material3.LabelLarge">
