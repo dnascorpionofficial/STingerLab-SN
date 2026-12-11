@@ -1,8 +1,8 @@
 # Dépôts
 
-README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
-REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | **Français** | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [简体中文](REPOSITORY.zh-CN.md)
+REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | **Français** | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [Português (Portugal)](REPOSITORY.pt-PT.md) | [简体中文](REPOSITORY.zh-CN.md)
 
 L'onglet **Store** de STingerLab-SN liste les modules provenant d'un ou plusieurs dépôts. Cette page décrit ce que l'application lit, comment elle fusionne les dépôts, et ce qui se passe lorsque vous installez, mettez à jour ou supprimez un module. Elle est rédigée d'après le code source de l'application (`app/src/main/java/scorpion/stingerlab/sn/store/`).
 

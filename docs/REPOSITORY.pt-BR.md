@@ -1,8 +1,8 @@
 # Repositórios
 
-README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
-REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | **Português (Brasil)** | [简体中文](REPOSITORY.zh-CN.md)
+REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | [日本語](REPOSITORY.ja.md) | [Polski](REPOSITORY.pl.md) | **Português (Brasil)** | [Português (Portugal)](REPOSITORY.pt-PT.md) | [简体中文](REPOSITORY.zh-CN.md)
 
 A aba **Store** do STingerLab-SN lista módulos de um ou mais repositórios. Esta página descreve o que o app lê, como ele combina os repositórios e o que acontece quando você instala, atualiza ou remove um módulo. Foi escrita a partir do código-fonte do app (`app/src/main/java/scorpion/stingerlab/sn/store/`).
 

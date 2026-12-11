@@ -1,8 +1,8 @@
 # リポジトリ
 
-README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+README: [English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
-REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | **日本語** | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [简体中文](REPOSITORY.zh-CN.md)
+REPOSITORY: [English](REPOSITORY.md) | [العربية](REPOSITORY.ar.md) | [Français](REPOSITORY.fr.md) | **日本語** | [Polski](REPOSITORY.pl.md) | [Português (Brasil)](REPOSITORY.pt-BR.md) | [Português (Portugal)](REPOSITORY.pt-PT.md) | [简体中文](REPOSITORY.zh-CN.md)
 
 STingerLab-SN の **Store** タブには、1 つ以上のリポジトリのモジュールが一覧表示されます。このページでは、アプリが何を読み込むか、リポジトリをどのように統合するか、モジュールのインストール・更新・削除時に何が起こるかを説明します。アプリのソース（`app/src/main/java/scorpion/stingerlab/sn/store/`）をもとに書かれています。
 

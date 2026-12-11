@@ -1,6 +1,6 @@
 # STingerLab-SN
 
-[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | **日本語** | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | **日本語** | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
 Magisk、KernelSU、APatch 向けのモジュールマネージャーです。[KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) ホストを内蔵しています。
 

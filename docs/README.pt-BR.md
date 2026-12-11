@@ -1,6 +1,6 @@
 # STingerLab-SN
 
-[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | **Português (Brasil)** | [简体中文](README.zh-CN.md)
+[English](../README.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Polski](README.pl.md) | **Português (Brasil)** | [Português (Portugal)](README.pt-PT.md) | [简体中文](README.zh-CN.md)
 
 Um gerenciador de módulos para Magisk, KernelSU e APatch com um host de [KernelSU WebUI](https://kernelsu.org/guide/module-webui.html) integrado.
 
