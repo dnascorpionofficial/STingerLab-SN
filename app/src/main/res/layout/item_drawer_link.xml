@@ -16,10 +16,10 @@
     android:paddingEnd="12dp">
 
     <TextView
+        android:id="@+id/link_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="@string/status_title"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         android:textStyle="bold" />

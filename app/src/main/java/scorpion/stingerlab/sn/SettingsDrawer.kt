@@ -19,6 +19,7 @@ class DrawerCallbacks(
     val onTabsFull: () -> Unit,
     val onInfo: () -> Unit,
     val onStatus: () -> Unit,
+    val onSchedulers: () -> Unit,
     val onStyle: () -> Unit = {},
     val onVisibility: () -> Unit = {},
     val onNavMode: () -> Unit = {},
@@ -137,7 +138,14 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         container.addView(group)
     }
-    container.addView(inflater.inflate(R.layout.item_drawer_link, container, false).apply { setOnClickListener { cb.onStatus() } })
+    fun link(label: Int, onClick: () -> Unit) = container.addView(
+        inflater.inflate(R.layout.item_drawer_link, container, false).apply {
+            findViewById<TextView>(R.id.link_label).setText(label)
+            setOnClickListener { onClick() }
+        }
+    )
+    link(R.string.schedulers, cb.onSchedulers)
+    link(R.string.status_title, cb.onStatus)
     refresh()
 }
 

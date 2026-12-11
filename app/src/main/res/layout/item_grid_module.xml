@@ -46,6 +46,17 @@
             android:visibility="gone" />
 
         <ImageView
+            android:id="@+id/scheduled"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_schedule"
+            android:visibility="gone"
+            app:tint="?attr/colorPrimary" />
+
+        <ImageView
             android:id="@+id/mark"
             android:layout_width="18dp"
             android:layout_height="18dp"

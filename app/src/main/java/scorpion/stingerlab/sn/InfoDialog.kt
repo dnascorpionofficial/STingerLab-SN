@@ -253,11 +253,18 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.info_marked_actions_title, R.string.info_marked_actions_body, R.drawable.ic_all_modules)
     row(R.string.info_grid_tile_title, R.string.info_grid_tile_body, R.drawable.ic_grid)
 
+    header(R.string.info_section_scheduler)
+    row(R.string.schedule, R.string.info_sched_create_body, R.drawable.ic_schedule)
+    row(R.string.schedule_auto_reboot, R.string.info_sched_reboot_body, R.drawable.ic_reboot)
+    row(R.string.schedulers, R.string.info_sched_manage_body, R.drawable.ic_schedule)
+    row(R.string.schedule_missed_title, R.string.info_sched_missed_body, R.drawable.ic_redo)
+
     header(R.string.info_section_status)
     note(R.string.info_status_icons_note)
     row(R.string.module_disabled, R.string.info_status_disabled_body, R.drawable.ic_block, red)
     row(R.string.module_hidden, R.string.info_status_hidden_body, R.drawable.ic_visibility_off, red)
     row(R.string.badge_pending_removal, R.string.info_status_removing_body, R.drawable.ic_delete, red)
+    row(R.string.badge_scheduled, R.string.info_status_scheduled_body, R.drawable.ic_schedule, ContextCompat.getColor(this, R.color.badge_installed_fg))
     row(R.string.module_update_available, R.string.info_status_update_body, R.drawable.ic_update, ContextCompat.getColor(this, R.color.update_chip))
 
     header(R.string.info_section_tags)

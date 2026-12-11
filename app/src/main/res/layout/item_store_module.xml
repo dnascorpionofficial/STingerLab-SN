@@ -155,6 +155,11 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/badge_scheduled"
+                style="@style/StoreTag.Installed"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/badge_update"
                 style="@style/StoreTag.Update"
                 android:text="@string/badge_update" />

@@ -24,6 +24,7 @@ import scorpion.stingerlab.sn.ModuleUpdateChecker
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.fitSystemBars
+import scorpion.stingerlab.sn.scheduleLabel
 import scorpion.stingerlab.sn.setBackButton
 import scorpion.stingerlab.sn.changelogWebView
 import scorpion.stingerlab.sn.databinding.ActivityModuleDetailBinding
@@ -154,6 +155,9 @@ class ModuleDetailActivity : AppCompatActivity() {
 
         binding.badgeInstalled.isVisible = inst != null && !update
         binding.badgeReboot.isVisible = inst?.pendingReboot == true
+        val scheduled = ScheduledTasks.taskFor(inst?.id ?: id)
+        binding.badgeScheduled.isVisible = scheduled != null
+        if (scheduled != null) binding.badgeScheduled.text = scheduleLabel(scheduled)
         binding.badgeUpdate.isVisible = update
         binding.badgeRemoving.isVisible = inst?.removing == true
         binding.badgeDisabled.isVisible = inst?.disabled == true

@@ -29,10 +29,13 @@ import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
 
 internal const val DANGER_RED = 0xFFE53935.toInt()
 
-internal fun Activity.sheetAction(dialog: BottomSheetDialog, body: LinearLayout, icon: Int, label: Int, danger: Boolean = false, run: () -> Unit) {
+internal fun Activity.sheetAction(dialog: BottomSheetDialog, body: LinearLayout, icon: Int, label: Int, danger: Boolean = false, run: () -> Unit) =
+    sheetAction(dialog, body, icon, getString(label), danger, run)
+
+internal fun Activity.sheetAction(dialog: BottomSheetDialog, body: LinearLayout, icon: Int, label: CharSequence, danger: Boolean = false, run: () -> Unit) {
     val row = ItemSheetActionBinding.inflate(layoutInflater, body, false)
     row.icon.setImageResource(icon)
-    row.label.setText(label)
+    row.label.text = label
     if (danger) {
         row.icon.imageTintList = ColorStateList.valueOf(DANGER_RED)
         row.label.setTextColor(DANGER_RED)

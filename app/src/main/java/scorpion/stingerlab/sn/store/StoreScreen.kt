@@ -28,6 +28,7 @@ import scorpion.stingerlab.sn.databinding.ActivityMainBinding
 import scorpion.stingerlab.sn.databinding.ItemRepoBinding
 import scorpion.stingerlab.sn.databinding.ItemStoreModuleBinding
 import scorpion.stingerlab.sn.databinding.SheetReposBinding
+import scorpion.stingerlab.sn.scheduleLabel
 import scorpion.stingerlab.sn.setExpandedContent
 import scorpion.stingerlab.sn.showMessage
 
@@ -135,6 +136,8 @@ class StoreScreen(
             adapter.notifyDataSetChanged()
         }
     }
+
+    fun refreshTags() = adapter.notifyDataSetChanged()
 
     fun scrollToTop() = binding.storeList.smoothScrollToPosition(0)
 
@@ -402,6 +405,9 @@ class StoreScreen(
             b.category.text = m.category
             b.badgeInstalled.isVisible = cur != null && !update
             b.badgeReboot.isVisible = cur?.pendingReboot == true
+            val scheduled = ScheduledTasks.taskFor(cur?.id ?: m.id)
+            b.badgeScheduled.isVisible = scheduled != null
+            if (scheduled != null) b.badgeScheduled.text = activity.scheduleLabel(scheduled)
             b.badgeUpdate.isVisible = update
             b.badgeRemoving.isVisible = cur?.removing == true
             b.badgeDisabled.isVisible = cur?.disabled == true

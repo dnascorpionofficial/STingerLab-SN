@@ -173,6 +173,26 @@
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp">
 
+                    <ImageView
+                        android:id="@+id/scheduled_icon"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="4dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_schedule"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/scheduled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.STingerLabSN.ChipBold"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/chip_meta_text_size"
+                        android:visibility="gone" />
+
                     <TextView
                         android:id="@+id/size"
                         android:layout_width="wrap_content"

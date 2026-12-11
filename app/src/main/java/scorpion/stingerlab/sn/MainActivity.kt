@@ -83,6 +83,11 @@ import scorpion.stingerlab.sn.store.StoreScreen
 import scorpion.stingerlab.sn.store.StorePrefetch
 import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.StoreVersion
+import scorpion.stingerlab.sn.store.ScheduleService
+import scorpion.stingerlab.sn.store.ScheduledTask
+import scorpion.stingerlab.sn.store.ScheduledTasks
+import scorpion.stingerlab.sn.store.TaskKind
+import scorpion.stingerlab.sn.store.TaskTarget
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.core.net.toUri
 import androidx.core.content.edit
@@ -208,6 +213,17 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val activeList: RecyclerView get() = if (gridActive) binding.gridList else binding.list
     private val activeContent: View get() = if (storeShown) binding.storeSwipe else activeList
     private val prefs by lazy { getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE) }
+    private val missedHandled = mutableSetOf<Int>()
+    private var missedOpen = false
+    private val scheduleListener: (Boolean) -> Unit = { modulesChanged ->
+        if (modulesChanged) {
+            LabState.modulesChanged = false
+            refresh()
+        } else {
+            notifyLists()
+        }
+        store.refreshTags()
+    }
     private val cardColor by lazy { ContextCompat.getColor(this, R.color.card) }
     private val darkCard by lazy { ColorUtils.calculateLuminance(cardColor) < 0.5 }
     private val normalText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant) }
@@ -373,6 +389,18 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             noSlide = false
             store.query.takeIf { it.isNotEmpty() }?.let(binding.toolbar::showSearch)
         }
+        if (savedInstanceState == null) handleRebootPrompt(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleRebootPrompt(intent)
+    }
+
+    private fun handleRebootPrompt(intent: Intent) {
+        if (!intent.getBooleanExtra(ScheduleService.EXTRA_REBOOT_PROMPT, false)) return
+        intent.removeExtra(ScheduleService.EXTRA_REBOOT_PROMPT)
+        showRebootRequired(R.string.reboot_to_apply_message)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -586,6 +614,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
                 onStatus = { showSystemStatus(allModules) },
+                onSchedulers = ::showSchedulers,
                 onStyle = {
                     store.syncPrefs()
                     refresh()
@@ -670,6 +699,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             LabState.modulesChanged = false
             refresh()
         }
+        ScheduledTasks.listener = scheduleListener
+        ScheduledTasks.armAll()
+        showMissed()
     }
 
     private fun refresh() {
@@ -1001,9 +1033,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         showSheet(dialog, sheet.root)
     }
 
-    private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: Int): LinearLayout {
+    private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: Int): LinearLayout = sheetGroup(sheet, getString(title))
+
+    private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: CharSequence): LinearLayout {
         val g = ItemSheetGroupBinding.inflate(layoutInflater, sheet.actions, false)
-        g.title.setText(title)
+        g.title.text = title
         sheet.actions.addView(g.root)
         return g.body
     }
@@ -1181,6 +1215,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
             }
         }
+        scheduleAction(dialog, actions, listOf(item))
         action(actions, R.drawable.ic_push_pin, if (item.pinned) R.string.unpin else R.string.pin) { togglePin(item) }
         val favourite = item.id in stringSet(KEY_FAVOURITES)
         action(
@@ -1293,7 +1328,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             binding.actionsRow.setOnTouchListener(consumeTouch)
             texts = listOf(
                 binding.name, binding.author, binding.version, binding.versionCode,
-                binding.desc, binding.size, binding.date
+                binding.desc, binding.size, binding.date, binding.scheduled
             )
             val scale = ChipScale.factor(binding.root.context)
             if (scale > 1f) {
@@ -1305,6 +1340,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     (binding.root.resources.getDimension(R.dimen.chip_meta_height) * scale).toInt()
                 ChipScale.applyMetaText(binding.size, scale)
                 ChipScale.applyMetaText(binding.date, scale)
+                ChipScale.applyMetaText(binding.scheduled, scale)
             }
         }
     }
@@ -1333,7 +1369,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.versionCode.text = resources.getString(R.string.version_code, item.versionCode)
             holder.binding.versionCode.isVisible = item.versionCode.isNotEmpty()
             holder.binding.size.text = item.size
-            holder.binding.size.isVisible = item.size.isNotEmpty()
+            val scheduled = ScheduledTasks.taskFor(id)
+            holder.binding.size.isVisible = scheduled == null && item.size.isNotEmpty()
             holder.binding.toggle.setOnCheckedChangeListener(null)
             holder.binding.toggle.isEnabled = true
             holder.binding.toggle.isChecked = !item.disabled
@@ -1347,9 +1384,15 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.statusHidden.isVisible = item.hidden
             holder.binding.statusUpdate.isVisible = item.updateAvailable
             holder.binding.date.setDates(item.date, item.dateShort)
-            holder.binding.date.isVisible = item.date.isNotEmpty()
+            holder.binding.date.isVisible = scheduled == null && item.date.isNotEmpty()
             holder.binding.sizeDateDivider.isVisible = holder.binding.size.isVisible && holder.binding.date.isVisible
-            holder.binding.sizeDateChip.isVisible = holder.binding.size.isVisible || holder.binding.date.isVisible
+            holder.binding.scheduledIcon.isVisible = scheduled != null
+            holder.binding.scheduled.isVisible = scheduled != null
+            if (scheduled != null) {
+                holder.binding.scheduled.text = scheduleLabel(scheduled)
+                holder.binding.scheduled.setOnClickListener { showScheduled(id, scheduled) }
+            }
+            holder.binding.sizeDateChip.isVisible = holder.binding.size.isVisible || holder.binding.date.isVisible || scheduled != null
             holder.binding.desc.text = item.desc
             holder.binding.tagZygiskImpl.isVisible = item.zygiskImpl
             holder.binding.tagZygiskBased.isVisible = item.zygiskBased
@@ -1379,6 +1422,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 if (busy) it.setShadowLayer(4 * d, 0f, d, ColorUtils.setAlphaComponent(halo, 0xE6))
                 else it.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
             }
+            holder.binding.scheduledIcon.imageTintList = ColorStateList.valueOf(text)
             val sw = holder.binding.toggle
             val defaults = toggleDefaults ?: ToggleTints(sw.trackTintList, sw.thumbTintList, sw.trackDecorationTintList)
                 .also { toggleDefaults = it }
@@ -1486,6 +1530,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             )
             b.mark.isVisible = isMarked
             b.favourite.isVisible = item.id in favourites
+            b.scheduled.isVisible = ScheduledTasks.taskFor(item.id) != null
             b.card.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
             )
@@ -1587,6 +1632,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             else startActivity(InstallActivity.fromAction(this, item.id, item.name))
         }
         action(R.drawable.ic_info, R.string.open_module_details) { openDetails(item.id) }
+        scheduleAction(dialog, group, listOf(item))
         action(R.drawable.ic_push_pin, if (item.pinned) R.string.unpin else R.string.pin) { togglePin(item) }
         val favourite = item.id in stringSet(KEY_FAVOURITES)
         action(
@@ -1621,6 +1667,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (toEnable.isNotEmpty()) action(R.drawable.ic_power, R.string.enable_marked) { setMarkedEnabled(toEnable, true) }
         if (toUninstall.isNotEmpty()) action(R.drawable.ic_delete, R.string.uninstall_marked, danger = true) { uninstallMarked(toUninstall) }
         if (toCancel.isNotEmpty()) action(R.drawable.ic_undo, R.string.cancel_uninstall_marked) { cancelUninstall(toCancel) }
+        scheduleAction(dialog, group, mods)
         val inFavourites = activeMode == TabMode.FAVOURITE
         if (!inFavourites && mods.none { it.id in favouriteIds }) action(R.drawable.ic_star_outline, R.string.favourite_add) { setMarkedFavourite(mods, true) }
         if (inFavourites || mods.all { it.id in favouriteIds }) action(R.drawable.ic_star, R.string.favourite_remove) { setMarkedFavourite(mods, false) }
@@ -1628,6 +1675,94 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         action(R.drawable.ic_close, R.string.clear_marks) { clearMarks() }
 
         showSheet(dialog, sheet.root)
+    }
+
+    private fun scheduleAction(dialog: BottomSheetDialog, group: LinearLayout, mods: List<Module>) {
+        val scheduled = mods.singleOrNull()?.let { ScheduledTasks.taskFor(it.id) }
+        if (scheduled == null) {
+            sheetAction(dialog, group, R.drawable.ic_schedule, R.string.schedule) { scheduleModules(mods) }
+        } else {
+            sheetAction(dialog, group, R.drawable.ic_schedule, getString(R.string.schedule_scheduled_row, scheduleLabel(scheduled))) {
+                showScheduled(mods.first().id, scheduled)
+            }
+        }
+    }
+
+    private fun scheduleModules(mods: List<Module>) {
+        val targets = mapOf(
+            TaskKind.DISABLE to mods.filter { !it.disabled },
+            TaskKind.ENABLE to mods.filter { it.disabled },
+            TaskKind.UNINSTALL to mods.filter { !it.removing }
+        ).filterValues { it.isNotEmpty() }
+        showScheduleDialog(targets.keys.toList()) { kind, at, reboot ->
+            commitSchedule(kind, at, reboot, targets.getValue(kind).map { TaskTarget(it.id, it.name) }) { done ->
+                if (done) clearMarks()
+            }
+        }
+    }
+
+    private fun showScheduled(id: String, task: ScheduledTask) {
+        showConfirm(
+            R.drawable.ic_schedule, getString(task.kind.label), getString(R.string.schedule_due, formatDue(this, task.at)),
+            R.string.schedule_cancel, R.string.close
+        ) {
+            ScheduledTasks.detach(id)
+            showMessage(R.string.schedule_cancelled, MessageType.SUCCESS)
+        }
+    }
+
+    private fun showSchedulers() {
+        val tasks = ScheduledTasks.all()
+        if (tasks.isEmpty()) {
+            showMessage(R.string.schedulers_empty)
+            return
+        }
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
+        sheet.title.setText(R.string.schedulers)
+        tasks.forEachIndexed { i, task ->
+            val title = listOfNotNull(
+                getString(R.string.schedulers_task, i + 1),
+                getString(task.kind.label),
+                formatDue(this, task.at),
+                getString(R.string.schedule_auto_reboot).takeIf { task.reboot }
+            ).joinToString(" \u00b7 ") + "\n" + task.targets.joinToString { it.name }
+            val group = sheetGroup(sheet, title)
+            sheetAction(dialog, group, R.drawable.ic_schedule, R.string.schedule_edit) {
+                showScheduleDialog(listOf(task.kind), task.at, task.reboot) { _, at, reboot ->
+                    ScheduledTasks.update(task.id, at, reboot)
+                    showMessage(getString(R.string.schedule_set, formatDue(this, at)), MessageType.SUCCESS)
+                }
+            }
+            sheetAction(dialog, group, R.drawable.ic_redo, R.string.schedule_run_now) {
+                startForegroundService(ScheduleService.intent(this, task.id))
+            }
+            sheetAction(dialog, group, R.drawable.ic_delete, R.string.schedule_delete, danger = true) {
+                showConfirm(R.drawable.ic_delete, getString(R.string.schedule_delete), title) {
+                    ScheduledTasks.remove(task.id)
+                    showMessage(R.string.schedule_cancelled, MessageType.SUCCESS)
+                }
+            }
+        }
+        showSheet(dialog, sheet.root)
+    }
+
+    private fun showMissed() {
+        if (missedOpen) return
+        val task = ScheduledTasks.missed().firstOrNull { it.id !in missedHandled } ?: return
+        missedOpen = true
+        fun next(run: () -> Unit) {
+            missedOpen = false
+            missedHandled.add(task.id)
+            run()
+            showMissed()
+        }
+        showConfirmDialog(
+            getString(R.string.schedule_missed_title),
+            getString(R.string.schedule_missed_message, getString(task.kind.label), task.targets.joinToString { it.name }, formatDue(this, task.at)),
+            R.drawable.ic_schedule, R.string.schedule_run_now, R.string.schedule_skip,
+            onCancel = { next { ScheduledTasks.remove(task.id) } }
+        ) { next { startForegroundService(ScheduleService.intent(this, task.id)) } }.setCancelable(false)
     }
 
     private fun setMarkedEnabled(mods: List<Module>, enable: Boolean) {
@@ -1957,5 +2092,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         super.onDestroy()
         titleMarquee.cancel()
         FileSystemService.removeListener(this)
+        if (ScheduledTasks.listener === scheduleListener) ScheduledTasks.listener = null
     }
 }
