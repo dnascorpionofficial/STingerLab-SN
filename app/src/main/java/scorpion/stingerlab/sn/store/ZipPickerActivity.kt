@@ -12,13 +12,17 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.EntryAdapter
 import scorpion.stingerlab.sn.FileListActivity
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.MessageType
 import scorpion.stingerlab.sn.bindFileEntry
+import scorpion.stingerlab.sn.commitSchedule
 import scorpion.stingerlab.sn.databinding.ActivityZipPickerBinding
 import scorpion.stingerlab.sn.databinding.DialogLinkBinding
 import scorpion.stingerlab.sn.databinding.ItemZipBinding
 import scorpion.stingerlab.sn.enableClearEdgeToEdge
 import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.showBlurred
+import scorpion.stingerlab.sn.showMessage
+import scorpion.stingerlab.sn.showScheduleDialog
 
 class ZipPickerActivity : FileListActivity() {
     private lateinit var binding: ActivityZipPickerBinding
@@ -59,6 +63,11 @@ class ZipPickerActivity : FileListActivity() {
             if (selected.isEmpty()) return@setOnClickListener
             startActivity(InstallActivity.fromPaths(this, ArrayList(selected)))
             finish()
+        }
+        binding.btnSchedule.setOnClickListener {
+            val paths = selected.toList()
+            if (paths.isEmpty()) return@setOnClickListener
+            showScheduleDialog(listOf(TaskKind.INSTALL)) { _, at, reboot -> stage(paths, at, reboot) }
         }
         binding.toolbar.inflateMenu(R.menu.zip_picker_menu)
         binding.toolbar.setOnMenuItemClickListener {
@@ -105,6 +114,35 @@ class ZipPickerActivity : FileListActivity() {
         }
     }
 
+    private fun stage(paths: List<String>, at: Long, reboot: Boolean) {
+        val manager = fs ?: return
+        App.executor.execute {
+            val dir = ScheduledTasks.newStagingDir()
+            val targets = paths.mapIndexedNotNull { i, path ->
+                val zip = File(dir, "$i-${path.substringAfterLast('/')}")
+                val props = runCatching {
+                    manager.getFile(path).newInputStream().use { src -> zip.outputStream().use { src.copyTo(it) } }
+                    ModuleInstaller.readProps(zip)
+                }.getOrNull()
+                if (props == null) {
+                    zip.delete()
+                    return@mapIndexedNotNull null
+                }
+                TaskTarget(props["id"].orEmpty(), props["name"].orEmpty().ifEmpty { zip.name.substringAfter('-') }, zip.path)
+            }
+            runOnUiThread {
+                if (targets.isEmpty() || isFinishing || isDestroyed) {
+                    dir.deleteRecursively()
+                    if (targets.isEmpty()) showMessage(R.string.install_not_module, MessageType.ERROR)
+                    return@runOnUiThread
+                }
+                commitSchedule(TaskKind.INSTALL, at, reboot, targets) { done ->
+                    if (done) finish() else dir.deleteRecursively()
+                }
+            }
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
@@ -120,7 +158,7 @@ class ZipPickerActivity : FileListActivity() {
 
     private fun updateButton() {
         val n = selected.size
-        binding.btnInstall.isVisible = n > 0
+        binding.actions.isVisible = n > 0
         binding.btnInstall.text = if (n == 1) getString(R.string.install) else getString(R.string.install_bulk, n)
         binding.toolbar.subtitle = if (n > 0) getString(R.string.zip_selected_count, n) else null
     }

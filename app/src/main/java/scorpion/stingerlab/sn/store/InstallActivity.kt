@@ -36,6 +36,8 @@ import scorpion.stingerlab.sn.isNightMode
 import scorpion.stingerlab.sn.reapplyTheme
 import scorpion.stingerlab.sn.MessageType
 import scorpion.stingerlab.sn.showMessage
+import scorpion.stingerlab.sn.commitSchedule
+import scorpion.stingerlab.sn.showScheduleDialog
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -52,6 +54,9 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
+        private const val EXTRA_LOG = "scheduled_log"
+        private const val EXTRA_FAILED = "scheduled_failed"
+        private const val EXTRA_PROMPT = "scheduled_prompt"
         private const val CHECK_TIMEOUT_S = 8L
         private const val DOWNLOAD_ATTEMPTS = 2
         private const val RETRY_DELAY_MS = 500L
@@ -78,6 +83,12 @@ class InstallActivity : AppCompatActivity() {
             Intent(context, InstallActivity::class.java)
                 .putStringArrayListExtra(EXTRA_PATHS, paths)
                 .putExtra(EXTRA_TOKEN, token)
+
+        fun fromLog(context: Context, failed: Boolean, rebootPrompt: Boolean): Intent =
+            Intent(context, InstallActivity::class.java)
+                .putExtra(EXTRA_LOG, true)
+                .putExtra(EXTRA_FAILED, failed)
+                .putExtra(EXTRA_PROMPT, rebootPrompt)
     }
 
     private enum class Phase { PREPARE, INSTALL, DONE }
@@ -141,6 +152,9 @@ class InstallActivity : AppCompatActivity() {
         binding.btnCopy.setOnClickListener { copyLog() }
         binding.btnAbort.setOnClickListener { requestAbort() }
         binding.btnInstall.setOnClickListener { startInstall() }
+        binding.btnSchedule.setOnClickListener {
+            downloaded?.let { zip -> showScheduleDialog(listOf(TaskKind.INSTALL)) { _, at, reboot -> scheduleZip(zip, at, reboot) } }
+        }
         binding.btnReboot.setOnClickListener {
             App.executor.execute { ModuleInstaller.reboot() }
         }
@@ -196,6 +210,7 @@ class InstallActivity : AppCompatActivity() {
         binding.log.text = log
         binding.btnReboot.isVisible = rebootVisible
         binding.btnInstall.isVisible = installVisible
+        binding.btnSchedule.isVisible = installVisible
         binding.fileCard.isVisible = fileVisible
         binding.fileName.text = fileName
         binding.fileSub.text = fileSub
@@ -214,6 +229,10 @@ class InstallActivity : AppCompatActivity() {
 
     private fun begin() {
         val external = intent.action == Intent.ACTION_VIEW
+        if (!external && intent.getBooleanExtra(EXTRA_LOG, false)) {
+            showScheduledLog()
+            return
+        }
         if (!external && intent.getStringExtra(EXTRA_TOKEN) != token) {
             finish()
             return
@@ -354,6 +373,7 @@ class InstallActivity : AppCompatActivity() {
         setStatus(getString(R.string.install_downloaded), busy = false)
         binding.fileSub.text = listOf(Formatter.formatShortFileSize(this, zip.length()), ModuleInstaller.DOWNLOAD_FOLDER).joinToString(" \u00b7 ")
         binding.btnInstall.isVisible = true
+        binding.btnSchedule.isVisible = true
     }
 
     private fun cleanup(zip: File, dropSaved: Boolean = true) {
@@ -377,6 +397,7 @@ class InstallActivity : AppCompatActivity() {
         val zip = downloaded ?: return
         downloaded = null
         binding.btnInstall.isVisible = false
+        binding.btnSchedule.isVisible = false
         App.executor.execute { flash(zip) }
     }
 
@@ -404,6 +425,12 @@ class InstallActivity : AppCompatActivity() {
             .setTitle(getString(R.string.install_confirm_title, name.ifEmpty { zip.name }))
             .setMessage(getString(R.string.install_confirm_message, version.ifEmpty { "?" }, author.ifEmpty { "?" }))
             .setPositiveButton(R.string.install) { _, _ -> App.executor.execute { flash(zip) } }
+            .setNeutralButton(R.string.schedule) { _, _ ->
+                val retry = { confirm(zip, name, version, author) }
+                showScheduleDialog(listOf(TaskKind.INSTALL), onDismiss = retry) { _, at, reboot ->
+                    scheduleZip(zip, at, reboot, retry)
+                }
+            }
             .setNegativeButton(R.string.action_cancel) { _, _ ->
                 cleanup(zip)
                 finish()
@@ -413,6 +440,54 @@ class InstallActivity : AppCompatActivity() {
                 finish()
             }
             .show()
+    }
+
+    private fun scheduleZip(zip: File, at: Long, reboot: Boolean, retry: (() -> Unit)? = null) {
+        val staged = File(ScheduledTasks.newStagingDir(), zip.name)
+        App.executor.execute {
+            val error = runCatching { zip.copyTo(staged, overwrite = true) }.exceptionOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    staged.parentFile?.deleteRecursively()
+                    return@runOnUiThread
+                }
+                if (error != null) {
+                    staged.parentFile?.deleteRecursively()
+                    showMessage(getString(R.string.install_copy_failed, error.message.orEmpty()), MessageType.ERROR)
+                    retry?.invoke()
+                    return@runOnUiThread
+                }
+                val target = TaskTarget(pendingId, binding.title.text.toString(), staged.path, pendingSource)
+                commitSchedule(TaskKind.INSTALL, at, reboot, listOf(target)) { done ->
+                    if (!done) {
+                        staged.parentFile?.deleteRecursively()
+                        retry?.invoke()
+                        return@commitSchedule
+                    }
+                    downloaded = null
+                    cleanup(zip, dropSaved = false)
+                    finish()
+                }
+            }
+        }
+    }
+
+    private fun showScheduledLog() {
+        phase = Phase.DONE
+        binding.title.setText(R.string.schedule_log_title)
+        val failed = intent.getBooleanExtra(EXTRA_FAILED, false)
+        setStatus(getString(if (failed) R.string.schedule_result_failed else R.string.schedule_result_ok), busy = false, error = failed)
+        binding.btnReboot.isVisible = intent.getBooleanExtra(EXTRA_PROMPT, false)
+        App.executor.execute {
+            runCatching { ScheduledTasks.logFile.readLines() }.getOrDefault(emptyList()).forEach {
+                when {
+                    it.startsWith("# ") -> appendLog(it.removePrefix("# "), LogStyle.HEADER)
+                    it.startsWith("\u2713") -> appendLog(it, LogStyle.SUCCESS)
+                    it.startsWith("\u2717") -> appendLog(it, LogStyle.ERROR)
+                    else -> appendLog(it)
+                }
+            }
+        }
     }
 
     private fun requireManager(): ManagerInfo? {

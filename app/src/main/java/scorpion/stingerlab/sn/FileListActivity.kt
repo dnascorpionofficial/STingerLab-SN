@@ -85,7 +85,8 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     protected open val fallbackToRoot = false
     protected open val showParentEntry = false
     protected lateinit var currentPath: String
-    private var fs: FileSystemManager? = null
+    protected var fs: FileSystemManager? = null
+        private set
     private val upCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             goUp()
