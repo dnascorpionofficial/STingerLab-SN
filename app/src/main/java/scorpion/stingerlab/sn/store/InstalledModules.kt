@@ -19,6 +19,7 @@ object InstalledModules {
             "[ -n \"\$u\" ] && echo \"@@UPDATED:\$u\"; " +
             "cat \"\$p\"; echo; done"
         val lines = Shell.cmd(script).exec().out
+        val toggled = PendingReboot.toggled()
         val result = ArrayList<InstalledModule>()
         var id: String? = null
         var props = HashMap<String, String>()
@@ -40,7 +41,7 @@ object InstalledModules {
                     updateJson = props["updatejson"].orEmpty(),
                     disabled = disabled,
                     removing = removing,
-                    pendingReboot = PendingReboot.isFreshSeconds(updated),
+                    pendingReboot = PendingReboot.isFreshSeconds(updated) || removing || cur in toggled,
                     hasWebUI = webui,
                 )
             )

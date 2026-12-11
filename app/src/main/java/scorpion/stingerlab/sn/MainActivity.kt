@@ -111,8 +111,6 @@ private const val KEY_PINNED = "pinned_modules"
 internal const val KEY_FAVOURITES = "favourite_modules"
 internal const val KEY_HIDDEN = "hidden_modules"
 private const val STATE_STORE = "store_shown"
-private const val KEY_PENDING_REBOOT = "pending_reboot"
-private const val KEY_PENDING_BOOT = "pending_boot_id"
 private const val PENDING_REBOOT_AMBER = 0xFFF9A825.toInt()
 private const val BANNER_INK_LIGHT = 0xFFF5F5F5.toInt()
 private const val BANNER_INK_DARK = 0xFF121212.toInt()
@@ -553,7 +551,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun applyModuleStates(states: Map<String, Boolean>, done: (Boolean) -> Unit) {
-        val cmd = states.entries.joinToString(" && ") { (id, disabled) -> "${if (disabled) "touch" else "rm -f"} ${disableMarker(id)}" }
+        val cmd = states.entries.joinToString(" && ") { (id, disabled) -> ModuleInstaller.markerCommand(id, ModuleInstaller.DISABLE, disabled) }
         App.executor.execute {
             val ok = Shell.cmd(cmd).exec().isSuccess
             runOnUiThread {
@@ -691,6 +689,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val showBanners = prefs.getBoolean(KEY_OPT_BANNERS, DEFAULT_OPT_BANNERS)
             val showIcons = prefs.getBoolean(KEY_OPT_ICONS, true)
             val sizes = HashMap<String, Long>()
+            val toggled = PendingReboot.toggled()
             try {
                 Shell.cmd("du -sk /data/adb/modules/*").exec().out.forEach { l ->
                     val p = l.trim().split(Regex("\\s+"), limit = 2)
@@ -705,7 +704,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 val removing = fs.getFile(f, "remove").exists()
                 val hasAction = fs.getFile(f, "action.sh").exists()
                 val disabled = fs.getFile(f, "disable").exists()
-                val pendingReboot = PendingReboot.isPending(fs, f.name)
+                val pendingReboot = removing || f.name in toggled || PendingReboot.isPending(fs, f.name)
                 var name = f.name
                 val id = f.name
                 var author = "?"
@@ -1640,8 +1639,14 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
             clearMarks()
             App.executor.execute {
-                val needsReboot = markPendingReboot(ids)
-                runOnUiThread { if (!isFinishing && needsReboot) showRebootPrompt(enable) }
+                val needsReboot = PendingReboot.toggle(ids)
+                val pending = PendingReboot.pendingAmong(ids)
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    allModules = allModules.map { m -> if (m.id in ids) m.copy(pendingReboot = m.id in pending) else m }
+                    applyFilter()
+                    if (needsReboot) showRebootPrompt(enable)
+                }
             }
         }
     }
@@ -1653,14 +1658,14 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             getString(R.string.uninstall_marked_message, mods.size)
         ) {
             App.executor.execute {
-                val done = mods.filter { ModuleInstaller.scheduleRemoval(it.id) }.map { it.id }.toSet()
+                val done = mods.filter { ModuleInstaller.setMarker(it.id, ModuleInstaller.REMOVE, true) }.map { it.id }.toSet()
                 runOnUiThread {
                     if (isFinishing) return@runOnUiThread
                     if (done.isEmpty()) {
                         showMessage(R.string.uninstall_failed, MessageType.ERROR)
                         return@runOnUiThread
                     }
-                    allModules = allModules.map { if (it.id in done) it.copy(removing = true) else it }
+                    allModules = allModules.map { if (it.id in done) it.copy(removing = true, pendingReboot = true) else it }
                     clearMarks()
                     applyFilter()
                     showRebootPrompt(R.string.reboot_to_uninstall, R.string.reboot_to_uninstall_message)
@@ -1671,14 +1676,15 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun cancelUninstall(mods: List<Module>) {
         App.executor.execute {
-            val done = mods.filter { ModuleInstaller.cancelRemoval(it.id) }.map { it.id }.toSet()
+            val done = mods.filter { ModuleInstaller.setMarker(it.id, ModuleInstaller.REMOVE, false) }.map { it.id }.toSet()
+            val pending = PendingReboot.pendingAmong(done)
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 if (done.isEmpty()) {
                     showMessage(R.string.cancel_uninstall_failed, MessageType.ERROR)
                     return@runOnUiThread
                 }
-                allModules = allModules.map { if (it.id in done) it.copy(removing = false) else it }
+                allModules = allModules.map { if (it.id in done) it.copy(removing = false, pendingReboot = it.id in pending) else it }
                 clearMarks()
                 applyFilter()
                 showMessage(R.string.uninstall_cancelled, MessageType.SUCCESS)
@@ -1900,47 +1906,23 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun disableMarker(id: String) = "'/data/adb/modules/${id.replace("'", "'\\''")}/disable'"
-
     private fun setModuleEnabled(item: Module, enable: Boolean) {
-        val marker = disableMarker(item.id)
         App.executor.execute {
-            val ok = Shell.cmd(if (enable) "rm -f $marker" else "touch $marker").exec().isSuccess
-            val needsReboot = ok && markPendingReboot(item.id)
+            val ok = ModuleInstaller.setMarker(item.id, ModuleInstaller.DISABLE, !enable)
+            val needsReboot = ok && PendingReboot.toggle(listOf(item.id))
+            val pending = ok && PendingReboot.pendingAmong(listOf(item.id)).isNotEmpty()
             runOnUiThread {
                 if (!ok) {
                     showMessage(R.string.module_toggle_failed, MessageType.ERROR)
                 } else {
                     LabState.modulesChanged = true
                     val i = allModules.indexOfFirst { it.id == item.id }
-                    if (i >= 0) allModules = allModules.toMutableList().also { it[i] = it[i].copy(disabled = !enable) }
+                    if (i >= 0) allModules = allModules.toMutableList().also { it[i] = it[i].copy(disabled = !enable, pendingReboot = pending) }
                 }
                 applyFilter()
                 if (needsReboot) showRebootPrompt(enable)
             }
         }
-    }
-
-    private fun markPendingReboot(id: String): Boolean = markPendingReboot(listOf(id))
-
-    private fun markPendingReboot(ids: Collection<String>): Boolean {
-        val boot = Shell.cmd("cat /proc/sys/kernel/random/boot_id").exec().out.firstOrNull()?.trim().orEmpty()
-        if (boot.isEmpty()) return true
-        if (prefs.getString(KEY_PENDING_BOOT, null) != boot) {
-            prefs.edit {
-                putString(KEY_PENDING_BOOT, boot)
-                remove(KEY_PENDING_REBOOT)
-            }
-        }
-        val pending = stringSet(KEY_PENDING_REBOOT)
-        var anyNeeded = false
-        for (id in ids) {
-            val needed = pending.add(id)
-            if (!needed) pending.remove(id)
-            if (needed) anyNeeded = true
-        }
-        prefs.edit { putStringSet(KEY_PENDING_REBOOT, pending) }
-        return anyNeeded
     }
 
     private fun showRebootPrompt(enabled: Boolean) = showRebootPrompt(

@@ -21,6 +21,8 @@ internal fun MutableMap<String, String>.putProp(line: String) {
 
 object ModuleInstaller {
     private const val MODULES_DIR = "/data/adb/modules"
+    const val DISABLE = "disable"
+    const val REMOVE = "remove"
     const val DOWNLOAD_FOLDER = "Download/STingerLab-SN"
     const val DOWNLOAD_DIR = "/storage/emulated/0/$DOWNLOAD_FOLDER"
 
@@ -55,7 +57,7 @@ object ModuleInstaller {
     }
 
     fun actionCommand(info: ManagerInfo?, id: String): String {
-        val dir = quote("$MODULES_DIR/$id")
+        val dir = modulePath(id)
         if (info != null && info.type != Manager.MAGISK) {
             return "${ShEnv.EXPORT}; ${quote(info.bin)} module action ${quote(id)}"
         }
@@ -92,9 +94,13 @@ object ModuleInstaller {
 
     fun remove(path: String): Boolean = Shell.cmd("rm -f ${quote(path)}").exec().isSuccess
 
-    private fun removeMarker(id: String) = quote("$MODULES_DIR/$id/remove")
+    private fun modulePath(id: String, name: String = "") = quote("$MODULES_DIR/$id" + if (name.isEmpty()) "" else "/$name")
 
-    fun scheduleRemoval(id: String): Boolean = Shell.cmd("touch ${removeMarker(id)}").exec().isSuccess
+    fun markerCommand(id: String, name: String, on: Boolean) = "${if (on) "touch" else "rm -f"} ${modulePath(id, name)}"
 
-    fun cancelRemoval(id: String): Boolean = Shell.cmd("rm -f ${removeMarker(id)}").exec().isSuccess
+    fun setMarker(id: String, name: String, on: Boolean): Boolean = Shell.cmd(markerCommand(id, name, on)).exec().isSuccess
+
+    fun hasMarker(id: String, name: String): Boolean? =
+        Shell.cmd("[ -d ${modulePath(id)} ] && { [ -e ${modulePath(id, name)} ] && echo 1 || echo 0; }").exec().out
+            .firstOrNull()?.trim()?.let { it == "1" }
 }

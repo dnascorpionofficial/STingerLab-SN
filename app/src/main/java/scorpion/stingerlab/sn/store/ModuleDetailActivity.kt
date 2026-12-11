@@ -250,7 +250,7 @@ class ModuleDetailActivity : AppCompatActivity() {
             if (inst == null) return@setOnClickListener
             if (inst.removing) {
                 App.executor.execute {
-                    val ok = ModuleInstaller.cancelRemoval(inst.id)
+                    val ok = ModuleInstaller.setMarker(inst.id, ModuleInstaller.REMOVE, false)
                     runOnUiThread {
                         if (ok) showMessage(R.string.uninstall_cancelled, MessageType.SUCCESS)
                         LabState.modulesChanged = true
@@ -263,7 +263,7 @@ class ModuleDetailActivity : AppCompatActivity() {
                     .setMessage(if (inst.pendingReboot) R.string.uninstall_pending_module_message else R.string.uninstall_module_message)
                     .setPositiveButton(R.string.yes) { _, _ ->
                         App.executor.execute {
-                            val ok = ModuleInstaller.scheduleRemoval(inst.id)
+                            val ok = ModuleInstaller.setMarker(inst.id, ModuleInstaller.REMOVE, true)
                             runOnUiThread {
                                 LabState.modulesChanged = true
                                 reload()
