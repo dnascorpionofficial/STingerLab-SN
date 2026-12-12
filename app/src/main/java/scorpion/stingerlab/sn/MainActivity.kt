@@ -372,14 +372,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         binding.list.addOnScrollListener(fabScroll)
         binding.gridList.addOnScrollListener(fabScroll)
-        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ -> activeList.canScrollVertically(-1) }
         updateGridVisibility()
         binding.list.setItemViewCacheSize(6)
         binding.list.recycledViewPool.setMaxRecycledViews(0, 10)
         prewarmCards()
-        binding.swipeRefresh.setOnRefreshListener {
-            refresh()
-        }
+        binding.swipeRefresh.onRefresh = ::refresh
         refresh()
         savedInstanceState?.takeIf { it.getBoolean(STATE_STORE) }?.let { state ->
             store.restoreState(state)
@@ -704,7 +701,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     }
 
     private fun refresh() {
-        binding.swipeRefresh.isRefreshing = true
         if (allModules.isEmpty()) {
             binding.info.setText(R.string.loading)
             binding.info.isVisible = true

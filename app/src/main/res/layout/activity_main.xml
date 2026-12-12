@@ -86,7 +86,7 @@
 
         </com.google.android.material.appbar.AppBarLayout>
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        <scorpion.stingerlab.sn.PullRefreshLayout
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -115,7 +115,7 @@
 
             </FrameLayout>
 
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </scorpion.stingerlab.sn.PullRefreshLayout>
 
         <TextView
             android:id="@+id/info"
@@ -125,7 +125,7 @@
             app:layout_anchor="@id/swipe_refresh"
             app:layout_anchorGravity="center" />
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        <scorpion.stingerlab.sn.PullRefreshLayout
             android:id="@+id/store_swipe"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -141,7 +141,7 @@
                 android:paddingBottom="8dp"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </scorpion.stingerlab.sn.PullRefreshLayout>
 
         <LinearLayout
             android:id="@+id/store_empty"

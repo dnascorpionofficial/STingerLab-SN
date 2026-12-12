@@ -6,7 +6,6 @@ core = "1.19.1"
 activity = "1.13.0"
 appcompat = "1.8.0"
 recyclerview = "1.4.0"
-swiperefreshlayout = "1.2.0"
 webkit = "1.18.0"
 material = "1.14.0"
 libsu = "6.0.0"
@@ -18,7 +17,6 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
-androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }

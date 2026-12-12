@@ -86,7 +86,7 @@ class StoreScreen(
             applyFilter()
         }
         binding.storeList.adapter = adapter
-        binding.storeSwipe.setOnRefreshListener { load() }
+        binding.storeSwipe.onRefresh = { load(false) }
         binding.btnAdd.setOnClickListener { showRepos() }
     }
 
@@ -112,7 +112,7 @@ class StoreScreen(
         StorePrefetch.installed?.let { installed = it }
         StorePrefetch.catalog?.let { catalog = it }
         if (catalog.isNotEmpty()) applyFilter()
-        load(spinner = catalog.isEmpty())
+        load()
     }
 
     fun onResume(visible: Boolean) {
@@ -147,9 +147,9 @@ class StoreScreen(
         loadInstalled()
     }
 
-    private fun load(spinner: Boolean = true) {
+    private fun load(bar: Boolean = true) {
         noRepos = RepoStore.repos().none { it.enabled }
-        if (spinner) binding.storeSwipe.isRefreshing = true else binding.refreshBar.show()
+        if (bar) binding.refreshBar.show()
         App.executor.execute {
             if (!loaded && catalog.isEmpty()) {
                 RepoStore.cachedAll()?.let { snapshot ->
