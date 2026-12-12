@@ -418,7 +418,9 @@
     <string name="info_sched_missed_body">実行できなかったタスクがある場合、次にアプリを開いたときに今すぐ実行するかスキップするかを確認します。</string>
     <string name="schedulers">スケジューラー</string>
     <string name="schedulers_empty">予約されたタスクはありません</string>
-    <string name="schedulers_task">タスク %1$d</string>
+    <string name="task_origin_file">ファイル</string>
+    <string name="task_origin_link">リンク</string>
+    <string name="schedulers_modules_count">モジュール: %1$d</string>
     <string name="schedule_edit">編集</string>
     <string name="schedule_delete">タスクを削除</string>
     <string name="schedule_scheduled_row">予約済み: %1$s</string>

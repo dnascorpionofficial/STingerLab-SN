@@ -66,6 +66,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".SchedulersActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+
+        <activity
             android:name=".ContributorsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />

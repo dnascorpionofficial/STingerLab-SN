@@ -26,6 +26,8 @@ import java.util.Locale
 import java.util.WeakHashMap
 import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
+import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
+import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 
 internal const val DANGER_RED = 0xFFE53935.toInt()
 
@@ -45,6 +47,15 @@ internal fun Activity.sheetAction(dialog: BottomSheetDialog, body: LinearLayout,
         run()
     }
     body.addView(row.root)
+}
+
+internal fun Activity.sheetGroup(sheet: SheetModuleSettingsBinding, title: Int): LinearLayout = sheetGroup(sheet, getString(title))
+
+internal fun Activity.sheetGroup(sheet: SheetModuleSettingsBinding, title: CharSequence): LinearLayout {
+    val g = ItemSheetGroupBinding.inflate(layoutInflater, sheet.actions, false)
+    g.title.text = title
+    sheet.actions.addView(g.root)
+    return g.body
 }
 
 val Resources.density: Float get() = displayMetrics.density

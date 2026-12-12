@@ -11,14 +11,24 @@ import org.json.JSONObject
 import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.R
 
-enum class TaskKind(val label: Int) {
-    DISABLE(R.string.schedule_kind_disable),
-    ENABLE(R.string.schedule_kind_enable),
-    UNINSTALL(R.string.schedule_kind_uninstall),
-    INSTALL(R.string.install),
+enum class TaskKind(val label: Int, val icon: Int) {
+    DISABLE(R.string.schedule_kind_disable, R.drawable.ic_toggle_off),
+    ENABLE(R.string.schedule_kind_enable, R.drawable.ic_toggle),
+    UNINSTALL(R.string.schedule_kind_uninstall, R.drawable.ic_delete),
+    INSTALL(R.string.install, R.drawable.ic_download),
 }
 
-data class TaskTarget(val id: String, val name: String, val zip: String = "", val source: String = "")
+enum class TaskOrigin(val label: Int, val icon: Int, val bg: Int, val fg: Int) {
+    STORE(R.string.nav_store, R.drawable.ic_store, R.color.badge_installed_bg, R.color.badge_installed_fg),
+    FILE(R.string.task_origin_file, R.drawable.ic_file, R.color.badge_reboot_bg, R.color.badge_reboot_fg),
+    LINK(R.string.task_origin_link, R.drawable.ic_link, R.color.badge_link_bg, R.color.update_chip);
+
+    companion object {
+        fun of(name: String?) = entries.firstOrNull { it.name == name }
+    }
+}
+
+data class TaskTarget(val id: String, val name: String, val zip: String = "", val source: String = "", val origin: TaskOrigin? = null)
 
 data class ScheduledTask(val id: Int, val kind: TaskKind, val at: Long, val reboot: Boolean, val targets: List<TaskTarget>)
 
@@ -160,7 +170,7 @@ object ScheduledTasks {
         .put("kind", kind.name)
         .put("at", at)
         .put("reboot", reboot)
-        .put("targets", JSONArray(targets.map { JSONObject().put("id", it.id).put("name", it.name).put("zip", it.zip).put("source", it.source) }))
+        .put("targets", JSONArray(targets.map { JSONObject().put("id", it.id).put("name", it.name).put("zip", it.zip).put("source", it.source).put("origin", it.origin?.name) }))
 
     private fun JSONObject.toTask(): ScheduledTask {
         val arr = getJSONArray("targets")
@@ -170,7 +180,7 @@ object ScheduledTasks {
             getLong("at"),
             getBoolean("reboot"),
             List(arr.length()) { i ->
-                arr.getJSONObject(i).let { TaskTarget(it.getString("id"), it.getString("name"), it.optString("zip"), it.optString("source")) }
+                arr.getJSONObject(i).let { TaskTarget(it.getString("id"), it.getString("name"), it.optString("zip"), it.optString("source"), TaskOrigin.of(it.optString("origin"))) }
             }
         )
     }

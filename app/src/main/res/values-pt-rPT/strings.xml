@@ -419,7 +419,9 @@
     <string name="info_sched_missed_body">Se uma tarefa foi perdida, a app pergunta se quer executá-la agora ou ignorá-la na próxima vez que a abrir.</string>
     <string name="schedulers">Agendamentos</string>
     <string name="schedulers_empty">Nenhuma tarefa agendada</string>
-    <string name="schedulers_task">Tarefa %1$d</string>
+    <string name="task_origin_file">Ficheiro</string>
+    <string name="task_origin_link">Ligação</string>
+    <string name="schedulers_modules_count">Módulos: %1$d</string>
     <string name="schedule_edit">Editar</string>
     <string name="schedule_delete">Eliminar tarefa</string>
     <string name="schedule_scheduled_row">Agendado: %1$s</string>

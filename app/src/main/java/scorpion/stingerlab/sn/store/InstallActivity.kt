@@ -51,6 +51,7 @@ class InstallActivity : AppCompatActivity() {
         private const val EXTRA_NAME = "name"
         private const val EXTRA_SHA256 = "sha256"
         private const val EXTRA_SOURCE = "source"
+        private const val EXTRA_ORIGIN = "origin"
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_ACTION = "action_id"
         private const val EXTRA_PATHS = "paths"
@@ -65,12 +66,13 @@ class InstallActivity : AppCompatActivity() {
         private val ANSI = Regex("\u001B\\[[0-9;]*[A-Za-z]")
         private val ERROR_WORDS = Regex("(?i)\\b(error|failed|failure|abort|cannot|denied)\\b|^!")
 
-        fun fromUrl(context: Context, url: String, name: String, sha256: String = "", source: String = ""): Intent =
+        fun fromUrl(context: Context, url: String, name: String, sha256: String = "", source: String = "", origin: TaskOrigin = TaskOrigin.STORE): Intent =
             Intent(context, InstallActivity::class.java)
                 .putExtra(EXTRA_URL, url)
                 .putExtra(EXTRA_NAME, name)
                 .putExtra(EXTRA_SHA256, sha256)
                 .putExtra(EXTRA_SOURCE, source)
+                .putExtra(EXTRA_ORIGIN, origin.name)
                 .putExtra(EXTRA_TOKEN, token)
 
         fun fromAction(context: Context, id: String, name: String): Intent =
@@ -299,6 +301,7 @@ class InstallActivity : AppCompatActivity() {
             }
             pendingId = props["id"].orEmpty()
             pendingSource = if (external) "" else intent.getStringExtra(EXTRA_SOURCE).orEmpty()
+            pendingOrigin = if (external) TaskOrigin.FILE else TaskOrigin.of(intent.getStringExtra(EXTRA_ORIGIN))
             val modName = props["name"].orEmpty().ifEmpty { name }
             runOnUiThread { if (modName.isNotEmpty()) binding.title.text = modName }
             if (external) {
@@ -311,6 +314,7 @@ class InstallActivity : AppCompatActivity() {
 
     private var pendingId = ""
     private var pendingSource = ""
+    private var pendingOrigin: TaskOrigin? = null
     private var saved = ""
     private val prefs by lazy { getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE) }
     private val savedKey get() = "dl_$saved"
@@ -457,7 +461,7 @@ class InstallActivity : AppCompatActivity() {
                     retry?.invoke()
                     return@runOnUiThread
                 }
-                val target = TaskTarget(pendingId, binding.title.text.toString(), staged.path, pendingSource)
+                val target = TaskTarget(pendingId, binding.title.text.toString(), staged.path, pendingSource, pendingOrigin)
                 commitSchedule(TaskKind.INSTALL, at, reboot, listOf(target)) { done ->
                     if (!done) {
                         staged.parentFile?.deleteRecursively()

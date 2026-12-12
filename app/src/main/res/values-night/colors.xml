@@ -26,6 +26,8 @@
     <color name="badge_installed_fg">#90CAF9</color>
     <color name="badge_reboot_bg">#33FFC107</color>
     <color name="badge_reboot_fg">#FFCA28</color>
+    <color name="badge_link_bg">#335BD982</color>
+    <color name="badge_danger_bg">#33E53935</color>
     <color name="tag_zygisk_impl_bg">#B39DDB</color>
     <color name="tag_zygisk_based_bg">#4DB6AC</color>
     <color name="tag_meta_impl_bg">#64B5F6</color>

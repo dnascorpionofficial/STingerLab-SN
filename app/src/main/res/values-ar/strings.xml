@@ -418,7 +418,9 @@
     <string name="info_sched_missed_body">إذا فاتت مهمة، سيُطلب منك تشغيلها الآن أو تخطيها عند فتح التطبيق في المرة التالية.</string>
     <string name="schedulers">المجدولات</string>
     <string name="schedulers_empty">لا توجد مهام مجدولة</string>
-    <string name="schedulers_task">المهمة %1$d</string>
+    <string name="task_origin_file">ملف</string>
+    <string name="task_origin_link">رابط</string>
+    <string name="schedulers_modules_count">الإضافات: %1$d</string>
     <string name="schedule_edit">تعديل</string>
     <string name="schedule_delete">حذف المهمة</string>
     <string name="schedule_scheduled_row">مجدولة: %1$s</string>

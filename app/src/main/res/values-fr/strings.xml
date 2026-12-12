@@ -418,7 +418,9 @@
     <string name="info_sched_missed_body">Si une tâche a été manquée, l\'application vous propose de l\'exécuter ou de l\'ignorer à la prochaine ouverture.</string>
     <string name="schedulers">Planifications</string>
     <string name="schedulers_empty">Aucune tâche planifiée</string>
-    <string name="schedulers_task">Tâche %1$d</string>
+    <string name="task_origin_file">Fichier</string>
+    <string name="task_origin_link">Lien</string>
+    <string name="schedulers_modules_count">Modules : %1$d</string>
     <string name="schedule_edit">Modifier</string>
     <string name="schedule_delete">Supprimer la tâche</string>
     <string name="schedule_scheduled_row">Planifié : %1$s</string>

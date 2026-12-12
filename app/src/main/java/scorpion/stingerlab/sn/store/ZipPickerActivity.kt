@@ -103,7 +103,7 @@ class ZipPickerActivity : FileListActivity() {
                 runOnUiThread {
                     result.onSuccess { url ->
                         dialog.dismiss()
-                        startActivity(InstallActivity.fromUrl(this, url, ""))
+                        startActivity(InstallActivity.fromUrl(this, url, "", origin = TaskOrigin.LINK))
                         finish()
                     }.onFailure {
                         confirm.isEnabled = true
@@ -128,7 +128,7 @@ class ZipPickerActivity : FileListActivity() {
                     zip.delete()
                     return@mapIndexedNotNull null
                 }
-                TaskTarget(props["id"].orEmpty(), props["name"].orEmpty().ifEmpty { zip.name.substringAfter('-') }, zip.path)
+                TaskTarget(props["id"].orEmpty(), props["name"].orEmpty().ifEmpty { zip.name.substringAfter('-') }, zip.path, origin = TaskOrigin.FILE)
             }
             runOnUiThread {
                 if (targets.isEmpty() || isFinishing || isDestroyed) {

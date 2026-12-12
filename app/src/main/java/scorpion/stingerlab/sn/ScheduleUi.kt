@@ -31,6 +31,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import scorpion.stingerlab.sn.databinding.DialogScheduleBinding
+import scorpion.stingerlab.sn.databinding.ItemSchedulerBinding
 import scorpion.stingerlab.sn.store.ScheduledTask
 import scorpion.stingerlab.sn.store.ScheduledTasks
 import scorpion.stingerlab.sn.store.TaskKind
@@ -54,6 +55,30 @@ fun Context.formatShort(at: Long): String {
 }
 
 fun Context.scheduleLabel(task: ScheduledTask): String = "${getString(task.kind.label)} \u00b7 ${formatShort(task.at)}"
+
+fun Context.taskTitle(task: ScheduledTask): String =
+    task.targets.singleOrNull()?.name ?: getString(R.string.schedulers_modules_count, task.targets.size)
+
+fun Context.taskSubtitle(task: ScheduledTask): String = listOfNotNull(
+    getString(task.kind.label),
+    task.targets.first().origin?.let { getString(it.label) },
+    getString(R.string.schedule_auto_reboot).takeIf { task.reboot }
+).joinToString(" \u00b7 ")
+
+fun Context.bindTaskRow(row: ItemSchedulerBinding, task: ScheduledTask) {
+    val origin = task.targets.first().origin
+    val (bg, fg) = when {
+        origin != null -> origin.bg to origin.fg
+        task.kind == TaskKind.UNINSTALL -> R.color.badge_danger_bg to R.color.status_red
+        else -> R.color.info_row_selected to R.color.text
+    }
+    row.tile.setImageResource(origin?.icon ?: task.kind.icon)
+    row.tile.backgroundTintList = ColorStateList.valueOf(getColor(bg))
+    row.tile.imageTintList = ColorStateList.valueOf(getColor(fg))
+    row.title.text = taskTitle(task)
+    row.subtitle.text = taskSubtitle(task)
+    row.time.text = formatShort(task.at)
+}
 
 private fun View.styleTimePickerButtons() {
     fun tint(attr: Int) = ColorStateList.valueOf(MaterialColors.getColor(this, attr))

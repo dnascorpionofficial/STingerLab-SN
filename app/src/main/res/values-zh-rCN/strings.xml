@@ -418,7 +418,9 @@
     <string name="info_sched_missed_body">如果任务错过了执行时间，下次打开应用时会询问你立即运行还是跳过。</string>
     <string name="schedulers">定时任务</string>
     <string name="schedulers_empty">没有定时任务</string>
-    <string name="schedulers_task">任务 %1$d</string>
+    <string name="task_origin_file">文件</string>
+    <string name="task_origin_link">链接</string>
+    <string name="schedulers_modules_count">模块：%1$d</string>
     <string name="schedule_edit">编辑</string>
     <string name="schedule_delete">删除任务</string>
     <string name="schedule_scheduled_row">已定时：%1$s</string>

@@ -64,7 +64,6 @@ import scorpion.stingerlab.sn.databinding.ItemModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModulePickBinding
 import scorpion.stingerlab.sn.databinding.ItemPowerRowBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetChoiceBinding
-import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
 import scorpion.stingerlab.sn.databinding.SheetBannerTransparencyBinding
 import scorpion.stingerlab.sn.databinding.SheetPowerBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
@@ -614,7 +613,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
                 onStatus = { showSystemStatus(allModules) },
-                onSchedulers = ::showSchedulers,
+                onSchedulers = { startActivity(Intent(this, SchedulersActivity::class.java)) },
                 onStyle = {
                     store.syncPrefs()
                     refresh()
@@ -1031,15 +1030,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             group.addView(row.root)
         }
         showSheet(dialog, sheet.root)
-    }
-
-    private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: Int): LinearLayout = sheetGroup(sheet, getString(title))
-
-    private fun sheetGroup(sheet: SheetModuleSettingsBinding, title: CharSequence): LinearLayout {
-        val g = ItemSheetGroupBinding.inflate(layoutInflater, sheet.actions, false)
-        g.title.text = title
-        sheet.actions.addView(g.root)
-        return g.body
     }
 
     private fun navCounts(): Map<Int, Int> =
@@ -1709,42 +1699,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             ScheduledTasks.detach(id)
             showMessage(R.string.schedule_cancelled, MessageType.SUCCESS)
         }
-    }
-
-    private fun showSchedulers() {
-        val tasks = ScheduledTasks.all()
-        if (tasks.isEmpty()) {
-            showMessage(R.string.schedulers_empty)
-            return
-        }
-        val dialog = BottomSheetDialog(this)
-        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
-        sheet.title.setText(R.string.schedulers)
-        tasks.forEachIndexed { i, task ->
-            val title = listOfNotNull(
-                getString(R.string.schedulers_task, i + 1),
-                getString(task.kind.label),
-                formatDue(this, task.at),
-                getString(R.string.schedule_auto_reboot).takeIf { task.reboot }
-            ).joinToString(" \u00b7 ") + "\n" + task.targets.joinToString { it.name }
-            val group = sheetGroup(sheet, title)
-            sheetAction(dialog, group, R.drawable.ic_schedule, R.string.schedule_edit) {
-                showScheduleDialog(listOf(task.kind), task.at, task.reboot) { _, at, reboot ->
-                    ScheduledTasks.update(task.id, at, reboot)
-                    showMessage(getString(R.string.schedule_set, formatDue(this, at)), MessageType.SUCCESS)
-                }
-            }
-            sheetAction(dialog, group, R.drawable.ic_redo, R.string.schedule_run_now) {
-                startForegroundService(ScheduleService.intent(this, task.id))
-            }
-            sheetAction(dialog, group, R.drawable.ic_delete, R.string.schedule_delete, danger = true) {
-                showConfirm(R.drawable.ic_delete, getString(R.string.schedule_delete), title) {
-                    ScheduledTasks.remove(task.id)
-                    showMessage(R.string.schedule_cancelled, MessageType.SUCCESS)
-                }
-            }
-        }
-        showSheet(dialog, sheet.root)
     }
 
     private fun showMissed() {

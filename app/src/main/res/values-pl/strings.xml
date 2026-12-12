@@ -418,7 +418,9 @@
     <string name="info_sched_missed_body">Jeśli zadanie zostało pominięte, przy następnym otwarciu aplikacji zapytamy, czy uruchomić je teraz, czy pominąć.</string>
     <string name="schedulers">Harmonogramy</string>
     <string name="schedulers_empty">Brak zaplanowanych zadań</string>
-    <string name="schedulers_task">Zadanie %1$d</string>
+    <string name="task_origin_file">Plik</string>
+    <string name="task_origin_link">Link</string>
+    <string name="schedulers_modules_count">Moduły: %1$d</string>
     <string name="schedule_edit">Edytuj</string>
     <string name="schedule_delete">Usuń zadanie</string>
     <string name="schedule_scheduled_row">Zaplanowano: %1$s</string>
