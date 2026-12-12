@@ -1,7 +1,5 @@
 package scorpion.stingerlab.sn
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -99,7 +97,6 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     private var downIndex = -1
     private var blur: GlassBlur? = null
     private var animator: ValueAnimator? = null
-    private var animating = false
     private var focused = true
     private var immediate = false
     private val counts = HashMap<Int, Int>()
@@ -163,7 +160,7 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
     private fun syncBlur() {
-        blur?.frozen = animating || backdropPaused || !focused
+        blur?.frozen = backdropPaused || !focused
     }
 
     fun setTabs(list: List<NavTab>, selectId: Int) {
@@ -216,8 +213,6 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
     private fun stopAnimation() {
         animator?.cancel()
         animator = null
-        animating = false
-        syncBlur()
     }
 
     private fun animateTo(index: Int) {
@@ -229,20 +224,9 @@ class LiftedNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
             invalidate()
             return
         }
-        animating = true
-        syncBlur()
         val anim = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 280
             interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    if (animator === animation) {
-                        animating = false
-                        syncBlur()
-                        invalidate()
-                    }
-                }
-            })
             addUpdateListener {
                 val t = it.animatedValue as Float
                 for (i in lift.indices) lift[i] = from[i] + (to[i] - from[i]) * t
