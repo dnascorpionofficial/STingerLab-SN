@@ -1,6 +1,7 @@
 package scorpion.stingerlab.sn
 
 import android.content.Context
+import android.graphics.Typeface
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -9,6 +10,7 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
+import android.view.Gravity
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.updateLayoutParams
@@ -83,9 +85,15 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
     val uptime = SystemClock.elapsedRealtime()
     val repos = RepoStore.repos()
     val list = modules.sortedBy { it.name.lowercase() }.mapIndexed { i, m ->
-        val version = m.version.takeIf { it.isNotBlank() && it != "?" }
-        val code = m.versionCode.takeIf { it.isNotBlank() }
-        StatusRow("${i + 1}", listOfNotNull("${m.name} ${if (m.disabled) "\u2718" else "\u2714"}", m.id.takeIf { it.isNotBlank() }, listOfNotNull(version, code?.let { if (version != null) "($it)" else it }).joinToString(" ").takeIf { it.isNotEmpty() }).joinToString("\n"))
+        StatusRow(
+            "${i + 1}",
+            listOfNotNull(
+                "Name: ${m.name} ${if (m.disabled) "\u2718" else "\u2714"}",
+                m.id.takeIf { it.isNotBlank() }?.let { "ModuleID: $it" },
+                m.version.takeIf { it.isNotBlank() && it != "?" }?.let { "Version: $it" },
+                m.versionCode.takeIf { it.isNotBlank() }?.let { "VersionCode: $it" },
+            ).joinToString("\n"),
+        )
     }
 
     return listOf(
@@ -152,15 +160,28 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
         val sections = withContext(Dispatchers.IO) { statusSections(modules) }
         if (isFinishing || isDestroyed) return@launch
         val binding = DialogSystemStatusBinding.inflate(layoutInflater)
+        val vPad = (2 * resources.displayMetrics.density).toInt()
         sections.forEach { section ->
             binding.container.addView(ItemInfoHeaderBinding.inflate(layoutInflater, binding.container, false).root.apply { text = section.title })
             section.rows.forEach {
                 val item = ItemStatusRowBinding.inflate(layoutInflater, binding.container, false)
                 item.label.text = it.label
-                item.value.text = it.value
                 if (section.numbered) {
                     item.label.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.1f }
-                    item.value.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.9f }
+                    val fields = LinearLayout(this@showSystemStatus).apply { orientation = LinearLayout.VERTICAL }
+                    it.value.lines().forEach { line ->
+                        val field = ItemStatusRowBinding.inflate(layoutInflater, fields, false)
+                        field.root.setPadding(0, vPad, 0, vPad)
+                        field.label.text = line.substringBefore(' ')
+                        field.label.setTypeface(null, Typeface.BOLD)
+                        field.label.updateLayoutParams<LinearLayout.LayoutParams> { gravity = Gravity.CENTER_VERTICAL }
+                        field.value.text = line.substringAfter(' ')
+                        fields.addView(field.root)
+                    }
+                    item.root.removeView(item.value)
+                    item.root.addView(fields, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f))
+                } else {
+                    item.value.text = it.value
                 }
                 binding.container.addView(item.root)
             }
