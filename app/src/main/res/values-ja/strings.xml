@@ -424,4 +424,6 @@
     <string name="schedule_edit">編集</string>
     <string name="schedule_delete">タスクを削除</string>
     <string name="schedule_scheduled_row">予約済み: %1$s</string>
+    <string name="notify_channel">モジュールのアップデート</string>
+    <string name="notify_title">モジュールのアップデートがあります</string>
 </resources>

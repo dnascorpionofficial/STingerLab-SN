@@ -424,4 +424,6 @@
     <string name="schedule_edit">تعديل</string>
     <string name="schedule_delete">حذف المهمة</string>
     <string name="schedule_scheduled_row">مجدولة: %1$s</string>
+    <string name="notify_channel">تحديثات الإضافات</string>
+    <string name="notify_title">تحديثات الإضافات متاحة</string>
 </resources>

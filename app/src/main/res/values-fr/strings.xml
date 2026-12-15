@@ -424,4 +424,6 @@
     <string name="schedule_edit">Modifier</string>
     <string name="schedule_delete">Supprimer la tâche</string>
     <string name="schedule_scheduled_row">Planifié : %1$s</string>
+    <string name="notify_channel">Mises à jour des modules</string>
+    <string name="notify_title">Mises à jour de modules disponibles</string>
 </resources>

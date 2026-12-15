@@ -437,4 +437,6 @@
     <string name="schedule_edit">Edit</string>
     <string name="schedule_delete">Delete task</string>
     <string name="schedule_scheduled_row">Scheduled: %1$s</string>
+    <string name="notify_channel">Module updates</string>
+    <string name="notify_title">Module updates available</string>
 </resources>

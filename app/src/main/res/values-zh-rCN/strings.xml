@@ -424,4 +424,6 @@
     <string name="schedule_edit">编辑</string>
     <string name="schedule_delete">删除任务</string>
     <string name="schedule_scheduled_row">已定时：%1$s</string>
+    <string name="notify_channel">模块更新</string>
+    <string name="notify_title">有可用的模块更新</string>
 </resources>

@@ -15,6 +15,7 @@ import com.topjohnwu.superuser.Shell
 import java.util.concurrent.Executors
 import scorpion.stingerlab.sn.MainActivity
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.UpdateNotifier
 
 class ScheduleService : Service() {
 
@@ -143,6 +144,9 @@ class ScheduleService : Service() {
 
 class ScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) ScheduledTasks.armAll()
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            ScheduledTasks.armAll()
+            UpdateNotifier.schedule()
+        }
     }
 }
