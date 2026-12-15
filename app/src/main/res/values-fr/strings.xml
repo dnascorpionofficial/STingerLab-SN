@@ -426,6 +426,8 @@
     <string name="schedule_scheduled_row">Planifié : %1$s</string>
     <string name="notify_updates">Notifier les mises à jour</string>
     <string name="notify_updates_stop">Arrêter les notifications de mise à jour</string>
+    <string name="notify_interval">Intervalle de vérification des notifications</string>
+    <string name="notify_interval_hours">Toutes les %d h</string>
     <string name="notify_channel">Mises à jour des modules</string>
     <string name="notify_title">Mises à jour de modules disponibles</string>
     <string name="notify_enabled">Notifications de mise à jour activées</string>

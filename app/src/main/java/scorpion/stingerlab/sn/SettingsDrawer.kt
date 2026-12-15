@@ -12,6 +12,7 @@ import android.app.Activity
 import android.content.ContextWrapper
 import androidx.core.content.edit
 import androidx.core.view.isVisible
+import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.button.MaterialButtonToggleGroup
 
 class DrawerCallbacks(
@@ -23,6 +24,7 @@ class DrawerCallbacks(
     val onStyle: () -> Unit = {},
     val onVisibility: () -> Unit = {},
     val onNavMode: () -> Unit = {},
+    val onNotifyInterval: () -> Unit = {},
 )
 
 private class Opt(
@@ -138,14 +140,21 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         container.addView(group)
     }
-    fun link(label: Int, onClick: () -> Unit) = container.addView(
-        inflater.inflate(R.layout.item_drawer_link, container, false).apply {
-            findViewById<TextView>(R.id.link_label).setText(label)
-            setOnClickListener { onClick() }
-        }
-    )
+    fun link(label: Int, onClick: () -> Unit) = inflater.inflate(R.layout.item_drawer_link, container, false).apply {
+        findViewById<TextView>(R.id.link_label).setText(label)
+        setOnClickListener { onClick() }
+        container.addView(this)
+    }
     link(R.string.schedulers, cb.onSchedulers)
     link(R.string.status_title, cb.onStatus)
+    val interval = link(R.string.notify_interval, cb.onNotifyInterval)
+    fun syncInterval() {
+        interval.isVisible = UpdateNotifier.enabled()
+    }
+    id<DrawerLayout>(R.id.drawer).addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+        override fun onDrawerStateChanged(newState: Int) = syncInterval()
+    })
+    syncInterval()
     refresh()
 }
 

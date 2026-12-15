@@ -426,6 +426,8 @@
     <string name="schedule_scheduled_row">مجدولة: %1$s</string>
     <string name="notify_updates">إشعارات التحديثات</string>
     <string name="notify_updates_stop">إيقاف إشعارات التحديثات</string>
+    <string name="notify_interval">فاصل التحقق من الإشعارات</string>
+    <string name="notify_interval_hours">كل %d س</string>
     <string name="notify_channel">تحديثات الإضافات</string>
     <string name="notify_title">تحديثات الإضافات متاحة</string>
     <string name="notify_enabled">تم تشغيل إشعارات التحديثات</string>

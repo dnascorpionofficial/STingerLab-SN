@@ -426,6 +426,8 @@
     <string name="schedule_scheduled_row">予約済み: %1$s</string>
     <string name="notify_updates">アップデートを通知</string>
     <string name="notify_updates_stop">アップデート通知を停止</string>
+    <string name="notify_interval">通知の確認間隔</string>
+    <string name="notify_interval_hours">%d 時間ごと</string>
     <string name="notify_channel">モジュールのアップデート</string>
     <string name="notify_title">モジュールのアップデートがあります</string>
     <string name="notify_enabled">アップデート通知をオンにしました</string>

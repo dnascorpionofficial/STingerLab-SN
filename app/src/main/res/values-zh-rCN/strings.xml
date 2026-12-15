@@ -426,6 +426,8 @@
     <string name="schedule_scheduled_row">已定时：%1$s</string>
     <string name="notify_updates">通知更新</string>
     <string name="notify_updates_stop">停止更新通知</string>
+    <string name="notify_interval">通知检查间隔</string>
+    <string name="notify_interval_hours">每 %d 小时</string>
     <string name="notify_channel">模块更新</string>
     <string name="notify_title">有可用的模块更新</string>
     <string name="notify_enabled">已开启更新通知</string>

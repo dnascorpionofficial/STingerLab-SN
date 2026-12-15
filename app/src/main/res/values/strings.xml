@@ -439,6 +439,8 @@
     <string name="schedule_scheduled_row">Scheduled: %1$s</string>
     <string name="notify_updates">Notify updates</string>
     <string name="notify_updates_stop">Stop update notifications</string>
+    <string name="notify_interval">Notification check interval</string>
+    <string name="notify_interval_hours">Every %d h</string>
     <string name="notify_channel">Module updates</string>
     <string name="notify_title">Module updates available</string>
     <string name="notify_enabled">Update notifications on</string>

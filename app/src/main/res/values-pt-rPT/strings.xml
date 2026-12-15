@@ -427,6 +427,8 @@
     <string name="schedule_scheduled_row">Agendado: %1$s</string>
     <string name="notify_updates">Notificar atualizações</string>
     <string name="notify_updates_stop">Parar notificações de atualização</string>
+    <string name="notify_interval">Intervalo de verificação de notificações</string>
+    <string name="notify_interval_hours">A cada %d h</string>
     <string name="notify_channel">Atualizações de módulos</string>
     <string name="notify_title">Atualizações de módulos disponíveis</string>
     <string name="notify_enabled">Notificações de atualização ativadas</string>

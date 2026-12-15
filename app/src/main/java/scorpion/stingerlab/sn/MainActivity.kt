@@ -622,6 +622,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     applyFilter()
                 },
                 onNavMode = { updateNavMode() },
+                onNotifyInterval = ::showIntervalSheet,
             )
         )
     }
@@ -1017,22 +1018,42 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         sheet.title.gravity = Gravity.CENTER_HORIZONTAL
         val group = sheetGroup(sheet, note)
         val accent = ColorStateList.valueOf(MaterialColors.getColor(sheet.root, androidx.appcompat.R.attr.colorPrimary))
-        options.forEach { option ->
-            val row = ItemSheetChoiceBinding.inflate(layoutInflater, group, false)
-            row.icon.setImageResource(option.icon)
-            row.label.setText(option.label)
-            row.check.isVisible = option.selected
-            if (option.selected) {
-                row.icon.imageTintList = accent
-                row.label.setTextColor(accent)
+        options.forEach { choiceRow(dialog, group, accent, it.icon, getText(it.label), it.selected, it.pick) }
+        showSheet(dialog, sheet.root)
+    }
+
+    private fun showIntervalSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
+        sheet.title.text = getString(R.string.notify_interval)
+        val group = sheetGroup(sheet, R.string.notify_channel)
+        val accent = ColorStateList.valueOf(MaterialColors.getColor(sheet.root, androidx.appcompat.R.attr.colorPrimary))
+        UpdateNotifier.INTERVALS.forEach { hours ->
+            choiceRow(dialog, group, accent, R.drawable.ic_schedule, getString(R.string.notify_interval_hours, hours), hours == UpdateNotifier.interval()) {
+                prefs.edit { putInt(UpdateNotifier.KEY_INTERVAL, hours) }
+                UpdateNotifier.schedule()
             }
-            row.root.setOnClickListener {
-                dialog.dismiss()
-                if (!option.selected) option.pick()
-            }
-            group.addView(row.root)
         }
         showSheet(dialog, sheet.root)
+    }
+
+    private fun choiceRow(
+        dialog: BottomSheetDialog, group: LinearLayout, accent: ColorStateList,
+        icon: Int, label: CharSequence, selected: Boolean, pick: () -> Unit
+    ) {
+        val row = ItemSheetChoiceBinding.inflate(layoutInflater, group, false)
+        row.icon.setImageResource(icon)
+        row.label.text = label
+        row.check.isVisible = selected
+        if (selected) {
+            row.icon.imageTintList = accent
+            row.label.setTextColor(accent)
+        }
+        row.root.setOnClickListener {
+            dialog.dismiss()
+            if (!selected) pick()
+        }
+        group.addView(row.root)
     }
 
     private fun navCounts(): Map<Int, Int> =
