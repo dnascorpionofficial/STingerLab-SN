@@ -76,11 +76,9 @@ import scorpion.stingerlab.sn.store.ModuleInstaller
 import scorpion.stingerlab.sn.store.PendingReboot
 import scorpion.stingerlab.sn.store.ModuleDetailActivity
 import scorpion.stingerlab.sn.store.AssetPicker
-import scorpion.stingerlab.sn.store.InstalledModules
 import scorpion.stingerlab.sn.store.RepoStore
 import scorpion.stingerlab.sn.store.StoreScreen
 import scorpion.stingerlab.sn.store.StorePrefetch
-import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.StoreVersion
 import scorpion.stingerlab.sn.store.ScheduleService
 import scorpion.stingerlab.sn.store.ScheduledTask
@@ -1786,15 +1784,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 launch {
                     val current = m.versionCode.toLongOrNull() ?: return@launch
                     gate.withPermit {
-                        var best: StoreVersion? = catalog[InstalledModules.key(m.id)].orEmpty()
-                            .filter { ModuleSource.matches(m.id, m.author, m.updateJson, it) }
-                            .mapNotNull { it.latest }
-                            .maxByOrNull { it.versionCode }
-                        if (m.updateJson.startsWith("http", ignoreCase = true)) {
-                            val remote = ModuleUpdateChecker.latest(m.updateJson)
-                            if (remote != null && (best == null || remote.versionCode >= best.versionCode)) best = remote
-                        }
-                        val found = best ?: return@withPermit
+                        val found = ModuleUpdateChecker.best(m.id, m.author, m.updateJson, catalog) ?: return@withPermit
                         if (found.versionCode > current) {
                             withContext(Dispatchers.Main) { setModuleUpdate(m.id, found) }
                         }
