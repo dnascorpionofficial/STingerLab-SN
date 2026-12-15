@@ -1,10 +1,8 @@
 package scorpion.stingerlab.sn
 
-import android.Manifest
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
@@ -222,11 +220,7 @@ fun AppCompatActivity.commitSchedule(kind: TaskKind, at: Long, reboot: Boolean, 
     }
     fun add() {
         ScheduledTasks.add(kind, at, reboot, targets)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
-        }
+        requestNotificationPermission()
         showMessage(getString(R.string.schedule_set, formatDue(this, at)), MessageType.SUCCESS)
         onDone(true)
     }
