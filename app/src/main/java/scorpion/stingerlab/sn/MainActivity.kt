@@ -161,6 +161,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             pushNavCounts()
         }
     private val moduleUpdates = HashMap<String, StoreVersion>()
+    @Volatile
+    private var notifiable: Set<String> = emptySet()
+    private var notifying = UpdateNotifier.keys()
     private var moduleList = emptyList<Module>()
     private var searchQuery = ""
     private var showWebUI = true
@@ -693,6 +696,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             LabState.modulesChanged = false
             refresh()
         }
+        UpdateNotifier.keys().let {
+            if (it != notifying) {
+                notifying = it
+                notifyLists()
+            }
+        }
         ScheduledTasks.listener = scheduleListener
         ScheduledTasks.armAll()
         showMissed()
@@ -1207,6 +1216,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             if (favourite) R.drawable.ic_star else R.drawable.ic_star_outline,
             if (favourite) R.string.favourite_remove else R.string.favourite_add
         ) { toggleFavourite(item.id) }
+        notifyAction(dialog, actions, item)
         if (item.hasWebUI && !prefs.isOff(KEY_WEBUI_OFF, item.id)) action(actions, R.drawable.ic_add, R.string.add_to_home) { addToHomeScreen(item) }
         action(
             actions,
@@ -1367,6 +1377,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             holder.binding.statusDisabled.isVisible = item.disabled
             holder.binding.statusHidden.isVisible = item.hidden
             holder.binding.statusUpdate.isVisible = item.updateAvailable
+            holder.binding.bell.isVisible = UpdateNotifier.on(id)
             holder.binding.date.setDates(item.date, item.dateShort)
             holder.binding.date.isVisible = scheduled == null && item.date.isNotEmpty()
             holder.binding.sizeDateDivider.isVisible = holder.binding.size.isVisible && holder.binding.date.isVisible
@@ -1454,9 +1465,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     showMessage(R.string.action_unavailable, MessageType.WARNING)
                 }
             }
-            holder.binding.name.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                0, 0, if (item.pinned) R.drawable.ic_push_pin else 0, 0
-            )
+            holder.binding.pin.isVisible = item.pinned
             val webuiBlocked = item.hasWebUI && prefs.isOff(KEY_WEBUI_OFF, id)
             bindBlockable(holder.binding.webui, webuiBlocked, R.drawable.ic_web, R.drawable.ic_web_off, iconTint)
             holder.binding.webui.alpha = if (item.hasWebUI && !item.pendingReboot) 1f else 0.38f
@@ -1509,11 +1518,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     else -> strongText
                 }
             )
-            b.name.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                0, 0, if (item.pinned) R.drawable.ic_push_pin else 0, 0
-            )
+            b.pin.isVisible = item.pinned
             b.mark.isVisible = isMarked
             b.favourite.isVisible = item.id in favourites
+            b.bell.isVisible = UpdateNotifier.on(item.id)
             b.scheduled.isVisible = ScheduledTasks.taskFor(item.id) != null
             b.card.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
@@ -1623,6 +1631,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             if (favourite) R.drawable.ic_star else R.drawable.ic_star_outline,
             if (favourite) R.string.favourite_remove else R.string.favourite_add
         ) { toggleFavourite(item.id) }
+        notifyAction(dialog, group, item)
         if (item.removing) action(R.drawable.ic_undo, R.string.uninstall_cancel) { cancelUninstall(listOf(item)) }
         action(R.drawable.ic_check, R.string.mark) { toggleMark(item.id) }
 
@@ -1652,6 +1661,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (toUninstall.isNotEmpty()) action(R.drawable.ic_delete, R.string.uninstall_marked, danger = true) { uninstallMarked(toUninstall) }
         if (toCancel.isNotEmpty()) action(R.drawable.ic_undo, R.string.cancel_uninstall_marked) { cancelUninstall(toCancel) }
         scheduleAction(dialog, group, mods)
+        notifyMarkedAction(dialog, group, mods)
         val inFavourites = activeMode == TabMode.FAVOURITE
         if (!inFavourites && mods.none { it.id in favouriteIds }) action(R.drawable.ic_star_outline, R.string.favourite_add) { setMarkedFavourite(mods, true) }
         if (inFavourites || mods.all { it.id in favouriteIds }) action(R.drawable.ic_star, R.string.favourite_remove) { setMarkedFavourite(mods, false) }
@@ -1659,6 +1669,42 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         action(R.drawable.ic_close, R.string.clear_marks) { clearMarks() }
 
         showSheet(dialog, sheet.root)
+    }
+
+    private fun notifyAction(dialog: BottomSheetDialog, group: LinearLayout, item: Module) {
+        if (item.id !in notifiable) return
+        val on = UpdateNotifier.on(item.id)
+        sheetAction(
+            dialog, group,
+            if (on) R.drawable.ic_notifications_off else R.drawable.ic_notifications,
+            if (on) R.string.notify_updates_stop else R.string.notify_updates
+        ) {
+            setNotify(listOf(item), !on)
+            notifyLists()
+        }
+    }
+
+    private fun notifyMarkedAction(dialog: BottomSheetDialog, group: LinearLayout, mods: List<Module>) {
+        val eligible = mods.filter { it.id in notifiable }
+        if (eligible.isEmpty()) return
+        val enable = eligible.any { !UpdateNotifier.on(it.id) }
+        sheetAction(
+            dialog, group,
+            if (enable) R.drawable.ic_notifications else R.drawable.ic_notifications_off,
+            if (enable) R.string.notify_marked else R.string.notify_marked_stop
+        ) {
+            setNotify(eligible, enable)
+            if (eligible.size < mods.size) showMessage(getString(R.string.notify_marked_skipped, mods.size - eligible.size), MessageType.WARNING)
+            clearMarks()
+        }
+    }
+
+    private fun setNotify(items: List<Module>, enable: Boolean) {
+        items.forEach {
+            if (enable) UpdateNotifier.put(it.id, it.name, it.author, it.updateJson, it.versionCode.toLongOrNull() ?: 0L) else UpdateNotifier.remove(it.id)
+        }
+        UpdateNotifier.commit(this, enable)
+        notifying = UpdateNotifier.keys()
     }
 
     private fun scheduleAction(dialog: BottomSheetDialog, group: LinearLayout, mods: List<Module>) {
@@ -1779,6 +1825,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         moduleUpdates.clear()
         lifecycleScope.launch(Dispatchers.IO) {
             val catalog = RepoStore.cachedCatalog()
+            notifiable = mods.filter { ModuleUpdateChecker.notifiable(it.id, it.author, it.updateJson, catalog) }.mapTo(HashSet()) { it.id }
+            mods.filter { UpdateNotifier.on(it.id) }
+                .forEach { UpdateNotifier.put(it.id, it.name, it.author, it.updateJson, it.versionCode.toLongOrNull() ?: 0L) }
             val gate = Semaphore(4)
             mods.map { m ->
                 launch {

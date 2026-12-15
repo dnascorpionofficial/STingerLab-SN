@@ -23,6 +23,7 @@ import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.MessageType
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.UpdateNotifier
 import scorpion.stingerlab.sn.SortOption
 import scorpion.stingerlab.sn.databinding.ActivityMainBinding
 import scorpion.stingerlab.sn.databinding.ItemRepoBinding
@@ -72,6 +73,7 @@ class StoreScreen(
     private var noRepos = RepoStore.repos().none { it.enabled }
     private var iconsOn = prefs.getBoolean(KEY_OPT_ICONS, true)
     private var hidden: Set<String> = prefs.getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
+    private var notifying = UpdateNotifier.keys()
     private var filterCount = 0
 
     val query get() = searchText
@@ -130,9 +132,11 @@ class StoreScreen(
     fun syncPrefs() {
         val icons = prefs.getBoolean(KEY_OPT_ICONS, true)
         val hid = prefs.getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
-        if (icons != iconsOn || hid != hidden) {
+        val notify = UpdateNotifier.keys()
+        if (icons != iconsOn || hid != hidden || notify != notifying) {
             iconsOn = icons
             hidden = hid
+            notifying = notify
             adapter.notifyDataSetChanged()
         }
     }
@@ -412,6 +416,7 @@ class StoreScreen(
             b.badgeRemoving.isVisible = cur?.removing == true
             b.badgeDisabled.isVisible = cur?.disabled == true
             b.badgeHidden.isVisible = cur != null && cur.id in hidden
+            b.badgeNotify.isVisible = InstalledModules.key(m.id) in notifying
             b.badgePrerelease.isVisible = latest?.prerelease == true
             val rows = listOf(b.metaRow, b.tags, b.statusTags)
             rows.forEach { row -> row.isVisible = row.children.any { it.isVisible } }

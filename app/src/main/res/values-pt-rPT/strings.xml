@@ -425,6 +425,13 @@
     <string name="schedule_edit">Editar</string>
     <string name="schedule_delete">Eliminar tarefa</string>
     <string name="schedule_scheduled_row">Agendado: %1$s</string>
+    <string name="notify_updates">Notificar atualizações</string>
+    <string name="notify_updates_stop">Parar notificações de atualização</string>
     <string name="notify_channel">Atualizações de módulos</string>
     <string name="notify_title">Atualizações de módulos disponíveis</string>
+    <string name="notify_enabled">Notificações de atualização ativadas</string>
+    <string name="notify_disabled">Notificações de atualização desativadas</string>
+    <string name="notify_marked">Notificar atualizações dos marcados</string>
+    <string name="notify_marked_stop">Parar notificações dos marcados</string>
+    <string name="notify_marked_skipped">%1$d marcados sem fonte de atualização, ignorados</string>
 </resources>

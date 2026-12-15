@@ -189,6 +189,13 @@
             app:chipSpacingVertical="8dp">
 
             <ImageView
+                android:id="@+id/badge_notify"
+                style="@style/StoreStatus"
+                android:contentDescription="@string/notify_updates"
+                android:src="@drawable/ic_notifications"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
                 android:id="@+id/badge_removing"
                 style="@style/StoreStatus"
                 android:contentDescription="@string/badge_pending_removal"

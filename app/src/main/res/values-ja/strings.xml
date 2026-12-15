@@ -424,6 +424,13 @@
     <string name="schedule_edit">編集</string>
     <string name="schedule_delete">タスクを削除</string>
     <string name="schedule_scheduled_row">予約済み: %1$s</string>
+    <string name="notify_updates">アップデートを通知</string>
+    <string name="notify_updates_stop">アップデート通知を停止</string>
     <string name="notify_channel">モジュールのアップデート</string>
     <string name="notify_title">モジュールのアップデートがあります</string>
+    <string name="notify_enabled">アップデート通知をオンにしました</string>
+    <string name="notify_disabled">アップデート通知をオフにしました</string>
+    <string name="notify_marked">選択分のアップデートを通知</string>
+    <string name="notify_marked_stop">選択分の通知を停止</string>
+    <string name="notify_marked_skipped">更新元がない %1$d 件をスキップしました</string>
 </resources>

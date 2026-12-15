@@ -2,10 +2,12 @@ package scorpion.stingerlab.sn.store
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Outline
 import android.os.Bundle
 import android.text.format.Formatter
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -14,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
@@ -23,6 +26,7 @@ import scorpion.stingerlab.sn.KEY_OPT_ICONS
 import scorpion.stingerlab.sn.ModuleUpdateChecker
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.UpdateNotifier
 import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.scheduleLabel
 import scorpion.stingerlab.sn.setBackButton
@@ -163,6 +167,30 @@ class ModuleDetailActivity : AppCompatActivity() {
         binding.badgeDisabled.isVisible = inst?.disabled == true
         binding.badgeHidden.isVisible = inst != null &&
             inst.id in getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
+
+        val menu = binding.toolbar.menu
+        menu.clear()
+        if (st != null) {
+            val key = InstalledModules.key(id)
+            val on = UpdateNotifier.on(key)
+            menu.add(if (on) R.string.notify_updates_stop else R.string.notify_updates)
+                .setIcon(if (on) R.drawable.ic_notifications else R.drawable.ic_notifications_off)
+                .setIconTintList(
+                    ColorStateList.valueOf(
+                        MaterialColors.getColor(binding.toolbar, if (on) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorControlNormal)
+                    )
+                )
+                .setOnMenuItemClickListener {
+                    UpdateNotifier.toggle(
+                        this, key, st.name.ifEmpty { inst?.name ?: id }, st.author.ifEmpty { inst?.author.orEmpty() },
+                        inst?.updateJson ?: st.updateJson, inst?.versionCode ?: latest?.versionCode ?: 0L
+                    )
+                    showMessage(if (UpdateNotifier.on(key)) R.string.notify_enabled else R.string.notify_disabled, MessageType.SUCCESS)
+                    render()
+                    true
+                }
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        }
 
         binding.btnPrimary.isVisible = latest != null
         binding.btnPrimary.isEnabled = true

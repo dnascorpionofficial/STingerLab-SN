@@ -424,6 +424,13 @@
     <string name="schedule_edit">Edytuj</string>
     <string name="schedule_delete">Usuń zadanie</string>
     <string name="schedule_scheduled_row">Zaplanowano: %1$s</string>
+    <string name="notify_updates">Powiadamiaj o aktualizacjach</string>
+    <string name="notify_updates_stop">Zatrzymaj powiadomienia o aktualizacjach</string>
     <string name="notify_channel">Aktualizacje modułów</string>
     <string name="notify_title">Dostępne aktualizacje modułów</string>
+    <string name="notify_enabled">Powiadomienia o aktualizacjach włączone</string>
+    <string name="notify_disabled">Powiadomienia o aktualizacjach wyłączone</string>
+    <string name="notify_marked">Powiadom o aktualizacjach zaznaczonych</string>
+    <string name="notify_marked_stop">Zatrzymaj powiadomienia zaznaczonych</string>
+    <string name="notify_marked_skipped">Pominięto %1$d zaznaczonych bez źródła aktualizacji</string>
 </resources>

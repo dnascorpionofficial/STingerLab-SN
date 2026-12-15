@@ -424,6 +424,13 @@
     <string name="schedule_edit">编辑</string>
     <string name="schedule_delete">删除任务</string>
     <string name="schedule_scheduled_row">已定时：%1$s</string>
+    <string name="notify_updates">通知更新</string>
+    <string name="notify_updates_stop">停止更新通知</string>
     <string name="notify_channel">模块更新</string>
     <string name="notify_title">有可用的模块更新</string>
+    <string name="notify_enabled">已开启更新通知</string>
+    <string name="notify_disabled">已关闭更新通知</string>
+    <string name="notify_marked">通知已标记项更新</string>
+    <string name="notify_marked_stop">停止已标记项通知</string>
+    <string name="notify_marked_skipped">已跳过 %1$d 个没有更新源的模块</string>
 </resources>

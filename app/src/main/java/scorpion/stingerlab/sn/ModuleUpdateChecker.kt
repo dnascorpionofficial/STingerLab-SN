@@ -26,6 +26,9 @@ object ModuleUpdateChecker {
     private fun listed(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>) =
         catalog[InstalledModules.key(id)].orEmpty().filter { ModuleSource.matches(id, author, updateJson, it) }
 
+    fun notifiable(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>) =
+        http(updateJson) || listed(id, author, updateJson, catalog).isNotEmpty()
+
     fun best(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>): StoreVersion? {
         val store = listed(id, author, updateJson, catalog).mapNotNull { it.latest }.maxByOrNull { it.versionCode }
         val remote = latest(updateJson)
