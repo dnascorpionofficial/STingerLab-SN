@@ -1185,7 +1185,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
         sheet.title.text = item.name
 
-        fun group(title: Int) = sheetGroup(sheet, title)
+        val groups = ArrayList<Pair<Int, View>>()
+        fun group(title: Int) = sheetGroup(sheet, title).also { groups += title to it.parent as View }
         fun action(body: LinearLayout, icon: Int, label: Int, danger: Boolean = false, run: () -> Unit) =
             sheetAction(dialog, body, icon, label, danger, run)
 
@@ -1268,6 +1269,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
 
+        if (groups.size > 1) sheetTabs(sheet, groups, groups.indexOfFirst { it.first == R.string.group_actions })
         showSheet(dialog, sheet.root)
     }
 

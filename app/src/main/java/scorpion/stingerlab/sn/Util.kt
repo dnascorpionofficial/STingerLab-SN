@@ -19,6 +19,11 @@ import android.view.PixelCopy
 import android.view.View
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
@@ -56,6 +61,30 @@ internal fun Activity.sheetGroup(sheet: SheetModuleSettingsBinding, title: CharS
     g.title.text = title
     sheet.actions.addView(g.root)
     return g.body
+}
+
+internal fun Activity.sheetTabs(sheet: SheetModuleSettingsBinding, tabs: List<Pair<Int, View>>, selected: Int) {
+    val bar = MaterialButtonToggleGroup(this).apply {
+        isSingleSelection = true
+        isSelectionRequired = true
+        setPaddingRelative(resources.dp(16), 0, resources.dp(16), resources.dp(8))
+    }
+    val ids = tabs.map { (title, group) ->
+        group.findViewById<View>(R.id.title).isGone = true
+        MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            id = View.generateViewId()
+            setText(title)
+            maxLines = 1
+            setTextColor(ContextCompat.getColorStateList(context, R.color.theme_btn_text))
+            backgroundTintList = ContextCompat.getColorStateList(context, R.color.theme_btn_bg)
+            bar.addView(this, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }.id
+    }
+    bar.addOnButtonCheckedListener { _, buttonId, checked ->
+        if (checked) tabs.forEachIndexed { i, tab -> tab.second.isVisible = ids[i] == buttonId }
+    }
+    bar.check(ids[selected])
+    sheet.actions.addView(bar, 0)
 }
 
 val Resources.density: Float get() = displayMetrics.density
