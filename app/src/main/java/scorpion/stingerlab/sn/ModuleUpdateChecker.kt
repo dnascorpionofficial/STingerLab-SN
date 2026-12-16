@@ -9,7 +9,7 @@ import scorpion.stingerlab.sn.store.StoreModule
 import scorpion.stingerlab.sn.store.StoreVersion
 
 object ModuleUpdateChecker {
-    private const val TIMEOUT_MS = 6000
+    private const val TIMEOUT_MS = 8000
     private const val MAX_BYTES = 256 * 1024
 
     private fun http(url: String) = url.startsWith("http", ignoreCase = true)
