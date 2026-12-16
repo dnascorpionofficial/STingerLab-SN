@@ -77,6 +77,7 @@ import scorpion.stingerlab.sn.store.PendingReboot
 import scorpion.stingerlab.sn.store.ModuleDetailActivity
 import scorpion.stingerlab.sn.store.AssetPicker
 import scorpion.stingerlab.sn.store.RepoStore
+import scorpion.stingerlab.sn.store.StoreModule
 import scorpion.stingerlab.sn.store.StoreScreen
 import scorpion.stingerlab.sn.store.StorePrefetch
 import scorpion.stingerlab.sn.store.StoreVersion
@@ -163,6 +164,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private val moduleUpdates = HashMap<String, StoreVersion>()
     @Volatile
     private var notifiable: Set<String> = emptySet()
+    private var catalogFetched = false
     private var notifying = UpdateNotifier.keys()
     private var moduleList = emptyList<Module>()
     private var searchQuery = ""
@@ -312,7 +314,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             syncToolbar()
             pushNavCounts()
         }) {
-            if (allModules.isNotEmpty()) checkModuleUpdates(allModules)
+            lifecycleScope.launch(Dispatchers.IO) { flagCached() }
         }
         titleMarquee = binding.toolbar.setupAppBar(binding.drawer)
         setRootUi(null)
@@ -1846,30 +1848,42 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
+    private suspend fun flagUpdate(m: Module, found: StoreVersion?) {
+        val current = m.versionCode.toLongOrNull() ?: return
+        if (found != null && found.versionCode > current) withContext(Dispatchers.Main) { setModuleUpdate(m.id, found) }
+    }
+
+    private suspend fun flagCached(
+        mods: List<Module> = allModules,
+        catalog: Map<String, List<StoreModule>> = RepoStore.cachedCatalog(),
+    ) = mods.forEach { flagUpdate(it, ModuleUpdateChecker.cached(it.id, it.author, it.updateJson, catalog)) }
+
     private fun checkModuleUpdates(mods: List<Module>) {
         moduleUpdates.clear()
         lifecycleScope.launch(Dispatchers.IO) {
+            if (!catalogFetched) {
+                catalogFetched = true
+                launch {
+                    RepoStore.loadAll()
+                    flagCached()
+                }
+            }
             val catalog = RepoStore.cachedCatalog()
             notifiable = mods.filter { ModuleUpdateChecker.notifiable(it.id, it.author, it.updateJson, catalog) }.mapTo(HashSet()) { it.id }
             mods.filter { UpdateNotifier.on(it.id) }
                 .forEach { UpdateNotifier.put(it.id, it.name, it.author, it.updateJson, it.versionCode.toLongOrNull() ?: 0L) }
+            flagCached(mods, catalog)
             val gate = Semaphore(4)
             mods.map { m ->
                 launch {
-                    val current = m.versionCode.toLongOrNull() ?: return@launch
-                    gate.withPermit {
-                        val found = ModuleUpdateChecker.best(m.id, m.author, m.updateJson, catalog) ?: return@withPermit
-                        if (found.versionCode > current) {
-                            withContext(Dispatchers.Main) { setModuleUpdate(m.id, found) }
-                        }
-                    }
+                    gate.withPermit { flagUpdate(m, ModuleUpdateChecker.best(m.id, m.author, m.updateJson, catalog)) }
                 }
             }.joinAll()
         }
     }
 
     private fun setModuleUpdate(id: String, version: StoreVersion) {
-        moduleUpdates[id] = version
+        if (moduleUpdates.put(id, version) == version) return
         val i = allModules.indexOfFirst { it.id == id }
         if (i < 0) return
         allModules = allModules.toMutableList().also { it[i] = it[i].copy(updateAvailable = true) }

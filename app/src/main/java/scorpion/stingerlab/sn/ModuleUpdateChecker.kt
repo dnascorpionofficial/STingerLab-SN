@@ -29,8 +29,11 @@ object ModuleUpdateChecker {
     fun notifiable(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>) =
         http(updateJson) || listed(id, author, updateJson, catalog).isNotEmpty()
 
+    fun cached(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>) =
+        listed(id, author, updateJson, catalog).mapNotNull { it.latest }.maxByOrNull { it.versionCode }
+
     fun best(id: String, author: String, updateJson: String, catalog: Map<String, List<StoreModule>>): StoreVersion? {
-        val store = listed(id, author, updateJson, catalog).mapNotNull { it.latest }.maxByOrNull { it.versionCode }
+        val store = cached(id, author, updateJson, catalog)
         val remote = latest(updateJson)
         return if (remote != null && (store == null || remote.versionCode >= store.versionCode)) remote else store
     }
