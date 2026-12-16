@@ -97,7 +97,6 @@
     <string name="reboot_safe_mode_desc">التشغيل في الوضع الآمن للجهاز</string>
     <string name="reboot_desc">إعادة تشغيل الجهاز</string>
     <string name="version_code">رمز الإصدار: %s</string>
-    <string name="module_update_available">يتوفر تحديث</string>
     <string name="module_toggle">تفعيل الإضافة أو تعطيلها</string>
     <string name="info_title">معلومات</string>
     <string name="info_theme_title">المظهر</string>

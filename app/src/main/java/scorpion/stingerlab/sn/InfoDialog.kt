@@ -265,10 +265,10 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.module_hidden, R.string.info_status_hidden_body, R.drawable.ic_visibility_off, red)
     row(R.string.badge_pending_removal, R.string.info_status_removing_body, R.drawable.ic_delete, red)
     row(R.string.badge_scheduled, R.string.info_status_scheduled_body, R.drawable.ic_schedule, ContextCompat.getColor(this, R.color.badge_installed_fg))
-    row(R.string.module_update_available, R.string.info_status_update_body, R.drawable.ic_update, ContextCompat.getColor(this, R.color.update_chip))
 
     header(R.string.info_section_tags)
     row(R.string.badge_reboot_required, R.string.info_status_reboot_body, tagBg = ContextCompat.getColor(this, R.color.badge_reboot_bg), tagFg = ContextCompat.getColor(this, R.color.badge_reboot_fg))
+    row(R.string.update_module, R.string.info_status_update_body, tagBg = ContextCompat.getColor(this, R.color.update_chip_solid), tagFg = ContextCompat.getColor(this, R.color.update_chip_on))
     row(R.string.tag_zygisk_impl, R.string.info_tag_zygisk_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
     row(R.string.tag_zygisk_based, R.string.info_tag_zygisk_based_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_based_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
     row(R.string.tag_meta_impl, R.string.info_tag_meta_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_meta_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))

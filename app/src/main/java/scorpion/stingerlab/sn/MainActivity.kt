@@ -1354,7 +1354,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val scale = ChipScale.factor(binding.root.context)
             if (scale > 1f) {
                 listOf(
-                    binding.tagReboot, binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
+                    binding.tagReboot, binding.statusUpdate, binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
                     binding.tagMetaBased, binding.tagSystem, binding.tagScript, binding.tagHosts, binding.tagSusfs
                 ).forEach { ChipScale.applyTag(it, scale) }
                 binding.sizeDateChip.minimumHeight =

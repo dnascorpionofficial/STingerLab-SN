@@ -97,7 +97,6 @@
     <string name="reboot_safe_mode_desc">Démarrer en mode sans échec de l\'appareil</string>
     <string name="reboot_desc">Redémarrer l\'appareil</string>
     <string name="version_code">Code de version : %s</string>
-    <string name="module_update_available">Mise à jour disponible</string>
     <string name="module_toggle">Activer ou désactiver le module</string>
     <string name="info_title">Informations</string>
     <string name="info_theme_title">Thème</string>

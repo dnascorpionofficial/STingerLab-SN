@@ -97,7 +97,6 @@
     <string name="reboot_safe_mode_desc">以设备安全模式启动</string>
     <string name="reboot_desc">重启设备</string>
     <string name="version_code">版本号：%s</string>
-    <string name="module_update_available">有可用更新</string>
     <string name="module_toggle">启用或禁用模块</string>
     <string name="info_title">说明</string>
     <string name="info_theme_title">主题</string>

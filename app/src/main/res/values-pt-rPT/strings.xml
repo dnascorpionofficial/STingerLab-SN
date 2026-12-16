@@ -97,7 +97,6 @@
     <string name="reboot_safe_mode_desc">Arranca no modo de segurança do dispositivo</string>
     <string name="reboot_desc">Reinicia o dispositivo</string>
     <string name="version_code">Código da versão: %s</string>
-    <string name="module_update_available">Atualização disponível</string>
     <string name="module_toggle">Ativar ou desativar o módulo</string>
     <string name="info_title">Informações</string>
     <string name="info_theme_title">Tema</string>

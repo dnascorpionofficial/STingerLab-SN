@@ -97,7 +97,6 @@
   <string name="reboot_safe_mode_desc">Uruchom w trybie awaryjnym urządzenia</string>
   <string name="reboot_desc">Uruchom urządzenie ponownie</string>
   <string name="version_code">Kod wersji: %s</string>
-  <string name="module_update_available">Dostępna aktualizacja</string>
   <string name="module_toggle">Włącz lub wyłącz moduł</string>
   <string name="info_title">Informacje</string>
   <string name="info_theme_title">Motyw</string>

@@ -358,13 +358,10 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/status_update"
-                    style="@style/StatusChip"
-                    android:contentDescription="@string/module_update_available"
-                    app:chipIcon="@drawable/ic_update"
+                    style="@style/TagChip"
+                    android:text="@string/update_module"
                     app:chipBackgroundColor="@color/update_chip_solid"
-                    app:chipIconTint="@color/update_chip_on"
-                    app:chipStrokeColor="@color/update_chip_solid"
-                    app:chipStrokeWidth="1dp" />
+                    android:textColor="@color/update_chip_on" />
 
             </com.google.android.material.chip.ChipGroup>
 

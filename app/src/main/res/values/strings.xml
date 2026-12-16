@@ -98,7 +98,6 @@
     <string name="reboot_safe_mode_desc">Boot to device safe mode</string>
     <string name="reboot_desc">Restart the device</string>
     <string name="version_code">Version code: %s</string>
-    <string name="module_update_available">Update available</string>
     <string name="module_toggle">Enable or disable module</string>
     <string name="info_title">Information</string>
     <string name="info_theme_title">Theme</string>

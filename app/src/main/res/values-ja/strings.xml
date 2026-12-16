@@ -97,7 +97,6 @@
   <string name="reboot_safe_mode_desc">デバイスのセーフモードで起動</string>
   <string name="reboot_desc">デバイスを再起動</string>
   <string name="version_code">バージョンコード: %s</string>
-  <string name="module_update_available">アップデートあり</string>
   <string name="module_toggle">モジュールの有効/無効を切り替え</string>
   <string name="info_title">情報</string>
   <string name="info_theme_title">テーマ</string>
