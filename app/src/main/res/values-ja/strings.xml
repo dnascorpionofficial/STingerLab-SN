@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">%1$s をバージョン %2$s から %3$s にダウングレードしますか？古いバージョンでは問題が発生する場合があります。</string>
     <string name="reboot_to_uninstall_module_message">今すぐ再起動してこのモジュールをアンインストールしますか？</string>
     <string name="update_module">アップデート</string>
+    <string name="update_found">アップデートが見つかりました: %1$s</string>
     <string name="install_title">モジュールをインストール</string>
     <string name="install_bulk">一括インストール (%1$d)</string>
     <string name="bulk_install_title">一括インストール</string>

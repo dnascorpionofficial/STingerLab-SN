@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">Fazer downgrade de %1$s da versão %2$s para %3$s? As versões mais antigas podem causar problemas.</string>
     <string name="reboot_to_uninstall_module_message">Reiniciar agora para desinstalar este módulo?</string>
     <string name="update_module">Atualizar</string>
+    <string name="update_found">Atualização encontrada: %1$s</string>
     <string name="install_title">Instalar módulo</string>
     <string name="install_bulk">Instalação em lote (%1$d)</string>
     <string name="bulk_install_title">Instalação em lote</string>

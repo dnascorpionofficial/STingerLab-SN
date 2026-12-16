@@ -214,6 +214,7 @@
     <string name="downgrade_confirm_message">Downgrade %1$s from version %2$s to %3$s? Older versions may cause problems.</string>
     <string name="reboot_to_uninstall_module_message">Reboot now to uninstall this module?</string>
     <string name="update_module">Update</string>
+    <string name="update_found">Update found: %1$s</string>
     <string name="install_title">Install module</string>
     <string name="install_bulk">Bulk Install (%1$d)</string>
     <string name="bulk_install_title">Bulk install</string>

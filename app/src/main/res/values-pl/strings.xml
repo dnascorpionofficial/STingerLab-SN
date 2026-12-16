@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">Zainstalować %1$s w starszej wersji (z %2$s do %3$s)? Starsze wersje mogą powodować problemy.</string>
     <string name="reboot_to_uninstall_module_message">Uruchomić ponownie teraz, aby odinstalować ten moduł?</string>
     <string name="update_module">Aktualizuj</string>
+    <string name="update_found">Znaleziono aktualizację: %1$s</string>
     <string name="install_title">Zainstaluj moduł</string>
     <string name="install_bulk">Instalacja zbiorcza (%1$d)</string>
     <string name="bulk_install_title">Instalacja zbiorcza</string>

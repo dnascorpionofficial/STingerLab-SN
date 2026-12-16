@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">هل تريد الرجوع بـ %1$s من الإصدار %2$s إلى الإصدار %3$s؟ قد تتسبب الإصدارات الأقدم في مشكلات.</string>
     <string name="reboot_to_uninstall_module_message">هل تريد إعادة التشغيل الآن لإزالة هذه الإضافة؟</string>
     <string name="update_module">تحديث</string>
+    <string name="update_found">تم العثور على تحديث: %1$s</string>
     <string name="install_title">تثبيت إضافة</string>
     <string name="install_bulk">تثبيت مجمّع (%1$d)</string>
     <string name="bulk_install_title">تثبيت مجمّع</string>

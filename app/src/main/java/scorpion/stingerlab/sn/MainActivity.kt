@@ -104,6 +104,7 @@ internal const val KEY_OPT_BLEND = "opt_blend_banners"
 internal const val DEFAULT_OPT_BLEND = false
 private const val KEY_SORT = "sort_"
 private const val NEUTRAL_LUMA = 0.5f
+private const val MAX_UPDATE_POPUPS = 5
 private const val KEY_BANNER_ALPHA = "banner_alpha_"
 private const val BANNER_PCT_MIN_BLEND = 5
 private const val BANNER_PCT_MAX = 80
@@ -165,6 +166,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     @Volatile
     private var notifiable: Set<String> = emptySet()
     private var catalogFetched = false
+    private val popped = HashSet<String>()
     private var notifying = UpdateNotifier.keys()
     private var moduleList = emptyList<Module>()
     private var searchQuery = ""
@@ -1888,6 +1890,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         if (i < 0) return
         allModules = allModules.toMutableList().also { it[i] = it[i].copy(updateAvailable = true) }
         applyFilter()
+        if (popped.size < MAX_UPDATE_POPUPS && popped.add(id)) {
+            showUpdatePopup(binding.updatePopups, getString(R.string.update_found, allModules[i].name)) { openDetails(id) }
+        }
     }
 
     private fun openDetails(id: String) {
@@ -2010,7 +2015,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         refreshListPadding = binding.bottomNav.attachContent(
             binding.tabContent,
             listOf(binding.list, binding.gridList, binding.storeList),
-            listOf(binding.fabRow, binding.storeEmpty),
+            listOf(binding.fabRow, binding.storeEmpty, binding.updatePopups),
             listOf(binding.fabInstall)
         ) {
             when {

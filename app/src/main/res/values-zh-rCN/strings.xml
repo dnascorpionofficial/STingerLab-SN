@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">将 %1$s 从版本 %2$s 降级到 %3$s？旧版本可能会导致问题。</string>
     <string name="reboot_to_uninstall_module_message">现在重启以卸载此模块？</string>
     <string name="update_module">更新</string>
+    <string name="update_found">发现更新：%1$s</string>
     <string name="install_title">安装模块</string>
     <string name="install_bulk">批量安装（%1$d）</string>
     <string name="bulk_install_title">批量安装</string>

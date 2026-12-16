@@ -202,6 +202,7 @@
     <string name="downgrade_confirm_message">Rétrograder %1$s de la version %2$s vers la version %3$s ? Les anciennes versions peuvent entraîner des problèmes.</string>
     <string name="reboot_to_uninstall_module_message">Redémarrer maintenant pour désinstaller ce module ?</string>
     <string name="update_module">Mise à jour</string>
+    <string name="update_found">Mise à jour trouvée : %1$s</string>
     <string name="install_title">Installer le module</string>
     <string name="install_bulk">Installation groupée (%1$d)</string>
     <string name="bulk_install_title">Installation groupée</string>
