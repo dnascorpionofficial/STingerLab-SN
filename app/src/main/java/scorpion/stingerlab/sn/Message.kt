@@ -111,7 +111,11 @@ fun Activity.showUpdatePopup(container: ViewGroup, text: CharSequence, onClick: 
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER_VERTICAL
         compoundDrawablePadding = resources.dp(12)
-        setCompoundDrawablesRelative(messageChip(MessageType.UPDATE, surface), null, null, null)
+        val chevron = AppCompatResources.getDrawable(context, R.drawable.ic_chevron_right)!!.mutate().apply {
+            setTint(getColor(MessageType.UPDATE.color))
+            setBounds(0, 0, resources.dp(24), resources.dp(24))
+        }
+        setCompoundDrawablesRelative(messageChip(MessageType.UPDATE, surface), null, chevron, null)
         setTextColor(MaterialColors.getColor(container, M.attr.colorOnSurface))
         setPadding(resources.dp(16), resources.dp(14), resources.dp(16), resources.dp(14))
         background = messageBackground(MessageType.UPDATE, surface)
