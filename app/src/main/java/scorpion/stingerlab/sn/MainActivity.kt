@@ -308,9 +308,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        store = StoreScreen(this, binding) {
+        store = StoreScreen(this, binding, {
             syncToolbar()
             pushNavCounts()
+        }) {
+            if (allModules.isNotEmpty()) checkModuleUpdates(allModules)
         }
         titleMarquee = binding.toolbar.setupAppBar(binding.drawer)
         setRootUi(null)

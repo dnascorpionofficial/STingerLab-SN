@@ -42,6 +42,7 @@ class StoreScreen(
     private val activity: AppCompatActivity,
     private val binding: ActivityMainBinding,
     private val onChange: () -> Unit,
+    private val onCatalog: () -> Unit,
 ) {
 
     private enum class Filter(val chip: Int) {
@@ -175,6 +176,7 @@ class StoreScreen(
                 StorePrefetch.catalog = result.modules
                 catalog = result.modules
                 installed = inst
+                onCatalog()
                 binding.storeSwipe.isRefreshing = false
                 if (result.failed > 0) activity.showMessage(R.string.store_load_failed, MessageType.ERROR)
                 else if (result.cached) activity.showMessage(R.string.store_cached)
