@@ -20,7 +20,7 @@
     <string name="opt_hidden">已隐藏的模块</string>
     <string name="search">搜索</string>
     <string name="search_modules">搜索模块</string>
-    <string name="no_results">无结果</string>
+    <string name="no_matches">无结果</string>
     <string name="settings">设置</string>
     <string name="dark">深色</string>
     <string name="light">浅色</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">更新</string>
     <string name="store_empty_title">还没有仓库</string>
     <string name="store_empty_message">添加仓库以浏览和安装模块。</string>
-    <string name="store_no_results">未找到模块</string>
+    <string name="no_modules_found">未找到模块</string>
     <string name="store_add_repo">添加仓库</string>
     <string name="store_repos">仓库</string>
     <string name="store_load_failed">部分仓库无法加载</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">在“网格模式”之前添加“收藏”标签页，仅显示你加星标的模块。</string>
     <string name="nav_favourite">收藏</string>
     <string name="no_favourites">还没有收藏</string>
+    <string name="no_disabled_modules">没有已禁用的模块</string>
     <string name="nav_grid">网格模式</string>
     <string name="mark">标记</string>
     <string name="marked_count">已标记（%1$d）</string>

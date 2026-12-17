@@ -20,7 +20,7 @@
     <string name="opt_hidden">Modules masqués</string>
     <string name="search">Rechercher</string>
     <string name="search_modules">Rechercher des modules</string>
-    <string name="no_results">Aucun résultat</string>
+    <string name="no_matches">Aucun résultat</string>
     <string name="settings">Paramètres</string>
     <string name="dark">Sombre</string>
     <string name="light">Clair</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">Mises à jour</string>
     <string name="store_empty_title">Aucun dépôt pour le moment.</string>
     <string name="store_empty_message">Ajoutez un dépôt pour parcourir et installer des modules.</string>
-    <string name="store_no_results">Aucun module trouvé.</string>
+    <string name="no_modules_found">Aucun module trouvé.</string>
     <string name="store_add_repo">Ajouter un dépôt.</string>
     <string name="store_repos">Dépôts.</string>
     <string name="store_load_failed">Certains dépôts n\'ont pas pu être chargés.</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">Ajoute un onglet Favoris avant le Mode grille qui liste uniquement les modules que vous avez marqués d\'une étoile.</string>
     <string name="nav_favourite">Mes Favoris</string>
     <string name="no_favourites">Aucun favori pour le moment</string>
+    <string name="no_disabled_modules">Aucun module désactivé</string>
     <string name="nav_grid">Mode grille</string>
     <string name="mark">Marquer</string>
     <string name="marked_count">Marqués (%1$d)</string>

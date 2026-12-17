@@ -21,7 +21,7 @@
     <string name="opt_hidden">Hidden Modules</string>
     <string name="search">Search</string>
     <string name="search_modules">Search modules</string>
-    <string name="no_results">No results</string>
+    <string name="no_matches">No results</string>
     <string name="settings">Settings</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>
@@ -180,7 +180,7 @@
     <string name="store_filter_updates">Updates</string>
     <string name="store_empty_title">No repositories yet</string>
     <string name="store_empty_message">Add a repository to browse and install modules.</string>
-    <string name="store_no_results">No modules found</string>
+    <string name="no_modules_found">No modules found</string>
     <string name="store_add_repo">Add repository</string>
     <string name="store_repos">Repositories</string>
     <string name="store_load_failed">Some repositories could not be loaded</string>
@@ -303,6 +303,7 @@
     <string name="info_favourite_view_body">Adds a Favourites tab before Grid Mode that lists only the modules you have starred.</string>
     <string name="nav_favourite">Favourites</string>
     <string name="no_favourites">No favourites yet</string>
+    <string name="no_disabled_modules">No disabled modules</string>
     <string name="nav_grid">Grid Mode</string>
     <string name="mark">Mark</string>
     <string name="marked_count">Marked (%1$d)</string>

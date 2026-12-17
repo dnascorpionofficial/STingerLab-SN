@@ -20,7 +20,7 @@
   <string name="opt_hidden">Ukryte moduły</string>
   <string name="search">Szukaj</string>
   <string name="search_modules">Szukaj modułów</string>
-  <string name="no_results">Brak wyników</string>
+  <string name="no_matches">Brak wyników</string>
   <string name="settings">Ustawienia</string>
   <string name="dark">Ciemny</string>
   <string name="light">Jasny</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">Aktualizacje</string>
     <string name="store_empty_title">Brak repozytoriów</string>
     <string name="store_empty_message">Dodaj repozytorium, aby przeglądać i instalować moduły.</string>
-    <string name="store_no_results">Nie znaleziono modułów</string>
+    <string name="no_modules_found">Nie znaleziono modułów</string>
     <string name="store_add_repo">Dodaj repozytorium</string>
     <string name="store_repos">Repozytoria</string>
     <string name="store_load_failed">Nie udało się wczytać niektórych repozytoriów</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">Dodaje zakładkę Ulubione przed Trybem siatki, która pokazuje tylko moduły oznaczone gwiazdką.</string>
     <string name="nav_favourite">Ulubione</string>
     <string name="no_favourites">Brak ulubionych</string>
+    <string name="no_disabled_modules">Brak wyłączonych modułów</string>
     <string name="nav_grid">Tryb siatki</string>
     <string name="mark">Zaznacz</string>
     <string name="marked_count">Zaznaczone (%1$d)</string>

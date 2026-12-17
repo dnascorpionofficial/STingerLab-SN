@@ -20,7 +20,7 @@
   <string name="opt_hidden">非表示のモジュール</string>
   <string name="search">検索</string>
   <string name="search_modules">モジュールを検索</string>
-  <string name="no_results">結果がありません</string>
+  <string name="no_matches">結果がありません</string>
   <string name="settings">設定</string>
   <string name="dark">ダーク</string>
   <string name="light">ライト</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">アップデート</string>
     <string name="store_empty_title">リポジトリがありません</string>
     <string name="store_empty_message">リポジトリを追加して、モジュールを閲覧・インストールしましょう。</string>
-    <string name="store_no_results">モジュールが見つかりません</string>
+    <string name="no_modules_found">モジュールが見つかりません</string>
     <string name="store_add_repo">リポジトリを追加</string>
     <string name="store_repos">リポジトリ</string>
     <string name="store_load_failed">読み込めなかったリポジトリがあります</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">「グリッドモード」の前に、スターを付けたモジュールだけを表示する「お気に入り」タブを追加します。</string>
     <string name="nav_favourite">お気に入り</string>
     <string name="no_favourites">お気に入りはまだありません</string>
+    <string name="no_disabled_modules">無効なモジュールはありません</string>
     <string name="nav_grid">グリッドモード</string>
     <string name="mark">選択</string>
     <string name="marked_count">選択中 (%1$d)</string>

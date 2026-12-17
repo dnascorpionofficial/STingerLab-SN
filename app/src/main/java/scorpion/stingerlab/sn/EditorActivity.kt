@@ -470,7 +470,7 @@ class EditorActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         binding.searchCount.text = when {
             binding.searchInput.text.isEmpty() -> ""
-            matches.isEmpty() -> getString(R.string.no_results)
+            matches.isEmpty() -> getString(R.string.no_matches)
             matches.size >= MAX_MATCHES -> "${currentMatch + 1}/$MAX_MATCHES+"
             else -> "${currentMatch + 1}/${matches.size}"
         }

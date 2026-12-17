@@ -20,7 +20,7 @@
     <string name="opt_hidden">Módulos ocultos</string>
     <string name="search">Buscar</string>
     <string name="search_modules">Buscar módulos</string>
-    <string name="no_results">Nenhum resultado</string>
+    <string name="no_matches">Nenhum resultado</string>
     <string name="settings">Configurações</string>
     <string name="dark">Escuro</string>
     <string name="light">Claro</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">Atualizações</string>
     <string name="store_empty_title">Nenhum repositório ainda</string>
     <string name="store_empty_message">Adicione um repositório para explorar e instalar módulos.</string>
-    <string name="store_no_results">Nenhum módulo encontrado</string>
+    <string name="no_modules_found">Nenhum módulo encontrado</string>
     <string name="store_add_repo">Adicionar repositório</string>
     <string name="store_repos">Repositórios</string>
     <string name="store_load_failed">Não foi possível carregar alguns repositórios</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">Adiciona uma aba Favoritos antes do Modo Grade que lista apenas os módulos que você marcou com estrela.</string>
     <string name="nav_favourite">Favoritos</string>
     <string name="no_favourites">Nenhum favorito ainda</string>
+    <string name="no_disabled_modules">Nenhum módulo desativado</string>
     <string name="nav_grid">Modo Grade</string>
     <string name="mark">Marcar</string>
     <string name="marked_count">Marcados (%1$d)</string>

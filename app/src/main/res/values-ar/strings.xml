@@ -20,7 +20,7 @@
     <string name="opt_hidden">الإضافات المخفية</string>
     <string name="search">بحث</string>
     <string name="search_modules">البحث عن الإضافات</string>
-    <string name="no_results">لا توجد نتائج</string>
+    <string name="no_matches">لا توجد نتائج</string>
     <string name="settings">الإعدادات</string>
     <string name="dark">داكن</string>
     <string name="light">فاتح</string>
@@ -168,7 +168,7 @@
     <string name="store_filter_updates">التحديثات</string>
     <string name="store_empty_title">لا توجد مستودعات بعد</string>
     <string name="store_empty_message">أضف مستودعًا لتصفّح الإضافات وتثبيتها.</string>
-    <string name="store_no_results">لم يتم العثور على إضافات</string>
+    <string name="no_modules_found">لم يتم العثور على إضافات</string>
     <string name="store_add_repo">إضافة مستودع</string>
     <string name="store_repos">المستودعات</string>
     <string name="store_load_failed">تعذّر تحميل بعض المستودعات</string>
@@ -291,6 +291,7 @@
     <string name="info_favourite_view_body">يضيف علامة تبويب «المفضلة» قبل «وضع الشبكة» تعرض الإضافات التي وضعت عليها نجمة فقط.</string>
     <string name="nav_favourite">المفضلة</string>
     <string name="no_favourites">لا توجد إضافات مفضلة بعد</string>
+    <string name="no_disabled_modules">لا توجد إضافات معطّلة</string>
     <string name="nav_grid">وضع الشبكة</string>
     <string name="mark">تحديد</string>
     <string name="marked_count">المحدد (%1$d)</string>

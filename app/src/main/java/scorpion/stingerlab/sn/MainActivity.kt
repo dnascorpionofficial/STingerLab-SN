@@ -1098,7 +1098,12 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         notifyLists()
         syncFabs()
         if (allModules.isNotEmpty()) {
-            binding.info.setText(if (mode == TabMode.FAVOURITE && q.isEmpty()) R.string.no_favourites else R.string.no_results)
+            binding.info.setText(when {
+                q.isNotEmpty() -> R.string.no_modules_found
+                mode == TabMode.FAVOURITE -> R.string.no_favourites
+                mode == TabMode.DISABLED -> R.string.no_disabled_modules
+                else -> R.string.no_modules_found
+            })
             binding.info.isVisible = moduleList.isEmpty()
         }
     }

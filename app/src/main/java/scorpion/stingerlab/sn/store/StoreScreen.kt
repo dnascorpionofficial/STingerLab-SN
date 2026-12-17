@@ -242,7 +242,7 @@ class StoreScreen(
 
     fun updateEmptyState() {
         binding.storeEmpty.isVisible = binding.storeSwipe.isVisible && loaded && shown.isEmpty()
-        binding.emptyTitle.setText(if (noRepos) R.string.store_empty_title else R.string.store_no_results)
+        binding.emptyTitle.setText(if (noRepos) R.string.store_empty_title else R.string.no_modules_found)
         binding.emptyMessage.isVisible = noRepos
         binding.btnAdd.isVisible = noRepos
     }
