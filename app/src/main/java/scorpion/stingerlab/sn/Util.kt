@@ -1,6 +1,5 @@
 package scorpion.stingerlab.sn
 
-import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Dialog
 import android.content.ClipData
@@ -21,10 +20,9 @@ import android.view.View
 import android.view.animation.PathInterpolator
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
-import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
-import androidx.core.view.drawToBitmap
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
@@ -86,14 +84,19 @@ internal fun Activity.sheetTabs(sheet: SheetModuleSettingsBinding, tabs: List<Pa
         }.id
     }
     var shown = -1
-    var running: ValueAnimator? = null
+    val shift = resources.dp(26).toFloat()
+    val ease = PathInterpolator(0.2f, 0f, 0f, 1f)
     bar.addOnButtonCheckedListener { _, buttonId, checked ->
         if (!checked) return@addOnButtonCheckedListener
         val i = ids.indexOf(buttonId)
-        if (shown < 0) tabs.forEachIndexed { k, tab -> tab.second.isVisible = k == i }
-        else {
-            running?.cancel()
-            running = sheet.actions.slideTab(tabs[shown].second, tabs[i].second, if (i > shown) 1 else -1)
+        tabs.forEachIndexed { k, tab -> tab.second.isVisible = k == i }
+        if (shown >= 0) {
+            val dir = if (i > shown) 1 else -1
+            tabs[i].second.findViewById<LinearLayout>(R.id.body).children.forEachIndexed { k, row ->
+                row.alpha = 0f
+                row.translationX = dir * shift
+                row.animate().alpha(1f).translationX(0f).setStartDelay(k * 45L).setDuration(260).setInterpolator(ease).start()
+            }
         }
         shown = i
     }
@@ -112,29 +115,6 @@ internal fun Activity.sheetTabs(sheet: SheetModuleSettingsBinding, tabs: List<Pa
     }
     bar.check(ids[selected])
     sheet.actions.addView(bar, 0)
-}
-
-private fun LinearLayout.slideTab(from: View, to: View, dir: Int): ValueAnimator {
-    val snap = BitmapDrawable(resources, from.drawToBitmap())
-    val (l, t, r, b) = listOf(from.left, from.top, from.right, from.bottom)
-    from.isGone = true
-    to.isVisible = true
-    overlay.add(snap)
-    return ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 300
-        interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
-        addUpdateListener {
-            val f = it.animatedValue as Float
-            val dx = (-dir * width * f).toInt()
-            to.translationX = dir * width * (1 - f)
-            snap.setBounds(l + dx, t, r + dx, b)
-        }
-        doOnEnd {
-            overlay.remove(snap)
-            to.translationX = 0f
-        }
-        start()
-    }
 }
 
 val Resources.density: Float get() = displayMetrics.density
