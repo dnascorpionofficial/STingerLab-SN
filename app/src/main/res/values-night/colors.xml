@@ -40,4 +40,6 @@
     <color name="tag_on_meta_based">#121212</color>
     <color name="info_row_selected">#2A2A2A</color>
     <color name="info_ripple">#1FFFFFFF</color>
+    <color name="skeleton_base">#1E1E1E</color>
+    <color name="skeleton_highlight">#1FFFFFFF</color>
 </resources>

@@ -113,6 +113,13 @@
                     app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                     app:spanCount="2" />
 
+                <scorpion.stingerlab.sn.SkeletonView
+                    android:id="@+id/skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/loading"
+                    android:visibility="gone" />
+
             </FrameLayout>
 
         </scorpion.stingerlab.sn.PullRefreshLayout>

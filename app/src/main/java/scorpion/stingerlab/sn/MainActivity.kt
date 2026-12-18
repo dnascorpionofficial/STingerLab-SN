@@ -340,6 +340,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
         binding.appbar.fitSystemBars(top = true)
         binding.list.fitSystemBars()
+        binding.skeleton.fitSystemBars()
         binding.storeList.fitSystemBars()
         binding.gridList.fitSystemBars(extra = resources.dp(10))
         binding.drawer.findViewById<View>(R.id.drawer_panel).fitSystemBars(right = false, top = true, bottom = true)
@@ -774,8 +775,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private fun refresh() {
         if (allModules.isEmpty()) {
-            binding.info.setText(R.string.loading)
-            binding.info.isVisible = true
+            binding.info.isVisible = false
+            binding.skeleton.grid = gridActive
+            binding.skeleton.isVisible = true
         }
         FileSystemService.start(this)
     }
@@ -885,6 +887,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 setRootUi(true)
                 favourites = favouriteIds
                 allModules = mods
+                binding.skeleton.isVisible = false
                 if (marked.retainAll(mods.map { it.id }.toSet())) onMarksChanged()
                 applyFilter()
                 binding.swipeRefresh.isRefreshing = false
@@ -1371,6 +1374,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         allModules = emptyList()
         moduleList = emptyList()
         notifyLists()
+        binding.skeleton.isVisible = false
         binding.info.setText(R.string.please_grant_root)
         binding.info.isVisible = true
         binding.swipeRefresh.isRefreshing = false
@@ -1912,6 +1916,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val grid = gridActive
         binding.list.isVisible = !grid
         binding.gridList.isVisible = grid
+        binding.skeleton.grid = grid
         syncFabs()
     }
 
