@@ -454,4 +454,6 @@
     <string name="restore_message">現在の STingerLab-SN の設定は、このバックアップの内容に置き換えられます。</string>
     <string name="restore_invalid">STingerLab-SN の .config バックアップファイルを選択してください</string>
     <string name="restore_failed">設定を復元できませんでした</string>
+    <string name="file_picker_empty">一致するファイルがありません</string>
+    <string name="save_here">ここに保存</string>
 </resources>

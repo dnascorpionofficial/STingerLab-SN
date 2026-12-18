@@ -12,6 +12,8 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.EntryAdapter
 import scorpion.stingerlab.sn.FileListActivity
 import scorpion.stingerlab.sn.R
+import scorpion.stingerlab.sn.STORAGE_ROOT
+import scorpion.stingerlab.sn.STORAGE_START
 import scorpion.stingerlab.sn.MessageType
 import scorpion.stingerlab.sn.bindFileEntry
 import scorpion.stingerlab.sn.commitSchedule
@@ -27,8 +29,8 @@ import scorpion.stingerlab.sn.showScheduleDialog
 class ZipPickerActivity : FileListActivity() {
     private lateinit var binding: ActivityZipPickerBinding
     private val selected = LinkedHashSet<String>()
-    override val rootPath = ROOT
-    override val startPath = START
+    override val rootPath = STORAGE_ROOT
+    override val startPath = STORAGE_START
     override val fallbackToRoot = true
     override val emptyText = R.string.zip_picker_empty
     override val toolbar get() = binding.toolbar
@@ -148,7 +150,7 @@ class ZipPickerActivity : FileListActivity() {
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
 
-    override fun titleFor(path: String) = if (path == ROOT) getString(R.string.zip_picker_root) else File(path).name
+    override fun titleFor(path: String) = if (path == STORAGE_ROOT) getString(R.string.zip_picker_root) else File(path).name
 
     override fun children(dir: ExtendedFile): List<File> {
         if (!dir.isDirectory) throw IOException("Not a directory")
@@ -164,8 +166,6 @@ class ZipPickerActivity : FileListActivity() {
     }
 
     private companion object {
-        const val ROOT = "/storage/emulated/0"
-        const val START = "$ROOT/Download"
         const val STATE_SELECTED = "state_selected"
         val LINK = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
     }

@@ -4,11 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.util.Base64
 import androidx.appcompat.app.AppCompatActivity
+import com.topjohnwu.superuser.nio.FileSystemManager
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
@@ -59,10 +58,10 @@ internal fun AppCompatActivity.followSharedTheme(savedInstanceState: Bundle?) {
 }
 
 internal object AppShare {
-    private const val NAME_PREFIX = "STingerLab-SN"
-    private const val EXTENSION = ".json"
+    const val NAME_PREFIX = "STingerLab-SN"
+    const val EXTENSION = ".json"
     private const val VERSION = 2
-    private const val MAX_BYTES = 32 * 1024 * 1024
+    private const val MAX_BYTES = 32L * 1024 * 1024
     private const val MAX_IMAGE_SIDE = 2048
     private const val BANNER_WIDTH = 720
     private const val MAX_MODULES = 200
@@ -101,27 +100,8 @@ internal object AppShare {
         return File(dir, "$NAME_PREFIX.$model.$stamp$EXTENSION").also { it.writeText(encode(app)) }
     }
 
-    private fun hasShareName(context: Context, uri: Uri): Boolean {
-        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
-        return name != null && name.startsWith(NAME_PREFIX) && name.endsWith(EXTENSION, ignoreCase = true)
-    }
-
-    fun read(context: Context, uri: Uri): SharedApp? = try {
-        if (!hasShareName(context, uri)) null else context.contentResolver.openInputStream(uri)?.use { input ->
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(8192)
-            var total = 0
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                total += n
-                if (total > MAX_BYTES) return@use null
-                out.write(buffer, 0, n)
-            }
-            decode(String(out.toByteArray(), Charsets.UTF_8))
-        }
+    fun read(fs: FileSystemManager, path: String): SharedApp? = try {
+        fs.readNamed(path, NAME_PREFIX, EXTENSION, MAX_BYTES)?.let(this::decode)
     } catch (e: Exception) {
         null
     }

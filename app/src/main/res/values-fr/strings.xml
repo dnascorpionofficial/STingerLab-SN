@@ -454,4 +454,6 @@
     <string name="restore_message">Vos paramètres STingerLab-SN actuels seront remplacés par ceux de cette sauvegarde.</string>
     <string name="restore_invalid">Choisissez un fichier de sauvegarde .config STingerLab-SN</string>
     <string name="restore_failed">Impossible de restaurer les paramètres</string>
+    <string name="file_picker_empty">Aucun fichier correspondant ici</string>
+    <string name="save_here">Enregistrer ici</string>
 </resources>

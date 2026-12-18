@@ -454,4 +454,6 @@
     <string name="restore_message">Bieżące ustawienia STingerLab-SN zostaną zastąpione ustawieniami z tej kopii zapasowej.</string>
     <string name="restore_invalid">Wybierz plik kopii zapasowej .config STingerLab-SN</string>
     <string name="restore_failed">Nie udało się przywrócić ustawień</string>
+    <string name="file_picker_empty">Brak pasujących plików</string>
+    <string name="save_here">Zapisz tutaj</string>
 </resources>

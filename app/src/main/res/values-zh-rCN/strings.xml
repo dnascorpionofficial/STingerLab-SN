@@ -454,4 +454,6 @@
     <string name="restore_message">当前的 STingerLab-SN 设置将被此备份中的设置替换。</string>
     <string name="restore_invalid">请选择 STingerLab-SN 的 .config 备份文件</string>
     <string name="restore_failed">无法恢复设置</string>
+    <string name="file_picker_empty">此处没有匹配的文件</string>
+    <string name="save_here">保存到此处</string>
 </resources>

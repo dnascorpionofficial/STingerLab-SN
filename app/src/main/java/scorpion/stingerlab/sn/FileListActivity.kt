@@ -20,6 +20,9 @@ import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import java.io.File
 
+internal const val STORAGE_ROOT = "/storage/emulated/0"
+internal const val STORAGE_START = "$STORAGE_ROOT/Download"
+
 internal class FileEntry(val name: String, val path: String, val directory: Boolean, val size: Long, val modified: Long)
 
 internal fun File.toEntry(): FileEntry {

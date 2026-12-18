@@ -56,6 +56,11 @@
         </provider>
 
         <activity
+            android:name=".FilePickerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+
+        <activity
             android:name=".store.ZipPickerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />

@@ -618,10 +618,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         showConfirmDialog(title, message, icon, confirmText, cancelText, onCancel, onConfirm = onConfirm)
     }
 
-    private val pickShared = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@registerForActivityResult
+    private val pickShared = registerForActivityResult(PickFile()) { path ->
+        val manager = fs
+        if (path == null || manager == null) return@registerForActivityResult
         App.executor.execute {
-            val shared = AppShare.read(this, uri)
+            val shared = AppShare.read(manager, path)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (shared == null) {
@@ -634,10 +635,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        if (uri == null) return@registerForActivityResult
+    private val createBackup = registerForActivityResult(PickFile(save = true)) { dir ->
+        val manager = fs
+        if (dir == null || manager == null) return@registerForActivityResult
         App.executor.execute {
-            val saved = BackupRestore.write(this, prefs, uri)
+            val saved = BackupRestore.write(manager, prefs, "$dir/${BackupRestore.fileName()}")
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (saved) showMessage(R.string.backup_done, MessageType.SUCCESS) else showMessage(R.string.backup_failed, MessageType.ERROR)
@@ -645,10 +647,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private val pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@registerForActivityResult
+    private val pickBackup = registerForActivityResult(PickFile()) { path ->
+        val manager = fs
+        if (path == null || manager == null) return@registerForActivityResult
         App.executor.execute {
-            val settings = BackupRestore.read(this, uri)
+            val settings = BackupRestore.read(manager, path)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (settings == null) {
@@ -683,11 +686,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val sheet = SheetBackupBinding.inflate(layoutInflater)
         sheet.backup.setOnClickListener {
             dialog.dismiss()
-            createBackup.launch(BackupRestore.fileName())
+            createBackup.launch(BackupRestore.NAME_PREFIX to BackupRestore.EXTENSION)
         }
         sheet.restore.setOnClickListener {
             dialog.dismiss()
-            pickBackup.launch(arrayOf("*/*"))
+            pickBackup.launch(BackupRestore.NAME_PREFIX to BackupRestore.EXTENSION)
         }
         showSheet(dialog, sheet.root)
     }
@@ -697,7 +700,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
         sheet.title.setText(R.string.module_sharing)
         val group = sheetGroup(sheet, R.string.group_actions)
-        sheetAction(dialog, group, R.drawable.ic_visibility, R.string.watch) { pickShared.launch(arrayOf("application/json")) }
+        sheetAction(dialog, group, R.drawable.ic_visibility, R.string.watch) { pickShared.launch(AppShare.NAME_PREFIX to AppShare.EXTENSION) }
         sheetAction(dialog, group, R.drawable.ic_share, R.string.share, run = ::shareApp)
         showSheet(dialog, sheet.root)
     }
@@ -844,7 +847,10 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         FileSystemService.start(this)
     }
 
+    private var fs: FileSystemManager? = null
+
     override fun onServiceAvailable(fs: FileSystemManager) {
+        this.fs = fs
         runOnUiThread { setRootUi(true) }
         App.executor.submit {
             val mods = mutableListOf<Module>()

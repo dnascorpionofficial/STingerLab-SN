@@ -455,4 +455,6 @@
     <string name="restore_message">As definições atuais do STingerLab-SN serão substituídas pelas desta cópia de segurança.</string>
     <string name="restore_invalid">Escolha um ficheiro de cópia de segurança .config do STingerLab-SN</string>
     <string name="restore_failed">Não foi possível restaurar as definições</string>
+    <string name="file_picker_empty">Nenhum ficheiro correspondente aqui</string>
+    <string name="save_here">Guardar aqui</string>
 </resources>

@@ -454,4 +454,6 @@
     <string name="restore_message">سيتم استبدال إعدادات STingerLab-SN الحالية بالإعدادات الموجودة في هذه النسخة الاحتياطية.</string>
     <string name="restore_invalid">اختر ملف نسخة احتياطية .config من STingerLab-SN</string>
     <string name="restore_failed">تعذرت استعادة الإعدادات</string>
+    <string name="file_picker_empty">لا توجد ملفات مطابقة هنا</string>
+    <string name="save_here">احفظ هنا</string>
 </resources>

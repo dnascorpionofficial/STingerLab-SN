@@ -467,4 +467,6 @@
     <string name="restore_message">Your current STingerLab-SN settings will be replaced by the ones in this backup.</string>
     <string name="restore_invalid">Pick a STingerLab-SN .config backup file</string>
     <string name="restore_failed">Couldn\'t restore the settings</string>
+    <string name="file_picker_empty">No matching files here</string>
+    <string name="save_here">Save here</string>
 </resources>
