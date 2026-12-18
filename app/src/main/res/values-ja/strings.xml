@@ -442,4 +442,16 @@
     <string name="notify_marked">選択分のアップデートを通知</string>
     <string name="notify_marked_stop">選択分の通知を停止</string>
     <string name="notify_marked_skipped">更新元がない %1$d 件をスキップしました</string>
+    <string name="backup_restore">バックアップと復元</string>
+    <string name="backup_restore_desc">STingerLab-SN の設定をファイルに保存するか、ファイルから復元します。</string>
+    <string name="backup">バックアップ</string>
+    <string name="backup_desc">設定を .config ファイルとして書き出し</string>
+    <string name="restore">復元</string>
+    <string name="restore_desc">.config ファイルから設定を読み込み</string>
+    <string name="backup_done">バックアップを保存しました</string>
+    <string name="backup_failed">バックアップを保存できませんでした</string>
+    <string name="restore_title">設定を復元しますか？</string>
+    <string name="restore_message">現在の STingerLab-SN の設定は、このバックアップの内容に置き換えられます。</string>
+    <string name="restore_invalid">STingerLab-SN の .config バックアップファイルを選択してください</string>
+    <string name="restore_failed">設定を復元できませんでした</string>
 </resources>

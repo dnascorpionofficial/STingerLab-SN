@@ -12,8 +12,8 @@ object PendingReboot {
     const val STAGING_DIR = "/data/adb/modules_update"
 
     private const val SLACK_MS = 5_000L
-    private const val KEY_PENDING_REBOOT = "pending_reboot"
-    private const val KEY_PENDING_BOOT = "pending_boot_id"
+    internal const val KEY_PENDING_REBOOT = "pending_reboot"
+    internal const val KEY_PENDING_BOOT = "pending_boot_id"
 
     private fun bootMillis() = System.currentTimeMillis() - SystemClock.elapsedRealtime()
 

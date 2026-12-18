@@ -27,6 +27,7 @@ class DrawerCallbacks(
     val onVisibility: () -> Unit = {},
     val onNavMode: () -> Unit = {},
     val onNotifyInterval: () -> Unit = {},
+    val onBackup: () -> Unit = {},
     val readOnly: Boolean = false,
 )
 
@@ -167,6 +168,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         refresh()
         return
     }
+    link(R.string.backup_restore, cb.onBackup)
     val interval = link(R.string.notify_interval, cb.onNotifyInterval)
     fun syncInterval() {
         interval.isVisible = UpdateNotifier.enabled()

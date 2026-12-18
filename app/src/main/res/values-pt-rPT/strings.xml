@@ -443,4 +443,16 @@
     <string name="notify_marked">Notificar atualizações dos marcados</string>
     <string name="notify_marked_stop">Parar notificações dos marcados</string>
     <string name="notify_marked_skipped">%1$d marcados sem fonte de atualização, ignorados</string>
+    <string name="backup_restore">Cópia de segurança e restauro</string>
+    <string name="backup_restore_desc">Guarde as definições do STingerLab-SN num ficheiro ou recupere-as a partir de um.</string>
+    <string name="backup">Criar cópia</string>
+    <string name="backup_desc">Exportar as definições como ficheiro .config</string>
+    <string name="restore">Restaurar</string>
+    <string name="restore_desc">Importar definições de um ficheiro .config</string>
+    <string name="backup_done">Cópia de segurança guardada</string>
+    <string name="backup_failed">Não foi possível guardar a cópia de segurança</string>
+    <string name="restore_title">Restaurar definições?</string>
+    <string name="restore_message">As definições atuais do STingerLab-SN serão substituídas pelas desta cópia de segurança.</string>
+    <string name="restore_invalid">Escolha um ficheiro de cópia de segurança .config do STingerLab-SN</string>
+    <string name="restore_failed">Não foi possível restaurar as definições</string>
 </resources>

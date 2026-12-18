@@ -442,4 +442,16 @@
     <string name="notify_marked">Notifier pour les sélectionnés</string>
     <string name="notify_marked_stop">Arrêter pour les sélectionnés</string>
     <string name="notify_marked_skipped">%1$d sélectionné(s) sans source de mise à jour, ignoré(s)</string>
+    <string name="backup_restore">Sauvegarde et restauration</string>
+    <string name="backup_restore_desc">Enregistrez vos paramètres STingerLab-SN dans un fichier, ou récupérez-les depuis un fichier.</string>
+    <string name="backup">Sauvegarder</string>
+    <string name="backup_desc">Exporter les paramètres dans un fichier .config</string>
+    <string name="restore">Restaurer</string>
+    <string name="restore_desc">Importer les paramètres depuis un fichier .config</string>
+    <string name="backup_done">Sauvegarde enregistrée</string>
+    <string name="backup_failed">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="restore_title">Restaurer les paramètres ?</string>
+    <string name="restore_message">Vos paramètres STingerLab-SN actuels seront remplacés par ceux de cette sauvegarde.</string>
+    <string name="restore_invalid">Choisissez un fichier de sauvegarde .config STingerLab-SN</string>
+    <string name="restore_failed">Impossible de restaurer les paramètres</string>
 </resources>

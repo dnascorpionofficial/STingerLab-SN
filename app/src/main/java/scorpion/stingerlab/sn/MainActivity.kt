@@ -34,6 +34,7 @@ import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -62,6 +63,8 @@ import scorpion.stingerlab.sn.databinding.ItemModulePickBinding
 import scorpion.stingerlab.sn.databinding.ItemPowerRowBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetChoiceBinding
 import scorpion.stingerlab.sn.databinding.SheetBannerTransparencyBinding
+import org.json.JSONObject
+import scorpion.stingerlab.sn.databinding.SheetBackupBinding
 import scorpion.stingerlab.sn.databinding.SheetPowerBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 import scorpion.stingerlab.sn.databinding.SheetModulesRebootBinding
@@ -631,6 +634,64 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri == null) return@registerForActivityResult
+        App.executor.execute {
+            val saved = BackupRestore.write(this, prefs, uri)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (saved) showMessage(R.string.backup_done, MessageType.SUCCESS) else showMessage(R.string.backup_failed, MessageType.ERROR)
+            }
+        }
+    }
+
+    private val pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        App.executor.execute {
+            val settings = BackupRestore.read(this, uri)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (settings == null) {
+                    showMessage(R.string.restore_invalid, MessageType.ERROR)
+                } else {
+                    showConfirm(R.drawable.ic_history, R.string.restore_title, R.string.restore_message) { restoreSettings(settings) }
+                }
+            }
+        }
+    }
+
+    private fun restoreSettings(settings: JSONObject) {
+        App.executor.execute {
+            val restored = BackupRestore.apply(prefs, settings)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!restored) {
+                    showMessage(R.string.restore_failed, MessageType.ERROR)
+                    return@runOnUiThread
+                }
+                UpdateNotifier.schedule()
+                val mode = nightMode(themeMode(prefs))
+                val changed = AppCompatDelegate.getDefaultNightMode() != mode
+                AppCompatDelegate.setDefaultNightMode(mode)
+                if (!changed) recreate()
+            }
+        }
+    }
+
+    private fun showBackupSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetBackupBinding.inflate(layoutInflater)
+        sheet.backup.setOnClickListener {
+            dialog.dismiss()
+            createBackup.launch(BackupRestore.fileName())
+        }
+        sheet.restore.setOnClickListener {
+            dialog.dismiss()
+            pickBackup.launch(arrayOf("*/*"))
+        }
+        showSheet(dialog, sheet.root)
+    }
+
     private fun showLinkSheet() {
         val dialog = BottomSheetDialog(this)
         val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
@@ -688,6 +749,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 },
                 onNavMode = { updateNavMode() },
                 onNotifyInterval = ::showIntervalSheet,
+                onBackup = ::showBackupSheet,
             )
         )
     }

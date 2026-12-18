@@ -455,4 +455,16 @@
     <string name="notify_marked">Notify updates for marked</string>
     <string name="notify_marked_stop">Stop notify for marked</string>
     <string name="notify_marked_skipped">%1$d marked without an update source, skipped</string>
+    <string name="backup_restore">Backup &amp; Restore</string>
+    <string name="backup_restore_desc">Save your STingerLab-SN settings to a file, or bring them back from one.</string>
+    <string name="backup">Backup</string>
+    <string name="backup_desc">Export settings as a .config file</string>
+    <string name="restore">Restore</string>
+    <string name="restore_desc">Import settings from a .config file</string>
+    <string name="backup_done">Backup saved</string>
+    <string name="backup_failed">Couldn\'t save the backup</string>
+    <string name="restore_title">Restore settings?</string>
+    <string name="restore_message">Your current STingerLab-SN settings will be replaced by the ones in this backup.</string>
+    <string name="restore_invalid">Pick a STingerLab-SN .config backup file</string>
+    <string name="restore_failed">Couldn\'t restore the settings</string>
 </resources>

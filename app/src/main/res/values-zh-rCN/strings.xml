@@ -442,4 +442,16 @@
     <string name="notify_marked">通知已标记项更新</string>
     <string name="notify_marked_stop">停止已标记项通知</string>
     <string name="notify_marked_skipped">已跳过 %1$d 个没有更新源的模块</string>
+    <string name="backup_restore">备份与恢复</string>
+    <string name="backup_restore_desc">将 STingerLab-SN 设置保存到文件，或从文件中恢复。</string>
+    <string name="backup">备份</string>
+    <string name="backup_desc">将设置导出为 .config 文件</string>
+    <string name="restore">恢复</string>
+    <string name="restore_desc">从 .config 文件导入设置</string>
+    <string name="backup_done">备份已保存</string>
+    <string name="backup_failed">无法保存备份</string>
+    <string name="restore_title">恢复设置？</string>
+    <string name="restore_message">当前的 STingerLab-SN 设置将被此备份中的设置替换。</string>
+    <string name="restore_invalid">请选择 STingerLab-SN 的 .config 备份文件</string>
+    <string name="restore_failed">无法恢复设置</string>
 </resources>

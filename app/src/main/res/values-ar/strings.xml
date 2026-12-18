@@ -442,4 +442,16 @@
     <string name="notify_marked">إشعارات التحديث للمحدد</string>
     <string name="notify_marked_stop">إيقاف الإشعارات للمحدد</string>
     <string name="notify_marked_skipped">تم تخطي %1$d محددة بدون مصدر تحديث</string>
+    <string name="backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_restore_desc">احفظ إعدادات STingerLab-SN في ملف، أو استعدها من ملف.</string>
+    <string name="backup">نسخ احتياطي</string>
+    <string name="backup_desc">تصدير الإعدادات كملف .config</string>
+    <string name="restore">استعادة</string>
+    <string name="restore_desc">استيراد الإعدادات من ملف .config</string>
+    <string name="backup_done">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
+    <string name="restore_title">استعادة الإعدادات؟</string>
+    <string name="restore_message">سيتم استبدال إعدادات STingerLab-SN الحالية بالإعدادات الموجودة في هذه النسخة الاحتياطية.</string>
+    <string name="restore_invalid">اختر ملف نسخة احتياطية .config من STingerLab-SN</string>
+    <string name="restore_failed">تعذرت استعادة الإعدادات</string>
 </resources>

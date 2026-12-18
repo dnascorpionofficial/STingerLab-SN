@@ -442,4 +442,16 @@
     <string name="notify_marked">Powiadom o aktualizacjach zaznaczonych</string>
     <string name="notify_marked_stop">Zatrzymaj powiadomienia zaznaczonych</string>
     <string name="notify_marked_skipped">Pominięto %1$d zaznaczonych bez źródła aktualizacji</string>
+    <string name="backup_restore">Kopia zapasowa i przywracanie</string>
+    <string name="backup_restore_desc">Zapisz ustawienia STingerLab-SN do pliku lub przywróć je z pliku.</string>
+    <string name="backup">Kopia zapasowa</string>
+    <string name="backup_desc">Eksportuj ustawienia do pliku .config</string>
+    <string name="restore">Przywróć</string>
+    <string name="restore_desc">Importuj ustawienia z pliku .config</string>
+    <string name="backup_done">Zapisano kopię zapasową</string>
+    <string name="backup_failed">Nie udało się zapisać kopii zapasowej</string>
+    <string name="restore_title">Przywrócić ustawienia?</string>
+    <string name="restore_message">Bieżące ustawienia STingerLab-SN zostaną zastąpione ustawieniami z tej kopii zapasowej.</string>
+    <string name="restore_invalid">Wybierz plik kopii zapasowej .config STingerLab-SN</string>
+    <string name="restore_failed">Nie udało się przywrócić ustawień</string>
 </resources>
