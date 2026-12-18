@@ -295,7 +295,6 @@
     <string name="module_sharing">Compartilhamento</string>
     <string name="watch">Ver</string>
     <string name="share">Compartilhar</string>
-    <string name="shared_module">Módulo compartilhado</string>
     <string name="shared_by">Compartilhado por %1$s</string>
     <string name="watch_view_only">Somente visualização</string>
     <string name="watch_file_invalid">Este não é um arquivo compartilhado válido</string>

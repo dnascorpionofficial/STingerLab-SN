@@ -41,9 +41,9 @@ private fun Context.exportStatus(report: String): Boolean {
     return saved
 }
 
-private class StatusRow(val label: String, val value: String)
+internal class StatusRow(val label: String, val value: String)
 
-private class StatusSection(val title: String, val rows: List<StatusRow>, val numbered: Boolean = false)
+internal class StatusSection(val title: String, val rows: List<StatusRow>, val numbered: Boolean = false)
 
 private fun row(label: String, value: String?) = value?.takeIf { it.isNotBlank() }?.let { StatusRow(label, it) }
 
@@ -75,7 +75,7 @@ private fun duration(ms: Long): String {
     return MeasureFormat.getInstance(Locale.ENGLISH, MeasureFormat.FormatWidth.NARROW).formatMeasures(*parts.toTypedArray())
 }
 
-private fun Context.statusSections(modules: List<MainActivity.Module>): List<StatusSection> {
+internal fun Context.statusSections(modules: List<MainActivity.Module>): List<StatusSection> {
     val info = ModuleInstaller.detect()
     val magisk = info?.takeIf { it.type == Manager.MAGISK }
     val zygisk = modules.filter { it.zygiskImpl }.joinToString { it.name }
@@ -159,42 +159,50 @@ fun AppCompatActivity.showSystemStatus(modules: List<MainActivity.Module>) {
     lifecycleScope.launch {
         val sections = withContext(Dispatchers.IO) { statusSections(modules) }
         if (isFinishing || isDestroyed) return@launch
-        val binding = DialogSystemStatusBinding.inflate(layoutInflater)
-        val vPad = (2 * resources.displayMetrics.density).toInt()
-        sections.forEach { section ->
-            binding.container.addView(ItemInfoHeaderBinding.inflate(layoutInflater, binding.container, false).root.apply { text = section.title })
-            section.rows.forEach {
-                val item = ItemStatusRowBinding.inflate(layoutInflater, binding.container, false)
-                item.label.text = it.label
-                if (section.numbered) {
-                    item.label.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.1f }
-                    val fields = LinearLayout(this@showSystemStatus).apply { orientation = LinearLayout.VERTICAL }
-                    it.value.lines().forEach { line ->
-                        val field = ItemStatusRowBinding.inflate(layoutInflater, fields, false)
-                        field.root.setPadding(0, vPad, 0, vPad)
-                        field.label.text = line.substringBefore(' ')
-                        field.label.setTypeface(null, Typeface.BOLD)
-                        field.label.updateLayoutParams<LinearLayout.LayoutParams> { gravity = Gravity.CENTER_VERTICAL }
-                        field.value.text = line.substringAfter(' ')
-                        fields.addView(field.root)
-                    }
-                    item.root.removeView(item.value)
-                    item.root.addView(fields, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f))
-                } else {
-                    item.value.text = it.value
+        showStatus(sections, null)
+    }
+}
+
+internal fun AppCompatActivity.showStatus(sections: List<StatusSection>, title: String?) {
+    val binding = DialogSystemStatusBinding.inflate(layoutInflater)
+    val vPad = (2 * resources.displayMetrics.density).toInt()
+    sections.forEach { section ->
+        binding.container.addView(ItemInfoHeaderBinding.inflate(layoutInflater, binding.container, false).root.apply { text = section.title })
+        section.rows.forEach {
+            val item = ItemStatusRowBinding.inflate(layoutInflater, binding.container, false)
+            item.label.text = it.label
+            if (section.numbered) {
+                item.label.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0.1f }
+                val fields = LinearLayout(this@showStatus).apply { orientation = LinearLayout.VERTICAL }
+                it.value.lines().forEach { line ->
+                    val field = ItemStatusRowBinding.inflate(layoutInflater, fields, false)
+                    field.root.setPadding(0, vPad, 0, vPad)
+                    field.label.text = line.substringBefore(' ')
+                    field.label.setTypeface(null, Typeface.BOLD)
+                    field.label.updateLayoutParams<LinearLayout.LayoutParams> { gravity = Gravity.CENTER_VERTICAL }
+                    field.value.text = line.substringAfter(' ')
+                    fields.addView(field.root)
                 }
-                binding.container.addView(item.root)
+                item.root.removeView(item.value)
+                item.root.addView(fields, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f))
+            } else {
+                item.value.text = it.value
+            }
+            binding.container.addView(item.root)
+        }
+    }
+    val dialog = MaterialAlertDialogBuilder(this@showStatus, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
+        .setView(binding.root)
+        .setNegativeButton(R.string.close, null)
+    if (title == null) {
+        dialog.setPositiveButton(R.string.status_export) { _, _ ->
+            lifecycleScope.launch {
+                val saved = withContext(Dispatchers.IO) { exportStatus(statusReport(sections)) }
+                if (saved) showMessage(getString(R.string.status_exported, ModuleInstaller.DOWNLOAD_FOLDER), MessageType.SUCCESS) else showMessage(R.string.file_save_failed, MessageType.ERROR)
             }
         }
-        MaterialAlertDialogBuilder(this@showSystemStatus, R.style.ThemeOverlay_STingerLabSN_ButtonDialog)
-            .setView(binding.root)
-            .setNegativeButton(R.string.close, null)
-            .setPositiveButton(R.string.status_export) { _, _ ->
-                lifecycleScope.launch {
-                    val saved = withContext(Dispatchers.IO) { exportStatus(statusReport(sections)) }
-                    if (saved) showMessage(getString(R.string.status_exported, ModuleInstaller.DOWNLOAD_FOLDER), MessageType.SUCCESS) else showMessage(R.string.file_save_failed, MessageType.ERROR)
-                }
-            }
-            .showBlurred(this@showSystemStatus)
+    } else {
+        dialog.setTitle(title)
     }
+    dialog.showBlurred(this@showStatus)
 }

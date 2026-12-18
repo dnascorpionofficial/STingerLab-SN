@@ -92,7 +92,7 @@ class ModuleDetailActivity : AppCompatActivity() {
             }
         }
         binding.icon.clipToOutline = true
-        binding.toolbar.title = getString(if (watching) R.string.shared_module else R.string.module_details)
+        binding.toolbar.title = if (shared != null) getString(R.string.shared_by, AppShare.current?.device.orEmpty()) else getString(R.string.module_details)
         binding.toolbar.setBackButton(this)
 
         store = shared?.store ?: try {

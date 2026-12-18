@@ -16,7 +16,11 @@ import scorpion.stingerlab.sn.store.InstalledModule
 import scorpion.stingerlab.sn.store.Repo
 import scorpion.stingerlab.sn.store.RepoParser
 import scorpion.stingerlab.sn.store.RepoStore
+import scorpion.stingerlab.sn.store.ScheduledTask
 import scorpion.stingerlab.sn.store.StoreModule
+import scorpion.stingerlab.sn.store.TaskKind
+import scorpion.stingerlab.sn.store.TaskOrigin
+import scorpion.stingerlab.sn.store.TaskTarget
 
 internal class SharedModule(val module: MainActivity.Module, val state: CardState, val store: StoreModule?) {
     fun installed() = InstalledModule(
@@ -41,6 +45,8 @@ internal class SharedApp(
     val sorts: Map<String, String>,
     val repos: List<Repo>,
     val modules: List<SharedModule>,
+    val tasks: List<ScheduledTask>,
+    val status: List<StatusSection>,
 )
 
 internal fun AppCompatActivity.followSharedTheme(savedInstanceState: Bundle?) {
@@ -55,6 +61,8 @@ internal object AppShare {
     private const val BANNER_WIDTH = 720
     private const val MAX_MODULES = 200
     private const val MAX_REPOS = 50
+    private const val MAX_SECTIONS = 20
+    private const val MAX_ROWS = 500
     private const val MAX_SHORT = 200
     private const val MAX_LONG = 2000
     private val ID = Regex("[A-Za-z0-9._-]{1,128}")
@@ -62,13 +70,21 @@ internal object AppShare {
     @Volatile
     var current: SharedApp? = null
 
-    fun capture(prefs: SharedPreferences, repos: List<Repo>, modules: List<SharedModule>) = SharedApp(
+    fun capture(
+        prefs: SharedPreferences,
+        repos: List<Repo>,
+        modules: List<SharedModule>,
+        tasks: List<ScheduledTask>,
+        status: List<StatusSection>,
+    ) = SharedApp(
         device = deviceModel,
         theme = themeMode(prefs),
         options = optionDefaults.mapValues { (key, default) -> prefs.getBoolean(key, default) },
         sorts = prefs.all.mapNotNull { (key, value) -> if (key.startsWith(KEY_SORT) && value is String) key to value else null }.toMap(),
         repos = repos,
         modules = modules,
+        tasks = tasks,
+        status = status,
     )
 
     fun write(context: Context, app: SharedApp): File {
@@ -106,7 +122,19 @@ internal object AppShare {
             }
         })
         .put("modules", JSONArray().also { list -> app.modules.forEach { list.put(encode(it)) } })
+        .put("tasks", JSONArray().also { list -> app.tasks.forEach { list.put(encode(it)) } })
+        .put("status", JSONArray().also { list -> app.status.forEach { list.put(encode(it)) } })
         .toString()
+
+    private fun encode(task: ScheduledTask) = JSONObject()
+        .put("id", task.id).put("kind", task.kind.name).put("at", task.at).put("reboot", task.reboot)
+        .put("targets", JSONArray().also { list ->
+            task.targets.forEach { list.put(JSONObject().put("id", it.id).put("name", it.name).put("origin", it.origin?.name.orEmpty())) }
+        })
+
+    private fun encode(section: StatusSection) = JSONObject()
+        .put("title", section.title).put("numbered", section.numbered)
+        .put("rows", JSONArray().also { list -> section.rows.forEach { list.put(JSONObject().put("label", it.label).put("value", it.value)) } })
 
     private fun encode(shared: SharedModule): JSONObject {
         val item = shared.module
@@ -151,10 +179,38 @@ internal object AppShare {
                     .associateWith { sorts.optString(it).take(MAX_SHORT) },
                 repos = decodeRepos(o.getJSONArray("repos")),
                 modules = (0 until minOf(modules.length(), MAX_MODULES)).mapNotNull { decodeModule(modules.getJSONObject(it)) },
+                tasks = o.getJSONArray("tasks").let { list ->
+                    (0 until minOf(list.length(), MAX_MODULES)).mapNotNull { decodeTask(list.getJSONObject(it)) }
+                },
+                status = o.getJSONArray("status").let { list ->
+                    (0 until minOf(list.length(), MAX_SECTIONS)).map { decodeSection(list.getJSONObject(it)) }
+                },
             )
         }
     } catch (e: Exception) {
         null
+    }
+
+    private fun decodeTask(o: JSONObject): ScheduledTask? {
+        val kind = TaskKind.entries.firstOrNull { it.name == o.optString("kind") } ?: return null
+        val list = o.getJSONArray("targets")
+        val targets = (0 until minOf(list.length(), MAX_MODULES)).map {
+            val t = list.getJSONObject(it)
+            TaskTarget(t.optString("id").take(MAX_SHORT), t.getString("name").take(MAX_SHORT), origin = TaskOrigin.of(t.optString("origin")))
+        }
+        return if (targets.isEmpty()) null else ScheduledTask(o.optInt("id"), kind, o.optLong("at"), o.optBoolean("reboot"), targets)
+    }
+
+    private fun decodeSection(o: JSONObject): StatusSection {
+        val list = o.getJSONArray("rows")
+        return StatusSection(
+            o.getString("title").take(MAX_SHORT),
+            (0 until minOf(list.length(), MAX_ROWS)).map {
+                val r = list.getJSONObject(it)
+                StatusRow(r.getString("label").take(MAX_SHORT), r.getString("value").take(MAX_LONG))
+            },
+            o.optBoolean("numbered"),
+        )
     }
 
     private fun decodeRepos(list: JSONArray): List<Repo> = (0 until minOf(list.length(), MAX_REPOS)).mapNotNull { i ->

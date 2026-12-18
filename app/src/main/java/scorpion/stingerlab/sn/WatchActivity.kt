@@ -71,8 +71,9 @@ class WatchActivity : AppCompatActivity() {
             MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant),
             MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface),
         )
-        binding.toolbar.title = getString(R.string.shared_by, app.device)
-        binding.drawer.findViewById<TextView>(R.id.drawer_title).text = getString(R.string.shared_by, app.device)
+        val title = getString(R.string.shared_by, app.device)
+        binding.toolbar.title = title
+        binding.drawer.findViewById<TextView>(R.id.drawer_title).text = title
         binding.toolbar.setDrawerButton(binding.drawer)
         onBackPressedDispatcher.addCallback(this, drawerBack)
         binding.drawer.enableBackWhileOpen(drawerBack)
@@ -81,7 +82,20 @@ class WatchActivity : AppCompatActivity() {
         binding.storeList.fitSystemBars()
         binding.gridList.fitSystemBars(extra = resources.dp(10))
         binding.drawer.findViewById<View>(R.id.drawer_panel).fitSystemBars(right = false, top = true, bottom = true)
-        bindSettingsDrawer(binding.root, prefs, null)
+        bindSettingsDrawer(
+            binding.root, prefs,
+            DrawerCallbacks(
+                tabCount = { 0 },
+                onTabsFull = {},
+                onInfo = {},
+                onLink = {},
+                onStatus = { showStatus(app.status, title) },
+                onSchedulers = {
+                    startActivity(Intent(this, SchedulersActivity::class.java).putExtra(SchedulersActivity.EXTRA_SHARED, true))
+                },
+                readOnly = true,
+            )
+        )
         binding.fabInstall.isVisible = false
         binding.swipeRefresh.onRefresh = { binding.swipeRefresh.isRefreshing = false }
         binding.storeSwipe.onRefresh = { binding.storeSwipe.isRefreshing = false }

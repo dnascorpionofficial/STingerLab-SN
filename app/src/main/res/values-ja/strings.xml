@@ -295,7 +295,6 @@
     <string name="module_sharing">共有</string>
     <string name="watch">表示</string>
     <string name="share">共有</string>
-    <string name="shared_module">共有されたモジュール</string>
     <string name="shared_by">%1$s からの共有</string>
     <string name="watch_view_only">表示専用</string>
     <string name="watch_file_invalid">有効な共有ファイルではありません</string>

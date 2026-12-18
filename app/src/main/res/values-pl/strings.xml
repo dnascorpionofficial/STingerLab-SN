@@ -295,7 +295,6 @@
     <string name="module_sharing">Udostępnianie</string>
     <string name="watch">Podgląd</string>
     <string name="share">Udostępnij</string>
-    <string name="shared_module">Udostępniony moduł</string>
     <string name="shared_by">Udostępnione przez %1$s</string>
     <string name="watch_view_only">Tylko podgląd</string>
     <string name="watch_file_invalid">To nie jest prawidłowy udostępniony plik</string>

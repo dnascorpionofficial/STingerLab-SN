@@ -295,7 +295,6 @@
     <string name="module_sharing">分享</string>
     <string name="watch">查看</string>
     <string name="share">分享</string>
-    <string name="shared_module">共享的模块</string>
     <string name="shared_by">来自 %1$s 的分享</string>
     <string name="watch_view_only">仅可查看</string>
     <string name="watch_file_invalid">这不是有效的共享文件</string>

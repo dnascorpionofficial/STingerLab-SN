@@ -295,7 +295,6 @@
     <string name="module_sharing">Partage</string>
     <string name="watch">Consulter</string>
     <string name="share">Partager</string>
-    <string name="shared_module">Module partagé</string>
     <string name="shared_by">Partagé par %1$s</string>
     <string name="watch_view_only">Lecture seule</string>
     <string name="watch_file_invalid">Ce fichier n\'est pas un fichier partagé valide</string>

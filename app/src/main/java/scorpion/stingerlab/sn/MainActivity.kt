@@ -652,7 +652,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     ?.maxByOrNull { it.latest?.versionCode ?: 0L }
                 SharedModule(m, states[i], store)
             }
-            val file = AppShare.write(this, AppShare.capture(prefs, RepoStore.repos(), shared))
+            val file = AppShare.write(this, AppShare.capture(prefs, RepoStore.repos(), shared, ScheduledTasks.all(), statusSections(modules)))
             val uri = FileProvider.getUriForFile(this, "$packageName.share", file)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread

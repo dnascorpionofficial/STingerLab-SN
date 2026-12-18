@@ -295,7 +295,6 @@
     <string name="module_sharing">المشاركة</string>
     <string name="watch">مشاهدة</string>
     <string name="share">مشاركة</string>
-    <string name="shared_module">إضافة مشاركة</string>
     <string name="shared_by">تمت المشاركة بواسطة %1$s</string>
     <string name="watch_view_only">للعرض فقط</string>
     <string name="watch_file_invalid">هذا ليس ملف مشاركة صالحًا</string>

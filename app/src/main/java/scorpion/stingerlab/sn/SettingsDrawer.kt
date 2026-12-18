@@ -27,6 +27,7 @@ class DrawerCallbacks(
     val onVisibility: () -> Unit = {},
     val onNavMode: () -> Unit = {},
     val onNotifyInterval: () -> Unit = {},
+    val readOnly: Boolean = false,
 )
 
 private class Opt(
@@ -71,7 +72,7 @@ private val sections = listOf(
 
 internal val optionDefaults: Map<String, Boolean> = sections.flatMap { it.opts }.associate { it.key to it.default }
 
-fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks?) {
+fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks) {
     fun <T : View> id(res: Int): T = root.findViewById(res)
 
     val themeGroup = id<MaterialButtonToggleGroup>(R.id.theme_group)
@@ -92,7 +93,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         prefs.edit { putInt(KEY_THEME_MODE, mode) }
         root.context.findActivity()?.switchNightMode(mode)
     }
-    if (cb == null) {
+    if (cb.readOnly) {
         themeGroup.children.forEach { it.isClickable = false }
         id<View>(R.id.drawer_info).isVisible = false
         id<View>(R.id.drawer_link).isVisible = false
@@ -135,7 +136,7 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
             row.findViewById<TextView>(R.id.row_label).setText(o.label)
             sw.isSaveEnabled = false
             sw.isChecked = prefs.getBoolean(o.key, o.default)
-            if (cb == null) {
+            if (cb.readOnly) {
                 row.setOnClickListener { root.context.showMessage(R.string.watch_view_only, MessageType.INFO) }
             } else {
                 row.setOnClickListener { sw.toggle() }
@@ -155,10 +156,6 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         }
         container.addView(group)
     }
-    if (cb == null) {
-        refresh()
-        return
-    }
     fun link(label: Int, onClick: () -> Unit) = inflater.inflate(R.layout.item_drawer_link, container, false).apply {
         findViewById<TextView>(R.id.link_label).setText(label)
         setOnClickListener { onClick() }
@@ -166,6 +163,10 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
     }
     link(R.string.schedulers, cb.onSchedulers)
     link(R.string.status_title, cb.onStatus)
+    if (cb.readOnly) {
+        refresh()
+        return
+    }
     val interval = link(R.string.notify_interval, cb.onNotifyInterval)
     fun syncInterval() {
         interval.isVisible = UpdateNotifier.enabled()

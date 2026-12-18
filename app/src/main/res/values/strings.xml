@@ -307,7 +307,6 @@
     <string name="module_sharing">Sharing</string>
     <string name="watch">Watch</string>
     <string name="share">Share</string>
-    <string name="shared_module">Shared module</string>
     <string name="shared_by">Shared by %1$s</string>
     <string name="watch_view_only">View only</string>
     <string name="watch_file_invalid">This isn\'t a valid shared file</string>
