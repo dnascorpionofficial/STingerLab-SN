@@ -119,6 +119,8 @@ internal fun Activity.sheetTabs(sheet: SheetModuleSettingsBinding, tabs: List<Pa
 
 val Resources.density: Float get() = displayMetrics.density
 
+val deviceModel: String get() = "${Build.MANUFACTURER.replaceFirstChar(Char::titlecase)} ${Build.MODEL}"
+
 fun Resources.dp(value: Int): Int = (value * density).toInt()
 
 fun Context.copyText(label: String, text: CharSequence) {

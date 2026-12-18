@@ -292,6 +292,13 @@
     <string name="nav_favourite">المفضلة</string>
     <string name="no_favourites">لا توجد إضافات مفضلة بعد</string>
     <string name="no_disabled_modules">لا توجد إضافات معطّلة</string>
+    <string name="module_sharing">المشاركة</string>
+    <string name="watch">مشاهدة</string>
+    <string name="share">مشاركة</string>
+    <string name="shared_module">إضافة مشاركة</string>
+    <string name="shared_by">تمت المشاركة بواسطة %1$s</string>
+    <string name="watch_view_only">للعرض فقط</string>
+    <string name="watch_file_invalid">هذا ليس ملف مشاركة صالحًا</string>
     <string name="nav_grid">وضع الشبكة</string>
     <string name="mark">تحديد</string>
     <string name="marked_count">المحدد (%1$d)</string>

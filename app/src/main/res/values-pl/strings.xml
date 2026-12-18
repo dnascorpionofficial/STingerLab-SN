@@ -292,6 +292,13 @@
     <string name="nav_favourite">Ulubione</string>
     <string name="no_favourites">Brak ulubionych</string>
     <string name="no_disabled_modules">Brak wyłączonych modułów</string>
+    <string name="module_sharing">Udostępnianie</string>
+    <string name="watch">Podgląd</string>
+    <string name="share">Udostępnij</string>
+    <string name="shared_module">Udostępniony moduł</string>
+    <string name="shared_by">Udostępnione przez %1$s</string>
+    <string name="watch_view_only">Tylko podgląd</string>
+    <string name="watch_file_invalid">To nie jest prawidłowy udostępniony plik</string>
     <string name="nav_grid">Tryb siatki</string>
     <string name="mark">Zaznacz</string>
     <string name="marked_count">Zaznaczone (%1$d)</string>

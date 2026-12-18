@@ -36,6 +36,15 @@ fun navTabs(prefs: SharedPreferences): List<NavTab> = buildList {
     if (prefs.getBoolean(KEY_OPT_DISABLED_MODE, false)) add(NavTab(R.id.nav_disabled, R.string.nav_disabled, R.drawable.ic_block))
 }.take(MAX_NAV_TABS - 1)
 
+internal fun navSortSection(navId: Int): String = when (navId) {
+    R.id.nav_favourite -> "favourite"
+    R.id.nav_grid -> "grid"
+    R.id.nav_disabled -> "disabled"
+    R.id.nav_webui -> "webui"
+    R.id.nav_non_webui -> "non_webui"
+    else -> "all"
+}
+
 class NavItem(val id: String, val hasWebUI: Boolean, val disabled: Boolean)
 
 fun moduleNavCounts(prefs: SharedPreferences, items: List<NavItem>): Map<Int, Int> {

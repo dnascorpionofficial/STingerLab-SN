@@ -292,6 +292,13 @@
     <string name="nav_favourite">Mes Favoris</string>
     <string name="no_favourites">Aucun favori pour le moment</string>
     <string name="no_disabled_modules">Aucun module désactivé</string>
+    <string name="module_sharing">Partage</string>
+    <string name="watch">Consulter</string>
+    <string name="share">Partager</string>
+    <string name="shared_module">Module partagé</string>
+    <string name="shared_by">Partagé par %1$s</string>
+    <string name="watch_view_only">Lecture seule</string>
+    <string name="watch_file_invalid">Ce fichier n\'est pas un fichier partagé valide</string>
     <string name="nav_grid">Mode grille</string>
     <string name="mark">Marquer</string>
     <string name="marked_count">Marqués (%1$d)</string>

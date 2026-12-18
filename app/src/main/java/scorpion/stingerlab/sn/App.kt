@@ -39,12 +39,13 @@ const val KEY_WEBUI_OFF = "webui_off_modules"
 
 fun SharedPreferences.isOff(key: String, id: String) = getStringSet(key, null)?.contains(id) == true
 
+const val KEY_THEME_MODE = "theme_mode"
 const val THEME_SYSTEM = 0
 const val THEME_DARK = 1
 const val THEME_LIGHT = 2
 
 fun themeMode(prefs: SharedPreferences): Int = when {
-    prefs.contains("theme_mode") -> prefs.getInt("theme_mode", THEME_SYSTEM)
+    prefs.contains(KEY_THEME_MODE) -> prefs.getInt(KEY_THEME_MODE, THEME_SYSTEM)
     prefs.contains("dark_mode") -> if (prefs.getBoolean("dark_mode", true)) THEME_DARK else THEME_LIGHT
     else -> THEME_SYSTEM
 }

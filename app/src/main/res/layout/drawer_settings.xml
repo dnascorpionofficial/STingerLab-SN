@@ -19,9 +19,9 @@
         android:paddingEnd="8dp">
 
         <TextView
-            android:layout_width="0dp"
+            android:id="@+id/drawer_title"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:paddingStart="16dp"
             android:paddingTop="12dp"
             android:paddingBottom="12dp"
@@ -29,6 +29,22 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <ImageButton
+                android:id="@+id/drawer_link"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/module_sharing"
+                android:src="@drawable/ic_link" />
+
+        </FrameLayout>
 
         <ImageButton
             android:id="@+id/drawer_info"

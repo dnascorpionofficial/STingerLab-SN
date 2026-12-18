@@ -121,7 +121,7 @@ private fun Context.statusSections(modules: List<MainActivity.Module>): List<Sta
         StatusSection(
             "Device",
             listOfNotNull(
-                row("Model", "${Build.MANUFACTURER.replaceFirstChar(Char::titlecase)} ${Build.MODEL}"),
+                row("Model", deviceModel),
                 row("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"),
                 row("Security patch", Build.VERSION.SECURITY_PATCH),
                 row("Fingerprint", Build.FINGERPRINT),

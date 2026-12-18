@@ -24,12 +24,9 @@ import android.view.Menu
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.widget.TextView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.view.Gravity
@@ -69,10 +66,10 @@ import scorpion.stingerlab.sn.databinding.SheetPowerBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 import scorpion.stingerlab.sn.databinding.SheetModulesRebootBinding
 import scorpion.stingerlab.sn.store.LabState
-import scorpion.stingerlab.sn.store.ModuleIcons
 import scorpion.stingerlab.sn.store.InstallActivity
 import scorpion.stingerlab.sn.store.ZipPickerActivity
 import scorpion.stingerlab.sn.store.ModuleInstaller
+import scorpion.stingerlab.sn.store.ModuleSource
 import scorpion.stingerlab.sn.store.PendingReboot
 import scorpion.stingerlab.sn.store.ModuleDetailActivity
 import scorpion.stingerlab.sn.store.AssetPicker
@@ -87,6 +84,7 @@ import scorpion.stingerlab.sn.store.ScheduledTasks
 import scorpion.stingerlab.sn.store.TaskKind
 import scorpion.stingerlab.sn.store.TaskTarget
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.drawerlayout.widget.DrawerLayout
@@ -102,11 +100,11 @@ internal const val KEY_OPT_BANNERS = "opt_banners"
 internal const val DEFAULT_OPT_BANNERS = true
 internal const val KEY_OPT_BLEND = "opt_blend_banners"
 internal const val DEFAULT_OPT_BLEND = false
-private const val KEY_SORT = "sort_"
+internal const val KEY_SORT = "sort_"
 private const val NEUTRAL_LUMA = 0.5f
 private const val MAX_UPDATE_POPUPS = 5
 private const val KEY_BANNER_ALPHA = "banner_alpha_"
-private const val BANNER_PCT_MIN_BLEND = 5
+internal const val BANNER_PCT_MIN_BLEND = 5
 private const val BANNER_PCT_MAX = 80
 internal const val KEY_OPT_ICONS = "opt_icons"
 internal const val KEY_OPT_DISABLED = "opt_disabled"
@@ -115,10 +113,10 @@ private const val KEY_PINNED = "pinned_modules"
 internal const val KEY_FAVOURITES = "favourite_modules"
 internal const val KEY_HIDDEN = "hidden_modules"
 private const val STATE_STORE = "store_shown"
-private const val PENDING_REBOOT_AMBER = 0xFFF9A825.toInt()
-private const val BANNER_INK_LIGHT = 0xFFF5F5F5.toInt()
-private const val BANNER_INK_DARK = 0xFF121212.toInt()
-private const val BUSY_SCRIM = 0.55f
+internal const val PENDING_REBOOT_AMBER = 0xFFF9A825.toInt()
+internal const val BANNER_INK_LIGHT = 0xFFF5F5F5.toInt()
+internal const val BANNER_INK_DARK = 0xFF121212.toInt()
+internal const val BUSY_SCRIM = 0.55f
 private const val REBOOT_CMD = "svc power reboot || reboot"
 private const val MAX_VISIBLE_MODULES = 5
 private const val MODULE_ROW_HEIGHT_DP = 60
@@ -126,7 +124,7 @@ private const val SOFT_REBOOT_CMD = "setprop ctl.restart zygote || killall zygot
 
 class SortOption(val icon: Int, val label: Int, val selected: Boolean, val pick: () -> Unit)
 
-private enum class SortMode(val key: String, val icon: Int, val label: Int) {
+internal enum class SortMode(val key: String, val icon: Int, val label: Int) {
     DEFAULT("default", R.drawable.ic_image, R.string.sort_default),
     NAME_ASC("name_asc", R.drawable.ic_sort_az, R.string.sort_name_asc),
     NAME_DESC("name_desc", R.drawable.ic_sort_za, R.string.sort_name_desc),
@@ -141,14 +139,27 @@ private enum class SortMode(val key: String, val icon: Int, val label: Int) {
     }
 }
 
-private class ToggleTints(val track: ColorStateList?, val thumb: ColorStateList?, val outline: ColorStateList?)
-
 private enum class TabMode(val key: String) {
     NONE(""), FAVOURITE("favourite"), GRID("grid"), DISABLED("disabled");
 
     companion object {
         fun from(key: String?): TabMode = values().firstOrNull { it.key == key } ?: NONE
     }
+}
+
+internal fun moduleOrder(mode: SortMode, favourites: Set<String>): Comparator<MainActivity.Module> {
+    val byName = compareBy<MainActivity.Module> { it.name.lowercase() }
+    val key: Comparator<MainActivity.Module> = when (mode) {
+        SortMode.NAME_ASC -> byName
+        SortMode.DEFAULT -> compareByDescending<MainActivity.Module> { it.banner != null }.then(byName)
+        SortMode.FAVOURITE_FIRST -> compareByDescending<MainActivity.Module> { it.id in favourites }.then(byName)
+        SortMode.NAME_DESC -> compareByDescending<MainActivity.Module> { it.name.lowercase() }
+        SortMode.DATE_NEW -> compareByDescending<MainActivity.Module> { it.modified }.then(byName)
+        SortMode.DATE_OLD -> compareBy<MainActivity.Module> { if (it.modified > 0) it.modified else Long.MAX_VALUE }.then(byName)
+        SortMode.SIZE_BIG -> compareByDescending<MainActivity.Module> { it.sizeKb }.then(byName)
+        SortMode.SIZE_SMALL -> compareBy<MainActivity.Module> { if (it.sizeKb > 0) it.sizeKb else Long.MAX_VALUE }.then(byName)
+    }
+    return compareByDescending<MainActivity.Module> { it.pinned }.then(key)
 }
 
 @SuppressLint("NotifyDataSetChanged")
@@ -229,7 +240,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         store.refreshTags()
     }
     private val cardColor by lazy { ContextCompat.getColor(this, R.color.card) }
-    private val darkCard by lazy { ColorUtils.calculateLuminance(cardColor) < 0.5 }
+    private val cardStyle by lazy { CardStyle(cardColor, normalText, strongText) }
     private val normalText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurfaceVariant) }
     private val strongText by lazy { MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface) }
     private var pickTarget: Pair<String, Boolean>? = null
@@ -297,11 +308,6 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     private fun toggleOff(key: String, id: String) {
         setMember(key, id, !prefs.isOff(key, id))
         notifyLists()
-    }
-
-    private fun bindBlockable(button: ImageView, blocked: Boolean, icon: Int, offIcon: Int, tint: ColorStateList) {
-        button.setImageResource(if (blocked) offIcon else icon)
-        button.imageTintList = if (blocked) ColorStateList.valueOf(DANGER_RED) else tint
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -608,6 +614,57 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         showConfirmDialog(title, message, icon, confirmText, cancelText, onCancel, onConfirm = onConfirm)
     }
 
+    private val pickShared = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        App.executor.execute {
+            val shared = AppShare.read(this, uri)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (shared == null) {
+                    showMessage(R.string.watch_file_invalid, MessageType.ERROR)
+                } else {
+                    AppShare.current = shared
+                    startActivity(Intent(this, WatchActivity::class.java))
+                }
+            }
+        }
+    }
+
+    private fun showLinkSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
+        sheet.title.setText(R.string.module_sharing)
+        val group = sheetGroup(sheet, R.string.group_actions)
+        sheetAction(dialog, group, R.drawable.ic_visibility, R.string.watch) { pickShared.launch(arrayOf("*/*")) }
+        sheetAction(dialog, group, R.drawable.ic_share, R.string.share, run = ::shareApp)
+        showSheet(dialog, sheet.root)
+    }
+
+    private fun shareApp() {
+        val modules = allModules
+        val consoleIds = stringSet(KEY_CONSOLE_MODULES)
+        val states = modules.map { cardState(it).copy(console = it.id in consoleIds) }
+        App.executor.execute {
+            val catalog = RepoStore.cachedCatalog()
+            val shared = modules.mapIndexed { i, m ->
+                val store = catalog[m.id]
+                    ?.filter { ModuleSource.matches(m.id, m.author, m.updateJson, it) }
+                    ?.maxByOrNull { it.latest?.versionCode ?: 0L }
+                SharedModule(m, states[i], store)
+            }
+            val file = AppShare.write(this, AppShare.capture(prefs, RepoStore.repos(), shared))
+            val uri = FileProvider.getUriForFile(this, "$packageName.share", file)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(Intent.createChooser(send, null))
+            }
+        }
+    }
+
     private fun setupDrawer() {
         binding.drawer.enableBackWhileOpen(drawerBack)
         bindSettingsDrawer(
@@ -616,6 +673,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 tabCount = ::tabCount,
                 onTabsFull = { showMessage(R.string.nav_tabs_full, MessageType.WARNING) },
                 onInfo = { showInfoDialog(binding.root) },
+                onLink = ::showLinkSheet,
                 onStatus = { showSystemStatus(allModules) },
                 onSchedulers = { startActivity(Intent(this, SchedulersActivity::class.java)) },
                 onStyle = {
@@ -968,27 +1026,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         return toGpu(out)
     }
 
-    private fun moduleOrder(mode: SortMode): Comparator<Module> {
-        val byName = compareBy<Module> { it.name.lowercase() }
-        val key: Comparator<Module> = when (mode) {
-            SortMode.NAME_ASC -> byName
-            SortMode.DEFAULT -> compareByDescending<Module> { it.banner != null }.then(byName)
-            SortMode.FAVOURITE_FIRST -> compareByDescending<Module> { it.id in favourites }.then(byName)
-            SortMode.NAME_DESC -> compareByDescending<Module> { it.name.lowercase() }
-            SortMode.DATE_NEW -> compareByDescending<Module> { it.modified }.then(byName)
-            SortMode.DATE_OLD -> compareBy<Module> { if (it.modified > 0) it.modified else Long.MAX_VALUE }.then(byName)
-            SortMode.SIZE_BIG -> compareByDescending<Module> { it.sizeKb }.then(byName)
-            SortMode.SIZE_SMALL -> compareBy<Module> { if (it.sizeKb > 0) it.sizeKb else Long.MAX_VALUE }.then(byName)
-        }
-        return compareByDescending<Module> { it.pinned }.then(key)
-    }
-
-    private fun sortSection() = when (activeMode) {
-        TabMode.FAVOURITE -> "favourite"
-        TabMode.GRID -> "grid"
-        TabMode.DISABLED -> "disabled"
-        TabMode.NONE -> if (splitTabs) (if (showWebUI) "webui" else "non_webui") else "all"
-    }
+    private fun sortSection() = navSortSection(currentNavId())
 
     private fun sortSectionLabel() = when (activeMode) {
         TabMode.FAVOURITE -> R.string.nav_favourite
@@ -1094,7 +1132,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
         moduleList = (if (q.isEmpty()) visible else visible.filter {
             normalize(it.name).contains(q)
-        }).sortedWith(moduleOrder(currentSort()))
+        }).sortedWith(moduleOrder(currentSort(), favourites))
         notifyLists()
         syncFabs()
         if (allModules.isNotEmpty()) {
@@ -1108,31 +1146,28 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun autoBlendAlpha(luma: Float): Float {
-        val badness = if (darkCard) luma else 1f - luma
-        return if (darkCard) 0.6f + 0.3f * badness else 0.4f + 0.3f * badness
-    }
-
     private fun bannerTransparency(id: String): Float? {
         val key = KEY_BANNER_ALPHA + id
         return if (prefs.contains(key)) prefs.getFloat(key, 0f).coerceIn(0f, BANNER_PCT_MAX / 100f) else null
     }
 
-    private fun bannerInk(luma: Float, scrim: Float): Int {
-        val cardLuma = (0.299f * Color.red(cardColor) + 0.587f * Color.green(cardColor) + 0.114f * Color.blue(cardColor)) / 255f
-        val seen = luma * (1f - scrim) + cardLuma * scrim
-        return if (seen < 0.5f) BANNER_INK_LIGHT else BANNER_INK_DARK
-    }
-
-    private fun blendScrim(item: Module): Float =
-        bannerTransparency(item.id)?.coerceAtLeast(BANNER_PCT_MIN_BLEND / 100f) ?: autoBlendAlpha(item.luma)
+    private fun cardState(item: Module) = CardState(
+        blend = item.banner != null && prefs.getBoolean(KEY_OPT_BLEND, DEFAULT_OPT_BLEND),
+        transparency = bannerTransparency(item.id),
+        iconsOn = prefs.getBoolean(KEY_OPT_ICONS, true),
+        scheduled = ScheduledTasks.taskFor(item.id)?.let { scheduleLabel(it) },
+        bell = UpdateNotifier.on(item.id),
+        actionBlocked = item.hasAction && prefs.isOff(KEY_ACTION_OFF, item.id),
+        webuiBlocked = item.hasWebUI && prefs.isOff(KEY_WEBUI_OFF, item.id),
+        favourite = item.id in favourites,
+    )
 
     private fun showBannerTransparency(item: Module) {
         val bmp = item.banner ?: return
         val blend = prefs.getBoolean(KEY_OPT_BLEND, DEFAULT_OPT_BLEND)
         val key = KEY_BANNER_ALPHA + item.id
         val minPct = if (blend) BANNER_PCT_MIN_BLEND else 0
-        val default = if (blend) autoBlendAlpha(item.luma) else 0f
+        val default = if (blend) cardStyle.autoScrim(item.luma) else 0f
         val sheet = SheetBannerTransparencyBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(this)
 
@@ -1150,11 +1185,11 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             }
         }
         sheet.previewName.text = item.name
-        sheet.previewName.setTextColor(if (blend && !darkCard) strongText else normalText)
+        sheet.previewName.setTextColor(if (blend && !cardStyle.dark) strongText else normalText)
 
         fun render(pct: Float) {
             sheet.value.text = "${pct.toInt()}%"
-            if (blend) sheet.previewName.setTextColor(bannerInk(item.luma, pct / 100f))
+            if (blend) sheet.previewName.setTextColor(cardStyle.ink(item.luma, pct / 100f))
             sheet.preview.background = LayerDrawable(
                 arrayOf(
                     ColorDrawable(cardColor),
@@ -1344,33 +1379,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
     data class Module(val name: String, val id: String, val desc: String, val author: String, val version: String, val banner: Bitmap? = null, val icon: Bitmap? = null, val size: String = "", val date: String = "", val disabled: Boolean = false, var pinned: Boolean = false, var hidden: Boolean = false, val versionCode: String = "", val updateJson: String = "", val updateAvailable: Boolean = false, val luma: Float = NEUTRAL_LUMA, val hasWebUI: Boolean = true, val removing: Boolean = false, val hasAction: Boolean = false, val zygiskImpl: Boolean = false, val zygiskBased: Boolean = false, val metaImpl: Boolean = false, val metaBased: Boolean = false, val systemMod: Boolean = false, val scriptMod: Boolean = false, val hostsMod: Boolean = false, val susfsMod: Boolean = false, val hasOwnBanner: Boolean = false, val hasOwnIcon: Boolean = false, val dateShort: String = "", val modified: Long = 0L, val sizeKb: Long = 0L, val pendingReboot: Boolean = false)
 
     class ViewHolder(val binding: ItemModuleBinding) : RecyclerView.ViewHolder(binding.root) {
-        val texts: List<TextView>
-        init {
-            val consumeTouch = View.OnTouchListener { _, _ -> true }
-            listOf(
-                binding.sizeDateChip,
-                binding.tagReboot, binding.statusRemoving, binding.statusDisabled, binding.statusHidden, binding.statusUpdate,
-                binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
-                binding.tagMetaBased, binding.tagSystem, binding.tagScript, binding.tagHosts, binding.tagSusfs
-            ).forEach { it.setOnTouchListener(consumeTouch) }
-            binding.actionsRow.setOnTouchListener(consumeTouch)
-            texts = listOf(
-                binding.name, binding.author, binding.version, binding.versionCode,
-                binding.desc, binding.size, binding.date, binding.scheduled
-            )
-            val scale = ChipScale.factor(binding.root.context)
-            if (scale > 1f) {
-                listOf(
-                    binding.tagReboot, binding.statusUpdate, binding.tagZygiskImpl, binding.tagZygiskBased, binding.tagMetaImpl,
-                    binding.tagMetaBased, binding.tagSystem, binding.tagScript, binding.tagHosts, binding.tagSusfs
-                ).forEach { ChipScale.applyTag(it, scale) }
-                binding.sizeDateChip.minimumHeight =
-                    (binding.root.resources.getDimension(R.dimen.chip_meta_height) * scale).toInt()
-                ChipScale.applyMetaText(binding.size, scale)
-                ChipScale.applyMetaText(binding.date, scale)
-                ChipScale.applyMetaText(binding.scheduled, scale)
-            }
-        }
+        val texts = binding.prepareCard()
     }
 
     inner class Adapter : RecyclerView.Adapter<ViewHolder>() {
@@ -1391,105 +1400,20 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val item = moduleList[position]
             val id = item.id
             val name = item.name
-            holder.binding.name.text = name
-            holder.binding.author.text = resources.getString(R.string.author, item.author)
-            holder.binding.version.text = resources.getString(R.string.version, item.version)
-            holder.binding.versionCode.text = resources.getString(R.string.version_code, item.versionCode)
-            holder.binding.versionCode.isVisible = item.versionCode.isNotEmpty()
-            holder.binding.size.text = item.size
-            val scheduled = ScheduledTasks.taskFor(id)
-            holder.binding.size.isVisible = scheduled == null && item.size.isNotEmpty()
-            holder.binding.toggle.setOnCheckedChangeListener(null)
-            holder.binding.toggle.isEnabled = true
-            holder.binding.toggle.isChecked = !item.disabled
-            holder.binding.toggle.setOnCheckedChangeListener { button, on ->
+            val b = holder.binding
+            val sw = b.toggle
+            val defaults = toggleDefaults ?: ToggleTints(sw.trackTintList, sw.thumbTintList, sw.trackDecorationTintList)
+                .also { toggleDefaults = it }
+            val state = cardState(item)
+            b.bindCard(item, cardStyle, state, holder.texts, defaults)
+            sw.setOnCheckedChangeListener { button, on ->
                 button.isEnabled = false
                 setModuleEnabled(item, on)
             }
-            holder.binding.tagReboot.isVisible = item.pendingReboot
-            holder.binding.statusRemoving.isVisible = item.removing
-            holder.binding.statusDisabled.isVisible = item.disabled
-            holder.binding.statusHidden.isVisible = item.hidden
-            holder.binding.statusUpdate.isVisible = item.updateAvailable
-            holder.binding.bell.isVisible = UpdateNotifier.on(id)
-            holder.binding.date.setDates(item.date, item.dateShort)
-            holder.binding.date.isVisible = scheduled == null && item.date.isNotEmpty()
-            holder.binding.sizeDateDivider.isVisible = holder.binding.size.isVisible && holder.binding.date.isVisible
-            holder.binding.scheduledIcon.isVisible = scheduled != null
-            holder.binding.scheduled.isVisible = scheduled != null
-            if (scheduled != null) {
-                holder.binding.scheduled.text = scheduleLabel(scheduled)
-                holder.binding.scheduled.setOnClickListener { showScheduled(id, scheduled) }
-            }
-            holder.binding.sizeDateChip.isVisible = holder.binding.size.isVisible || holder.binding.date.isVisible || scheduled != null
-            holder.binding.desc.text = item.desc
-            holder.binding.tagZygiskImpl.isVisible = item.zygiskImpl
-            holder.binding.tagZygiskBased.isVisible = item.zygiskBased
-            holder.binding.tagMetaImpl.isVisible = item.metaImpl
-            holder.binding.tagMetaBased.isVisible = item.metaBased
-            holder.binding.tagSystem.isVisible = item.systemMod
-            holder.binding.tagScript.isVisible = item.scriptMod
-            holder.binding.tagHosts.isVisible = item.hostsMod
-            holder.binding.tagSusfs.isVisible = item.susfsMod
-            holder.binding.chipsScroll.isVisible = (0 until holder.binding.chipsGroup.childCount).any { holder.binding.chipsGroup.getChildAt(it).isVisible }
-            holder.binding.chipsScroll.scrollTo(0, 0)
-            val blend = item.banner != null && prefs.getBoolean(KEY_OPT_BLEND, DEFAULT_OPT_BLEND)
-            val scrim = blendScrim(item)
-            holder.binding.banner.setImageBitmap(if (blend) null else item.banner)
-            holder.binding.banner.alpha = 1f - (bannerTransparency(id) ?: 0f)
-            holder.binding.banner.isVisible = item.banner != null && !blend
-            holder.binding.content.background = if (blend) {
-                BannerBackdrop(item.banner, ColorUtils.setAlphaComponent(cardColor, (scrim * 255).toInt()))
-            } else null
-            val ink = if (blend) bannerInk(item.luma, scrim) else null
-            val halo = if (ink == BANNER_INK_LIGHT) Color.BLACK else Color.WHITE
-            val busy = blend && scrim < BUSY_SCRIM
-            val text = ink ?: normalText
-            val d = resources.density
-            holder.texts.forEach {
-                it.setTextColor(if (it === holder.binding.name) ink ?: strongText else text)
-                if (busy) it.setShadowLayer(4 * d, 0f, d, ColorUtils.setAlphaComponent(halo, 0xE6))
-                else it.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
-            }
-            holder.binding.scheduledIcon.imageTintList = ColorStateList.valueOf(text)
-            val sw = holder.binding.toggle
-            val defaults = toggleDefaults ?: ToggleTints(sw.trackTintList, sw.thumbTintList, sw.trackDecorationTintList)
-                .also { toggleDefaults = it }
-            if (ink == null) {
-                sw.trackTintList = defaults.track
-                sw.thumbTintList = defaults.thumb
-                sw.trackDecorationTintList = defaults.outline
-            } else {
-                fun states(on: Int, off: Int) = ColorStateList(
-                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off)
-                )
-                sw.trackTintList = states(ink, ColorUtils.setAlphaComponent(halo, 0x99))
-                sw.thumbTintList = states(halo, ink)
-                sw.trackDecorationTintList = states(ink, ink)
-            }
-            holder.binding.sizeDateDivider.backgroundTintList = ink?.let { ColorStateList.valueOf(it) }
-            holder.binding.sizeDateChip.background = if (ink == null) {
-                ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_size_date_chip)
-            } else GradientDrawable().apply {
-                cornerRadius = 8 * d
-                setStroke(d.toInt().coerceAtLeast(1), ink)
-                setColor(if (busy) ColorUtils.setAlphaComponent(halo, 0x66) else Color.TRANSPARENT)
-            }
-            val iconTint = ColorStateList.valueOf(ink ?: strongText)
-            holder.binding.settings.imageTintList = iconTint
-            val iconsOn = prefs.getBoolean(KEY_OPT_ICONS, true)
-            holder.binding.icon.isVisible = iconsOn
-            if (item.icon != null) holder.binding.icon.setImageBitmap(item.icon)
-            else holder.binding.icon.setImageResource(
-                ModuleIcons.placeholder(item.hasWebUI)
-            )
-            holder.binding.settings.setOnClickListener { showModuleSettings(item) }
-            holder.binding.action.isVisible = true
-            val actionBlocked = item.hasAction && prefs.isOff(KEY_ACTION_OFF, id)
-            bindBlockable(holder.binding.action, actionBlocked, R.drawable.ic_action_circle, R.drawable.ic_action_circle_off, iconTint)
-            holder.binding.action.alpha = if (item.hasAction && !item.pendingReboot) 1f else 0.38f
-            holder.binding.action.setOnClickListener {
-                if (actionBlocked) {
+            ScheduledTasks.taskFor(id)?.let { task -> b.scheduled.setOnClickListener { showScheduled(id, task) } }
+            b.settings.setOnClickListener { showModuleSettings(item) }
+            b.action.setOnClickListener {
+                if (state.actionBlocked) {
                     showMessage(R.string.action_disabled_dev, MessageType.WARNING, R.string.action_enable to { toggleOff(KEY_ACTION_OFF, id) })
                 } else if (item.pendingReboot) {
                     showRebootRequired(R.string.reboot_required_action_message)
@@ -1499,13 +1423,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                     showMessage(R.string.action_unavailable, MessageType.WARNING)
                 }
             }
-            holder.binding.pin.isVisible = item.pinned
-            val webuiBlocked = item.hasWebUI && prefs.isOff(KEY_WEBUI_OFF, id)
-            bindBlockable(holder.binding.webui, webuiBlocked, R.drawable.ic_web, R.drawable.ic_web_off, iconTint)
-            holder.binding.webui.alpha = if (item.hasWebUI && !item.pendingReboot) 1f else 0.38f
-            holder.binding.webui.setOnClickListener {
+            b.webui.setOnClickListener {
                 when {
-                    webuiBlocked -> showMessage(R.string.webui_disabled_dev, MessageType.WARNING, R.string.webui_enable to { toggleOff(KEY_WEBUI_OFF, id) })
+                    state.webuiBlocked -> showMessage(R.string.webui_disabled_dev, MessageType.WARNING, R.string.webui_enable to { toggleOff(KEY_WEBUI_OFF, id) })
                     !item.hasWebUI -> showMessage(R.string.webui_unavailable, MessageType.WARNING)
                     item.pendingReboot -> showRebootRequired(R.string.reboot_required_webui_message)
                     item.disabled -> showConfirm(null, R.string.module_disabled, R.string.confirm_open_disabled) { openModule(id, name) }
@@ -1513,16 +1433,15 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
             }
             val isMarked = id in marked
-            holder.binding.mark.isVisible = isMarked
-            holder.binding.favourite.isVisible = id in favourites
-            holder.binding.root.strokeColor = ContextCompat.getColor(
+            b.mark.isVisible = isMarked
+            b.root.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
             )
-            holder.binding.root.strokeWidth = resources.dp(if (isMarked) 2 else 1)
-            holder.binding.root.setOnClickListener {
+            b.root.strokeWidth = resources.dp(if (isMarked) 2 else 1)
+            b.root.setOnClickListener {
                 if (marked.isNotEmpty()) toggleMark(id) else openDetails(id)
             }
-            holder.binding.root.setOnLongClickListener {
+            b.root.setOnLongClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 toggleMark(id)
                 true
@@ -1544,19 +1463,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             val item = moduleList[position]
             val b = holder.binding
             val isMarked = item.id in marked
-            b.name.text = item.name
-            b.name.setTextColor(
-                when {
-                    item.disabled || item.removing -> DANGER_RED
-                    item.pendingReboot -> PENDING_REBOOT_AMBER
-                    else -> strongText
-                }
-            )
-            b.pin.isVisible = item.pinned
+            b.bindGrid(item, strongText, item.id in favourites, UpdateNotifier.on(item.id), ScheduledTasks.taskFor(item.id) != null)
             b.mark.isVisible = isMarked
-            b.favourite.isVisible = item.id in favourites
-            b.bell.isVisible = UpdateNotifier.on(item.id)
-            b.scheduled.isVisible = ScheduledTasks.taskFor(item.id) != null
             b.card.strokeColor = ContextCompat.getColor(
                 this@MainActivity, if (isMarked) R.color.accent else R.color.card_stroke
             )

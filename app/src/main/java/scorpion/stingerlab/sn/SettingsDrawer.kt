@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.core.content.edit
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -19,6 +20,7 @@ class DrawerCallbacks(
     val tabCount: () -> Int,
     val onTabsFull: () -> Unit,
     val onInfo: () -> Unit,
+    val onLink: () -> Unit,
     val onStatus: () -> Unit,
     val onSchedulers: () -> Unit,
     val onStyle: () -> Unit = {},
@@ -67,7 +69,9 @@ private val sections = listOf(
     ),
 )
 
-fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks) {
+internal val optionDefaults: Map<String, Boolean> = sections.flatMap { it.opts }.associate { it.key to it.default }
+
+fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks?) {
     fun <T : View> id(res: Int): T = root.findViewById(res)
 
     val themeGroup = id<MaterialButtonToggleGroup>(R.id.theme_group)
@@ -85,10 +89,17 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
             else -> THEME_LIGHT
         }
         if (!checked || mode == themeMode(prefs)) return@addOnButtonCheckedListener
-        prefs.edit { putInt("theme_mode", mode) }
+        prefs.edit { putInt(KEY_THEME_MODE, mode) }
         root.context.findActivity()?.switchNightMode(mode)
     }
-    id<View>(R.id.drawer_info).setOnClickListener { cb.onInfo() }
+    if (cb == null) {
+        themeGroup.children.forEach { it.isClickable = false }
+        id<View>(R.id.drawer_info).isVisible = false
+        id<View>(R.id.drawer_link).isVisible = false
+    } else {
+        id<View>(R.id.drawer_info).setOnClickListener { cb.onInfo() }
+        id<View>(R.id.drawer_link).setOnClickListener { cb.onLink() }
+    }
 
     val inflater = LayoutInflater.from(root.context)
     val container = id<ViewGroup>(R.id.settings_groups)
@@ -122,23 +133,31 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
             val row = inflater.inflate(R.layout.item_settings_row, body, false)
             val sw = row.findViewById<CompoundButton>(R.id.row_switch)
             row.findViewById<TextView>(R.id.row_label).setText(o.label)
-            row.setOnClickListener { sw.toggle() }
             sw.isSaveEnabled = false
             sw.isChecked = prefs.getBoolean(o.key, o.default)
-            sw.setOnCheckedChangeListener { button, on ->
-                prefs.edit { putBoolean(o.key, on) }
-                if (o.nav && on && cb.tabCount() > MAX_NAV_TABS) {
-                    button.isChecked = false
-                    cb.onTabsFull()
-                    return@setOnCheckedChangeListener
+            if (cb == null) {
+                row.setOnClickListener { root.context.showMessage(R.string.watch_view_only, MessageType.INFO) }
+            } else {
+                row.setOnClickListener { sw.toggle() }
+                sw.setOnCheckedChangeListener { button, on ->
+                    prefs.edit { putBoolean(o.key, on) }
+                    if (o.nav && on && cb.tabCount() > MAX_NAV_TABS) {
+                        button.isChecked = false
+                        cb.onTabsFull()
+                        return@setOnCheckedChangeListener
+                    }
+                    refresh()
+                    o.onChange(cb)()
                 }
-                refresh()
-                o.onChange(cb)()
             }
             rows[o.key] = row to sw
             body.addView(row)
         }
         container.addView(group)
+    }
+    if (cb == null) {
+        refresh()
+        return
     }
     fun link(label: Int, onClick: () -> Unit) = inflater.inflate(R.layout.item_drawer_link, container, false).apply {
         findViewById<TextView>(R.id.link_label).setText(label)

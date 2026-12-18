@@ -292,6 +292,13 @@
     <string name="nav_favourite">收藏</string>
     <string name="no_favourites">还没有收藏</string>
     <string name="no_disabled_modules">没有已禁用的模块</string>
+    <string name="module_sharing">分享</string>
+    <string name="watch">查看</string>
+    <string name="share">分享</string>
+    <string name="shared_module">共享的模块</string>
+    <string name="shared_by">来自 %1$s 的分享</string>
+    <string name="watch_view_only">仅可查看</string>
+    <string name="watch_file_invalid">这不是有效的共享文件</string>
     <string name="nav_grid">网格模式</string>
     <string name="mark">标记</string>
     <string name="marked_count">已标记（%1$d）</string>

@@ -304,6 +304,13 @@
     <string name="nav_favourite">Favourites</string>
     <string name="no_favourites">No favourites yet</string>
     <string name="no_disabled_modules">No disabled modules</string>
+    <string name="module_sharing">Sharing</string>
+    <string name="watch">Watch</string>
+    <string name="share">Share</string>
+    <string name="shared_module">Shared module</string>
+    <string name="shared_by">Shared by %1$s</string>
+    <string name="watch_view_only">View only</string>
+    <string name="watch_file_invalid">This isn\'t a valid shared file</string>
     <string name="nav_grid">Grid Mode</string>
     <string name="mark">Mark</string>
     <string name="marked_count">Marked (%1$d)</string>

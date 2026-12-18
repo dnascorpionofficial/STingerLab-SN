@@ -23,11 +23,14 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.ChangelogHtml
 import scorpion.stingerlab.sn.KEY_HIDDEN
 import scorpion.stingerlab.sn.KEY_OPT_ICONS
+import scorpion.stingerlab.sn.AppShare
 import scorpion.stingerlab.sn.ModuleUpdateChecker
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.UpdateNotifier
 import scorpion.stingerlab.sn.fitSystemBars
+import scorpion.stingerlab.sn.SharedModule
+import scorpion.stingerlab.sn.followSharedTheme
 import scorpion.stingerlab.sn.scheduleLabel
 import scorpion.stingerlab.sn.setBackButton
 import scorpion.stingerlab.sn.changelogWebView
@@ -44,6 +47,7 @@ class ModuleDetailActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_ID = "id"
         const val EXTRA_STORE = "store"
+        const val EXTRA_SHARED = "shared"
         private const val MAX_CHANGELOG = 256 * 1024
         private val ID = Regex("[A-Za-z0-9._-]{1,128}")
     }
@@ -56,20 +60,29 @@ class ModuleDetailActivity : AppCompatActivity() {
     private var selected: StoreVersion? = null
     private var started = false
     private var installedLoaded = false
+    private var watching = false
+    private var sharedModule: SharedModule? = null
     private var packagesOpen = false
     private val changelogs = HashMap<String, String>()
     private var changelogWeb: WebView? = null
     private var shownChangelog: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        watching = intent.getBooleanExtra(EXTRA_SHARED, false)
         val moduleId = intent.getStringExtra(EXTRA_ID).orEmpty()
-        if (!ID.matches(moduleId)) {
+        val shared = if (watching) AppShare.current?.modules?.firstOrNull { it.module.id == moduleId } else null
+        if (!ID.matches(moduleId) || watching && shared == null) {
             finish()
             return
         }
+        if (watching) followSharedTheme(savedInstanceState)
+        enableEdgeToEdge()
         id = moduleId
+        sharedModule = shared
+        installed = shared?.installed()
+        installedLoaded = watching
+        moduleIcon = shared?.module?.icon
         binding = ActivityModuleDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.fitSystemBars(top = true, bottom = true)
@@ -79,10 +92,10 @@ class ModuleDetailActivity : AppCompatActivity() {
             }
         }
         binding.icon.clipToOutline = true
-        binding.toolbar.title = getString(R.string.module_details)
+        binding.toolbar.title = getString(if (watching) R.string.shared_module else R.string.module_details)
         binding.toolbar.setBackButton(this)
 
-        store = try {
+        store = shared?.store ?: try {
             intent.getStringExtra(EXTRA_STORE)?.let { RepoParser.module(JSONObject(it), "", "") }
         } catch (e: Exception) {
             null
@@ -99,6 +112,7 @@ class ModuleDetailActivity : AppCompatActivity() {
     }
 
     private fun reload() {
+        if (watching) return
         App.executor.execute {
             val inst = try {
                 InstalledModules.read().firstOrNull { it.key == InstalledModules.key(id) }
@@ -129,7 +143,7 @@ class ModuleDetailActivity : AppCompatActivity() {
 
     private fun render() {
         val st = store
-        val inst = installed?.takeIf { st == null || ModuleSource.matches(it, st) }
+        val inst = installed?.takeIf { watching || st == null || ModuleSource.matches(it, st) }
         val latest = st?.latest
         val update = inst != null && latest != null && latest.versionCode > inst.versionCode
         val downgrade = inst != null && latest != null && inst.versionCode > latest.versionCode
@@ -141,7 +155,7 @@ class ModuleDetailActivity : AppCompatActivity() {
         val desc = (st?.description?.takeIf { it.isNotEmpty() } ?: inst?.description).orEmpty()
         binding.desc.text = desc
         binding.desc.isVisible = desc.isNotEmpty()
-        val iconsOn = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getBoolean(KEY_OPT_ICONS, true)
+        val iconsOn = sharedModule?.state?.iconsOn ?: getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getBoolean(KEY_OPT_ICONS, true)
         binding.icon.isVisible = iconsOn
         val localIcon = moduleIcon
         if (!iconsOn) {
@@ -159,18 +173,20 @@ class ModuleDetailActivity : AppCompatActivity() {
 
         binding.badgeInstalled.isVisible = inst != null && !update
         binding.badgeReboot.isVisible = inst?.pendingReboot == true
-        val scheduled = ScheduledTasks.taskFor(inst?.id ?: id)
+        val scheduled = if (watching) sharedModule?.state?.scheduled else ScheduledTasks.taskFor(inst?.id ?: id)?.let { scheduleLabel(it) }
         binding.badgeScheduled.isVisible = scheduled != null
-        if (scheduled != null) binding.badgeScheduled.text = scheduleLabel(scheduled)
+        if (scheduled != null) binding.badgeScheduled.text = scheduled
         binding.badgeUpdate.isVisible = update
         binding.badgeRemoving.isVisible = inst?.removing == true
         binding.badgeDisabled.isVisible = inst?.disabled == true
-        binding.badgeHidden.isVisible = inst != null &&
-            inst.id in getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getStringSet(KEY_HIDDEN, emptySet()).orEmpty()
+        binding.badgeHidden.isVisible = inst != null && (
+            sharedModule?.module?.hidden
+                ?: (inst.id in getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).getStringSet(KEY_HIDDEN, emptySet()).orEmpty())
+            )
 
         val menu = binding.toolbar.menu
         menu.clear()
-        if (st != null) {
+        if (st != null && !watching) {
             val key = InstalledModules.key(id)
             val on = UpdateNotifier.on(key)
             menu.add(if (on) R.string.notify_updates_stop else R.string.notify_updates)
@@ -233,7 +249,7 @@ class ModuleDetailActivity : AppCompatActivity() {
             }
         }
         binding.btnUninstall.isVisible = inst != null
-        binding.buttonsRow.isVisible = installedLoaded && (latest != null || inst != null)
+        binding.buttonsRow.isVisible = !watching && installedLoaded && (latest != null || inst != null)
 
         binding.infoGroup.removeAllViews()
         if (inst != null) {
@@ -275,6 +291,7 @@ class ModuleDetailActivity : AppCompatActivity() {
             }
         }
 
+        binding.changelogSection.isVisible = !watching || st != null
         showChangelog()
 
         binding.btnUninstall.setText(if (inst?.removing == true) R.string.uninstall_cancel else R.string.uninstall_module)

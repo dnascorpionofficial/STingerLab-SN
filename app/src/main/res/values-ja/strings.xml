@@ -292,6 +292,13 @@
     <string name="nav_favourite">お気に入り</string>
     <string name="no_favourites">お気に入りはまだありません</string>
     <string name="no_disabled_modules">無効なモジュールはありません</string>
+    <string name="module_sharing">共有</string>
+    <string name="watch">表示</string>
+    <string name="share">共有</string>
+    <string name="shared_module">共有されたモジュール</string>
+    <string name="shared_by">%1$s からの共有</string>
+    <string name="watch_view_only">表示専用</string>
+    <string name="watch_file_invalid">有効な共有ファイルではありません</string>
     <string name="nav_grid">グリッドモード</string>
     <string name="mark">選択</string>
     <string name="marked_count">選択中 (%1$d)</string>
