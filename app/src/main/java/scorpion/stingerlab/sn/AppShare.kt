@@ -10,6 +10,9 @@ import android.util.Base64
 import androidx.appcompat.app.AppCompatActivity
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 import scorpion.stingerlab.sn.store.InstalledModule
@@ -89,7 +92,10 @@ internal object AppShare {
 
     fun write(context: Context, app: SharedApp): File {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-        return File(dir, "STingerLab-SN.stlab.json").also { it.writeText(encode(app)) }
+        dir.listFiles()?.forEach { it.delete() }
+        val model = app.device.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-')
+        val stamp = SimpleDateFormat("dd-MMM-yyyy.HH-mm-ss", Locale.ENGLISH).format(Date())
+        return File(dir, "STingerLab-SN.$model.$stamp.json").also { it.writeText(encode(app)) }
     }
 
     fun read(context: Context, uri: Uri): SharedApp? = try {
