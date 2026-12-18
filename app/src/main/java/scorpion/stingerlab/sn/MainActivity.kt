@@ -635,7 +635,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val sheet = SheetModuleSettingsBinding.inflate(layoutInflater)
         sheet.title.setText(R.string.module_sharing)
         val group = sheetGroup(sheet, R.string.group_actions)
-        sheetAction(dialog, group, R.drawable.ic_visibility, R.string.watch) { pickShared.launch(arrayOf("*/*")) }
+        sheetAction(dialog, group, R.drawable.ic_visibility, R.string.watch) { pickShared.launch(arrayOf("application/json")) }
         sheetAction(dialog, group, R.drawable.ic_share, R.string.share, run = ::shareApp)
         showSheet(dialog, sheet.root)
     }
