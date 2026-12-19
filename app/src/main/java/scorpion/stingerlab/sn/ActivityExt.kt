@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.view.View
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -44,6 +45,14 @@ fun Toolbar.setBackButton(activity: ComponentActivity) {
     setNavigationIcon(R.drawable.ic_arrow_back)
     setNavigationContentDescription(R.string.navigate_back)
     setNavigationOnClickListener { activity.onBackPressedDispatcher.onBackPressed() }
+}
+
+fun Toolbar.setWrappedTitle(text: String) {
+    title = text
+    children.filterIsInstance<TextView>().firstOrNull { it.text == text }?.apply {
+        isSingleLine = false
+        ellipsize = null
+    }
 }
 
 fun DrawerLayout.enableBackWhileOpen(callback: OnBackPressedCallback) {

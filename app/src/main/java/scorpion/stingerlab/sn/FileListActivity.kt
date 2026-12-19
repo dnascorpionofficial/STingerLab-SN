@@ -1,11 +1,13 @@
 package scorpion.stingerlab.sn
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -22,6 +24,8 @@ import java.io.File
 
 internal const val STORAGE_ROOT = "/storage/emulated/0"
 internal const val STORAGE_START = "$STORAGE_ROOT/Download"
+
+internal fun Context.storageTitle(path: String) = getString(R.string.zip_picker_root) + path.removePrefix(STORAGE_ROOT)
 
 internal class FileEntry(val name: String, val path: String, val directory: Boolean, val size: Long, val modified: Long)
 
@@ -81,6 +85,7 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     protected abstract val rootPath: String
     protected abstract val emptyText: Int
     protected abstract val toolbar: Toolbar
+    protected abstract val closeButton: View
     protected abstract val info: TextView
     protected abstract val listView: RecyclerView
     internal abstract val adapter: EntryAdapter<*>
@@ -110,6 +115,7 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     protected fun startBrowsing(state: Bundle?) {
         currentPath = state?.getString(STATE_PATH)?.takeIf { !it.contains("..") && inRoot(it) } ?: startPath
         toolbar.setBackButton(this)
+        closeButton.setOnClickListener { finish() }
         listView.adapter = adapter
         onBackPressedDispatcher.addCallback(this, upCallback)
         updateTitle()
@@ -149,7 +155,7 @@ abstract class FileListActivity : AppCompatActivity(), FileSystemService.Listene
     }
 
     private fun updateTitle() {
-        toolbar.title = titleFor(currentPath)
+        toolbar.setWrappedTitle(titleFor(currentPath))
         upCallback.isEnabled = currentPath != rootPath
     }
 

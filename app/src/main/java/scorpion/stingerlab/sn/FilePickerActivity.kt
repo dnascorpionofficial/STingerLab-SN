@@ -40,6 +40,7 @@ class FilePickerActivity : FileListActivity() {
     override val fallbackToRoot = true
     override val emptyText = R.string.file_picker_empty
     override val toolbar get() = binding.toolbar
+    override val closeButton get() = binding.btnClose.root
     override val info get() = binding.info
     override val listView get() = binding.list
     override val adapter: EntryAdapter<ItemZipBinding> = EntryAdapter(
@@ -67,7 +68,6 @@ class FilePickerActivity : FileListActivity() {
         prefix = intent.getStringExtra(EXTRA_PREFIX).orEmpty()
         suffix = intent.getStringExtra(EXTRA_SUFFIX).orEmpty()
         saving = intent.getBooleanExtra(EXTRA_SAVE, false)
-        binding.toolbar.subtitle = "$prefix*$suffix"
         binding.actions.isVisible = saving
         binding.btnSchedule.isVisible = false
         binding.btnInstall.setText(R.string.save_here)
@@ -78,7 +78,7 @@ class FilePickerActivity : FileListActivity() {
         startBrowsing(savedInstanceState)
     }
 
-    override fun titleFor(path: String) = if (path == STORAGE_ROOT) getString(R.string.zip_picker_root) else File(path).name
+    override fun titleFor(path: String) = storageTitle(path)
 
     override fun children(dir: ExtendedFile): List<File> {
         if (!dir.isDirectory) throw IOException("Not a directory")

@@ -25,6 +25,7 @@ import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.showBlurred
 import scorpion.stingerlab.sn.showMessage
 import scorpion.stingerlab.sn.showScheduleDialog
+import scorpion.stingerlab.sn.storageTitle
 
 class ZipPickerActivity : FileListActivity() {
     private lateinit var binding: ActivityZipPickerBinding
@@ -34,6 +35,7 @@ class ZipPickerActivity : FileListActivity() {
     override val fallbackToRoot = true
     override val emptyText = R.string.zip_picker_empty
     override val toolbar get() = binding.toolbar
+    override val closeButton get() = binding.btnClose.root
     override val info get() = binding.info
     override val listView get() = binding.list
     override val adapter: EntryAdapter<ItemZipBinding> = EntryAdapter(
@@ -150,7 +152,7 @@ class ZipPickerActivity : FileListActivity() {
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
 
-    override fun titleFor(path: String) = if (path == STORAGE_ROOT) getString(R.string.zip_picker_root) else File(path).name
+    override fun titleFor(path: String) = storageTitle(path)
 
     override fun children(dir: ExtendedFile): List<File> {
         if (!dir.isDirectory) throw IOException("Not a directory")

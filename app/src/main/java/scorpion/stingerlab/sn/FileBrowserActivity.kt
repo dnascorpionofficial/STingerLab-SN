@@ -22,6 +22,7 @@ class FileBrowserActivity : FileListActivity() {
     override val showParentEntry = true
     override val emptyText = R.string.folder_empty
     override val toolbar get() = binding.toolbar
+    override val closeButton get() = binding.btnClose.root
     override val info get() = binding.info
     override val listView get() = binding.list
     override val adapter = EntryAdapter<ItemFileBinding>(
