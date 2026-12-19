@@ -455,7 +455,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         }
     }
 
-    private fun blurTargets(): List<View> = listOf(binding.swipeRefresh, binding.bottomNav)
+    private fun blurTargets(): List<View> =
+        if (binding.drawer.isDrawerOpen(GravityCompat.START)) listOf(binding.drawer) else listOf(binding.swipeRefresh, binding.bottomNav)
 
     private fun showSheet(dialog: BottomSheetDialog, root: View) {
         dialog.setExpandedContent(root)
