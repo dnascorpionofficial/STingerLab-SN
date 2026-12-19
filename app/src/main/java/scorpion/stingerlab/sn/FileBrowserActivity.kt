@@ -46,11 +46,6 @@ class FileBrowserActivity : FileListActivity() {
         moduleName = intent.getStringExtra(EXTRA_NAME) ?: id
         moduleDir = "$rootPath/modules/$id"
         dataDir = "$rootPath/$id"
-        binding.toolbar.inflateMenu(R.menu.file_browser_menu)
-        binding.toolbar.setOnMenuItemClickListener {
-            finish()
-            true
-        }
         startBrowsing(savedInstanceState)
     }
 
