@@ -15,16 +15,16 @@ import java.util.concurrent.Callable
 object RepoStore {
     private const val KEY_REPOS = "store_repos"
 
-    const val STORE_RAW = "https://raw.githubusercontent.com/dnascorpionofficial/STingerLab-Store/main"
+    const val STORE_RAW = "https://raw.githubusercontent.com/dnascorpionofficial/STingerLab-SN-Store/main"
     const val DEFAULT_URL = "$STORE_RAW/modules/modules.json"
-    const val DEFAULT_NAME = "STingerLab Store"
+    const val DEFAULT_NAME = "STingerLab-SN Store"
 
     private val DEFAULT_ALIASES = setOf(
         DEFAULT_URL,
-        "https://raw.githubusercontent.com/dnascorpionofficial/STingerLab-Store/HEAD/modules/modules.json",
-        "https://github.com/dnascorpionofficial/STingerLab-Store",
-        "https://github.com/dnascorpionofficial/STingerLab-Store.git",
-        "https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json",
+        "https://raw.githubusercontent.com/dnascorpionofficial/STingerLab-SN-Store/HEAD/modules/modules.json",
+        "https://github.com/dnascorpionofficial/STingerLab-SN-Store",
+        "https://github.com/dnascorpionofficial/STingerLab-SN-Store.git",
+        "https://github.com/dnascorpionofficial/STingerLab-SN-Store/blob/main/modules/modules.json",
     ).map { it.lowercase() }.toSet()
 
     fun isDefault(url: String): Boolean = url.trim().trimEnd('/').lowercase() in DEFAULT_ALIASES

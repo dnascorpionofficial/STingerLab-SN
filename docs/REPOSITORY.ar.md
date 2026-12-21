@@ -12,7 +12,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 
 | الاسم | الرابط |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
+| STingerLab-SN Store | `https://github.com/dnascorpionofficial/STingerLab-SN-Store/blob/main/modules/modules.json` |
 
 - هو دائمًا أول عنصر في **Store → Repositories** ويحمل علامة **Default**.
 - لا يمكن إزالته. يمكنك إيقافه بمفتاح التبديل الخاص به وإعادة تشغيله في أي وقت.
@@ -172,7 +172,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 
 ## إنشاء مستودع متجر
 
-يُولَّد [STingerLab Store](https://github.com/dnascorpionofficial/STingerLab-Store) الافتراضي بواسطة GitHub Action من قائمة بسيطة (`repos.txt`) لمستودعات GitHub، مستودع في كل سطر، مع فئة اختيارية بعد `|`. ويملأ الإصدارات والأحجام ومجاميع التحقق وملاحظات الإصدار من إصدارات كل مستودع، لذلك لا يُحرَّر `modules.json` يدويًا أبدًا. يمكنك استخدام النهج نفسه لمتجرك الخاص، أو كتابة `modules.json` بنفسك وفق الصيغة أعلاه.
+يُولَّد [STingerLab-SN Store](https://github.com/dnascorpionofficial/STingerLab-SN-Store) الافتراضي بواسطة GitHub Action من قائمة بسيطة (`repos.txt`) لمستودعات GitHub، مستودع في كل سطر، مع فئة اختيارية بعد `|`. ويملأ الإصدارات والأحجام ومجاميع التحقق وملاحظات الإصدار من إصدارات كل مستودع، لذلك لا يُحرَّر `modules.json` يدويًا أبدًا. يمكنك استخدام النهج نفسه لمتجرك الخاص، أو كتابة `modules.json` بنفسك وفق الصيغة أعلاه.
 
 ## قواعد عملية
 

@@ -12,7 +12,7 @@ STingerLab-SN には 1 つのリポジトリが組み込まれています:
 
 | 名前 | リンク |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
+| STingerLab-SN Store | `https://github.com/dnascorpionofficial/STingerLab-SN-Store/blob/main/modules/modules.json` |
 
 - **Store → Repositories** の先頭に常に表示され、**Default** と表示されます。
 - 削除はできません。トグルでオフにでき、いつでもオンに戻せます。
@@ -172,7 +172,7 @@ GitHub のリンクに `modules.json` がない場合、アプリはリポジト
 
 ## ストアリポジトリの作成
 
-デフォルトの [STingerLab Store](https://github.com/dnascorpionofficial/STingerLab-Store) は、GitHub リポジトリを 1 行に 1 つ記したシンプルなリスト（`repos.txt`、`|` の後ろにカテゴリを任意で指定可能）から GitHub Action によって生成されます。各リポジトリのリリースからバージョン、サイズ、チェックサム、リリースノートを取得して埋めるため、`modules.json` を手作業で編集することはありません。独自のストアでも同じ方法を使えますし、上記の形式に従って `modules.json` を自分で書くこともできます。
+デフォルトの [STingerLab-SN Store](https://github.com/dnascorpionofficial/STingerLab-SN-Store) は、GitHub リポジトリを 1 行に 1 つ記したシンプルなリスト（`repos.txt`、`|` の後ろにカテゴリを任意で指定可能）から GitHub Action によって生成されます。各リポジトリのリリースからバージョン、サイズ、チェックサム、リリースノートを取得して埋めるため、`modules.json` を手作業で編集することはありません。独自のストアでも同じ方法を使えますし、上記の形式に従って `modules.json` を自分で書くこともできます。
 
 ## 経験則
 

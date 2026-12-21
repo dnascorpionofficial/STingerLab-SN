@@ -12,7 +12,7 @@ STingerLab-SN est livré avec un dépôt intégré :
 
 | Nom | Lien |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
+| STingerLab-SN Store | `https://github.com/dnascorpionofficial/STingerLab-SN-Store/blob/main/modules/modules.json` |
 
 - Il est toujours la première entrée de **Store → Repositories** et est marqué **Default**.
 - Il ne peut pas être supprimé. Vous pouvez le désactiver avec son interrupteur, puis le réactiver à tout moment.
@@ -172,7 +172,7 @@ Les scripts d'installation, `action.sh` et les commandes de la WebUI reçoivent 
 
 ## Créer un dépôt de store
 
-Le [STingerLab Store](https://github.com/dnascorpionofficial/STingerLab-Store) par défaut est généré par une GitHub Action à partir d'une simple liste (`repos.txt`) de dépôts GitHub, un par ligne, avec une catégorie facultative après un `|`. Il renseigne les versions, les tailles, les sommes de contrôle et les notes de version à partir des releases de chaque dépôt, si bien que `modules.json` n'est jamais modifié à la main. Vous pouvez employer la même approche pour votre propre store, ou écrire vous-même `modules.json` en suivant le format ci-dessus.
+Le [STingerLab-SN Store](https://github.com/dnascorpionofficial/STingerLab-SN-Store) par défaut est généré par une GitHub Action à partir d'une simple liste (`repos.txt`) de dépôts GitHub, un par ligne, avec une catégorie facultative après un `|`. Il renseigne les versions, les tailles, les sommes de contrôle et les notes de version à partir des releases de chaque dépôt, si bien que `modules.json` n'est jamais modifié à la main. Vous pouvez employer la même approche pour votre propre store, ou écrire vous-même `modules.json` en suivant le format ci-dessus.
 
 ## Règles pratiques
 

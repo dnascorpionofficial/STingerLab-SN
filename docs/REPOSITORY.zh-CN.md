@@ -12,7 +12,7 @@ STingerLab-SN 内置了一个仓库：
 
 | 名称 | 链接 |
 | --- | --- |
-| STingerLab Store | `https://github.com/dnascorpionofficial/STingerLab-Store/blob/main/modules/modules.json` |
+| STingerLab-SN Store | `https://github.com/dnascorpionofficial/STingerLab-SN-Store/blob/main/modules/modules.json` |
 
 - 它始终是 **Store → Repositories** 中的第一项，并标记为 **Default**。
 - 它无法被移除。你可以用开关将其关闭，并随时重新打开。
@@ -172,7 +172,7 @@ STingerLab-SN 内置了一个仓库：
 
 ## 创建商店仓库
 
-默认的 [STingerLab Store](https://github.com/dnascorpionofficial/STingerLab-Store) 由 GitHub Action 根据一份简单的 GitHub 仓库列表（`repos.txt`，每行一个，可在 `|` 之后附带可选类别）生成。它会从每个仓库的 release 中填充版本、大小、校验和与 release 说明，因此 `modules.json` 从不需要手动编辑。你可以对自己的商店采用同样的方式，也可以按照上述格式自己编写 `modules.json`。
+默认的 [STingerLab-SN Store](https://github.com/dnascorpionofficial/STingerLab-SN-Store) 由 GitHub Action 根据一份简单的 GitHub 仓库列表（`repos.txt`，每行一个，可在 `|` 之后附带可选类别）生成。它会从每个仓库的 release 中填充版本、大小、校验和与 release 说明，因此 `modules.json` 从不需要手动编辑。你可以对自己的商店采用同样的方式，也可以按照上述格式自己编写 `modules.json`。
 
 ## 经验法则
 
