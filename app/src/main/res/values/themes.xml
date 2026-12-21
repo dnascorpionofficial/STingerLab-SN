@@ -72,8 +72,18 @@
     </style>
 
     <style name="StoreTag.Reboot">
-        <item name="android:background">@drawable/bg_badge_reboot</item>
+        <item name="android:backgroundTint">@color/badge_reboot_bg</item>
         <item name="android:textColor">@color/badge_reboot_fg</item>
+    </style>
+
+    <style name="StoreTag.Prerelease">
+        <item name="android:backgroundTint">@color/badge_warning_bg</item>
+        <item name="android:textColor">@color/badge_warning_fg</item>
+    </style>
+
+    <style name="StoreTag.Category">
+        <item name="android:backgroundTint">@color/badge_category_bg</item>
+        <item name="android:textColor">@color/badge_category_fg</item>
     </style>
 
     <style name="StatusChip" parent="Widget.Material3.Chip.Assist">

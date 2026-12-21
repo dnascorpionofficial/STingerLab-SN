@@ -171,12 +171,12 @@
 
             <TextView
                 android:id="@+id/badge_prerelease"
-                style="@style/StoreTag"
+                style="@style/StoreTag.Prerelease"
                 android:text="@string/badge_prerelease" />
 
             <TextView
                 android:id="@+id/category"
-                style="@style/StoreTag" />
+                style="@style/StoreTag.Category" />
 
         </com.google.android.material.chip.ChipGroup>
 

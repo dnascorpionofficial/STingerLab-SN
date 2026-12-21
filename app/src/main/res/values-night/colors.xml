@@ -24,8 +24,12 @@
     <color name="update_chip">#5BD982</color>
     <color name="badge_installed_bg">#3364B5F6</color>
     <color name="badge_installed_fg">#90CAF9</color>
-    <color name="badge_reboot_bg">#33FFC107</color>
-    <color name="badge_reboot_fg">#FFCA28</color>
+    <color name="badge_warning_bg">#33FFC107</color>
+    <color name="badge_warning_fg">#FFCA28</color>
+    <color name="badge_reboot_bg">#33BA68C8</color>
+    <color name="badge_reboot_fg">#CE93D8</color>
+    <color name="badge_category_bg">#3326A69A</color>
+    <color name="badge_category_fg">#80CBC4</color>
     <color name="badge_link_bg">#335BD982</color>
     <color name="badge_danger_bg">#33E53935</color>
     <color name="tag_zygisk_impl_bg">#B39DDB</color>

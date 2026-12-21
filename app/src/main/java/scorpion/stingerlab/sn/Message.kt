@@ -41,7 +41,7 @@ enum class MessageType(val icon: Int, val color: Int) {
     INFO(R.drawable.ic_info, R.color.badge_installed_fg),
     SUCCESS(R.drawable.ic_check_circle, R.color.update_chip),
     UPDATE(R.drawable.ic_update, R.color.update_chip),
-    WARNING(R.drawable.ic_block, R.color.badge_reboot_fg),
+    WARNING(R.drawable.ic_block, R.color.badge_warning_fg),
     ERROR(R.drawable.ic_error, R.color.status_red)
 }
 

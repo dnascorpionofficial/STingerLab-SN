@@ -20,7 +20,7 @@ enum class TaskKind(val label: Int, val icon: Int) {
 
 enum class TaskOrigin(val label: Int, val icon: Int, val bg: Int, val fg: Int) {
     STORE(R.string.nav_store, R.drawable.ic_store, R.color.badge_installed_bg, R.color.badge_installed_fg),
-    FILE(R.string.task_origin_file, R.drawable.ic_file, R.color.badge_reboot_bg, R.color.badge_reboot_fg),
+    FILE(R.string.task_origin_file, R.drawable.ic_file, R.color.badge_warning_bg, R.color.badge_warning_fg),
     LINK(R.string.task_origin_link, R.drawable.ic_link, R.color.badge_link_bg, R.color.update_chip);
 
     companion object {
