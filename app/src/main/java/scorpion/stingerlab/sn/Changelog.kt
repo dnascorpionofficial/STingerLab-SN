@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.text.TextUtils
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -31,6 +33,7 @@ import org.commonmark.renderer.NodeRenderer
 import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlNodeRendererFactory
 import org.commonmark.renderer.html.HtmlRenderer
+import kotlin.math.abs
 
 private class AlertBlock(val kind: String) : CustomBlock()
 
@@ -325,6 +328,23 @@ fun changelogWebView(context: Context, height: Int, scrollable: Boolean): WebVie
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height)
         webViewClient = ChangelogClient(context)
+        val slop = ViewConfiguration.get(context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX
+                    downY = e.rawY
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = abs(e.rawY - downY)
+                    if (dy > slop && dy > abs(e.rawX - downX)) v.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
+        }
     }
 
 fun WebView.loadChangelog(body: String, title: String = "") {
