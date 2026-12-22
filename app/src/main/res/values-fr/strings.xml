@@ -16,6 +16,8 @@
     <string name="version">Version : %s</string>
     <string name="opt_banners">Bannières des modules</string>
     <string name="opt_icons">Icônes des modules</string>
+    <string name="opt_side_types">Types sur le côté</string>
+    <string name="opt_stacked_types">Types en lettres empilées</string>
     <string name="opt_disabled">Modules désactivés</string>
     <string name="opt_hidden">Modules masqués</string>
     <string name="search">Rechercher</string>
@@ -103,6 +105,8 @@
     <string name="info_theme_body">Choisissez Sombre, Clair ou Auto. Auto suit le thème de votre téléphone.</string>
     <string name="info_banners_body">Affiche l\'image de bannière de chaque module en haut de sa carte.</string>
     <string name="info_icons_body">Affiche l\'icône de chaque module à côté de son nom.</string>
+    <string name="info_side_types_body">Affiche les types de module dans une bande colorée sur le côté de la carte au lieu de puces.</string>
+    <string name="info_stacked_types_body">Écrit les types de module une lettre par ligne au lieu de les pivoter.</string>
     <string name="info_disabled_body">Affiche dans la liste les modules désactivés. Désactivez cette option pour les masquer.</string>
     <string name="info_hidden_body">Affiche les modules que vous avez masqués. Désactivé par défaut : les modules masqués restent hors de la liste.</string>
     <string name="opt_nav_labels">Libellés de navigation</string>

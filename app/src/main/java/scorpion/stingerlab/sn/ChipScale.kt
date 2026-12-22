@@ -1,6 +1,7 @@
 package scorpion.stingerlab.sn
 
 import android.content.Context
+import android.content.res.Resources
 import android.util.TypedValue
 import android.widget.TextView
 import com.google.android.material.chip.Chip
@@ -16,9 +17,10 @@ object ChipScale {
     }
 
     fun applyTag(chip: Chip, scale: Float) {
-        val r = chip.resources
-        chip.setTextSize(TypedValue.COMPLEX_UNIT_PX, r.getDimension(R.dimen.chip_tag_text_size) * scale.coerceAtMost(MAX_TAG_SCALE))
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_PX, tagSize(chip.resources, scale))
     }
+
+    fun tagSize(r: Resources, scale: Float) = r.getDimension(R.dimen.chip_tag_text_size) * scale.coerceAtMost(MAX_TAG_SCALE)
 
     fun applyMetaText(tv: TextView, scale: Float) {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv.resources.getDimension(R.dimen.chip_meta_text_size) * scale)

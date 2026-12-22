@@ -110,6 +110,8 @@ private const val KEY_BANNER_ALPHA = "banner_alpha_"
 internal const val BANNER_PCT_MIN_BLEND = 5
 private const val BANNER_PCT_MAX = 80
 internal const val KEY_OPT_ICONS = "opt_icons"
+internal const val KEY_OPT_SIDE = "opt_side_types"
+internal const val KEY_OPT_STACKED = "opt_stacked_types"
 internal const val KEY_OPT_DISABLED = "opt_disabled"
 internal const val KEY_OPT_HIDDEN = "opt_hidden"
 private const val KEY_PINNED = "pinned_modules"
@@ -1232,6 +1234,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         actionBlocked = item.hasAction && prefs.isOff(KEY_ACTION_OFF, item.id),
         webuiBlocked = item.hasWebUI && prefs.isOff(KEY_WEBUI_OFF, item.id),
         favourite = item.id in favourites,
+        side = prefs.getBoolean(KEY_OPT_SIDE, false),
+        stacked = prefs.getBoolean(KEY_OPT_STACKED, false),
     )
 
     private fun showBannerTransparency(item: Module) {

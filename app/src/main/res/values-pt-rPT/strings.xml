@@ -16,6 +16,8 @@
     <string name="version">Versão: %s</string>
     <string name="opt_banners">Banners dos módulos</string>
     <string name="opt_icons">Ícones dos módulos</string>
+    <string name="opt_side_types">Tipos na lateral</string>
+    <string name="opt_stacked_types">Tipos empilhados</string>
     <string name="opt_disabled">Módulos desativados</string>
     <string name="opt_hidden">Módulos ocultos</string>
     <string name="search">Pesquisar</string>
@@ -103,6 +105,8 @@
     <string name="info_theme_body">Escolha Escuro, Claro ou Automático. O Automático segue o tema do seu telemóvel.</string>
     <string name="info_banners_body">Mostra a imagem do banner de cada módulo no topo do respetivo cartão.</string>
     <string name="info_icons_body">Mostra o ícone de cada módulo ao lado do respetivo nome.</string>
+    <string name="info_side_types_body">Mostra os tipos de módulo numa faixa colorida na lateral do cartão, em vez de etiquetas.</string>
+    <string name="info_stacked_types_body">Escreve os tipos de módulo com uma letra por linha, em vez de na lateral.</string>
     <string name="info_disabled_body">Mostra na lista os módulos que estão desativados. Desative esta opção para os ocultar.</string>
     <string name="info_hidden_body">Mostra os módulos que ocultou. Desativado por predefinição, para que os módulos ocultos fiquem fora da lista.</string>
     <string name="opt_nav_labels">Etiquetas de navegação</string>

@@ -16,6 +16,8 @@
   <string name="version">Wersja: %s</string>
   <string name="opt_banners">Banery modułów</string>
   <string name="opt_icons">Ikony modułów</string>
+  <string name="opt_side_types">Typy z boku karty</string>
+  <string name="opt_stacked_types">Typy w słupku</string>
   <string name="opt_disabled">Wyłączone moduły</string>
   <string name="opt_hidden">Ukryte moduły</string>
   <string name="search">Szukaj</string>
@@ -103,6 +105,8 @@
   <string name="info_theme_body">Wybierz Ciemny, Jasny lub Auto. Auto korzysta z motywu telefonu.</string>
   <string name="info_banners_body">Pokazuje baner każdego modułu u góry jego karty.</string>
   <string name="info_icons_body">Pokazuje ikonę każdego modułu obok jego nazwy.</string>
+  <string name="info_side_types_body">Pokazuje typy modułów na kolorowym pasku z boku karty zamiast etykiet.</string>
+  <string name="info_stacked_types_body">Zapisuje typy modułów po jednej literze w wierszu zamiast bokiem.</string>
   <string name="info_disabled_body">Pokazuje na liście wyłączone moduły. Wyłącz tę opcję, aby je ukryć.</string>
   <string name="info_hidden_body">Pokazuje moduły, które ukryłeś. Domyślnie wyłączone, więc ukryte moduły nie pojawiają się na liście.</string>
   <string name="opt_nav_labels">Etykiety nawigacji</string>

@@ -17,6 +17,8 @@
     <string name="version">Version: %s</string>
     <string name="opt_banners">Module Banners</string>
     <string name="opt_icons">Module Icons</string>
+    <string name="opt_side_types">Side Type Labels</string>
+    <string name="opt_stacked_types">Stacked Type Labels</string>
     <string name="opt_disabled">Disabled Modules</string>
     <string name="opt_hidden">Hidden Modules</string>
     <string name="search">Search</string>
@@ -104,6 +106,8 @@
     <string name="info_theme_body">Choose Dark, Light or Auto. Auto follows your phone\'s theme.</string>
     <string name="info_banners_body">Show each module\'s banner image at the top of its card.</string>
     <string name="info_icons_body">Show each module\'s icon next to its name.</string>
+    <string name="info_side_types_body">Show module types as a coloured strip on the side of the card instead of chips.</string>
+    <string name="info_stacked_types_body">Write module types one letter per line instead of sideways.</string>
     <string name="info_disabled_body">Show modules that are turned off in the list. Turn this off to hide them.</string>
     <string name="info_hidden_body">Show modules you have hidden. Off by default, so hidden modules stay out of the list.</string>
     <string name="opt_nav_labels">Navigation Labels</string>

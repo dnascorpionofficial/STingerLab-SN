@@ -212,6 +212,8 @@ fun Activity.showInfoDialog(anchor: View) {
     row(R.string.opt_banners, R.string.info_banners_body, R.drawable.ic_image)
     row(R.string.opt_blend_banners, R.string.info_blend_banners_body, R.drawable.ic_opacity)
     row(R.string.opt_icons, R.string.info_icons_body, R.drawable.ic_extension)
+    row(R.string.opt_side_types, R.string.info_side_types_body, R.drawable.ic_sort)
+    row(R.string.opt_stacked_types, R.string.info_stacked_types_body, R.drawable.ic_sort)
     row(R.string.opt_disabled, R.string.info_disabled_body, R.drawable.ic_block)
     row(R.string.opt_hidden, R.string.info_hidden_body, R.drawable.ic_visibility_off)
     row(R.string.opt_nav_labels, R.string.info_nav_labels_body, R.drawable.ic_visibility)
@@ -269,14 +271,9 @@ fun Activity.showInfoDialog(anchor: View) {
     header(R.string.info_section_tags)
     row(R.string.badge_reboot_required, R.string.info_status_reboot_body, tagBg = ContextCompat.getColor(this, R.color.badge_reboot_bg), tagFg = ContextCompat.getColor(this, R.color.badge_reboot_fg))
     row(R.string.update_module, R.string.info_status_update_body, tagBg = ContextCompat.getColor(this, R.color.update_chip_solid), tagFg = ContextCompat.getColor(this, R.color.update_chip_on))
-    row(R.string.tag_zygisk_impl, R.string.info_tag_zygisk_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_zygisk_based, R.string.info_tag_zygisk_based_body, tagBg = ContextCompat.getColor(this, R.color.tag_zygisk_based_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_meta_impl, R.string.info_tag_meta_impl_body, tagBg = ContextCompat.getColor(this, R.color.tag_meta_impl_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_meta_based, R.string.info_tag_meta_based_body, tagBg = ContextCompat.getColor(this, R.color.tag_meta_based_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on_meta_based))
-    row(R.string.tag_system, R.string.info_tag_system_body, tagBg = ContextCompat.getColor(this, R.color.tag_system_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_script, R.string.info_tag_script_body, tagBg = ContextCompat.getColor(this, R.color.tag_script_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_hosts, R.string.info_tag_hosts_body, tagBg = ContextCompat.getColor(this, R.color.tag_hosts_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
-    row(R.string.tag_susfs, R.string.info_tag_susfs_body, tagBg = ContextCompat.getColor(this, R.color.tag_susfs_bg), tagFg = ContextCompat.getColor(this, R.color.tag_on))
+    CardType.entries.forEach {
+        row(it.label, it.info, tagBg = ContextCompat.getColor(this, it.fill), tagFg = ContextCompat.getColor(this, it.ink))
+    }
 
     val binding = DialogInfoBinding.inflate(layoutInflater)
     val adapter = InfoAdapter(items, neutral)

@@ -49,6 +49,8 @@ private val sections = listOf(
             Opt(R.string.opt_banners, KEY_OPT_BANNERS, DEFAULT_OPT_BANNERS, { it.onStyle }),
             Opt(R.string.opt_blend_banners, KEY_OPT_BLEND, DEFAULT_OPT_BLEND, { it.onStyle }, parent = KEY_OPT_BANNERS),
             Opt(R.string.opt_icons, KEY_OPT_ICONS, true, { it.onStyle }),
+            Opt(R.string.opt_side_types, KEY_OPT_SIDE, false, { it.onStyle }),
+            Opt(R.string.opt_stacked_types, KEY_OPT_STACKED, false, { it.onStyle }, parent = KEY_OPT_SIDE),
         ),
     ),
     Section(

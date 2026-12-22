@@ -282,55 +282,6 @@
                 app:singleLine="true">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_zygisk_impl"
-                    style="@style/TagChip"
-                    android:text="@string/tag_zygisk_impl"
-                    app:chipBackgroundColor="@color/tag_zygisk_impl_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_zygisk_based"
-                    style="@style/TagChip"
-                    android:text="@string/tag_zygisk_based"
-                    app:chipBackgroundColor="@color/tag_zygisk_based_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_meta_impl"
-                    style="@style/TagChip"
-                    android:text="@string/tag_meta_impl"
-                    app:chipBackgroundColor="@color/tag_meta_impl_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_meta_based"
-                    style="@style/TagChip"
-                    android:text="@string/tag_meta_based"
-                    app:chipBackgroundColor="@color/tag_meta_based_bg"
-                    android:textColor="@color/tag_on_meta_based" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_system"
-                    style="@style/TagChip"
-                    android:text="@string/tag_system"
-                    app:chipBackgroundColor="@color/tag_system_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_script"
-                    style="@style/TagChip"
-                    android:text="@string/tag_script"
-                    app:chipBackgroundColor="@color/tag_script_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_hosts"
-                    style="@style/TagChip"
-                    android:text="@string/tag_hosts"
-                    app:chipBackgroundColor="@color/tag_hosts_bg" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tag_susfs"
-                    style="@style/TagChip"
-                    android:text="@string/tag_susfs"
-                    app:chipBackgroundColor="@color/tag_susfs_bg" />
-
-                <com.google.android.material.chip.Chip
                     android:id="@+id/tag_reboot"
                     style="@style/TagChip"
                     android:text="@string/badge_reboot_required"
@@ -369,6 +320,12 @@
         </LinearLayout>
 
     </LinearLayout>
+
+    <scorpion.stingerlab.sn.TypeStripView
+        android:id="@+id/type_strip"
+        android:layout_width="16dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start" />
 
     <ImageView
         android:id="@+id/favourite"

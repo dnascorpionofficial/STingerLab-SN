@@ -16,6 +16,8 @@
     <string name="version">版本：%s</string>
     <string name="opt_banners">模块横幅</string>
     <string name="opt_icons">模块图标</string>
+    <string name="opt_side_types">侧边类型标签</string>
+    <string name="opt_stacked_types">类型名称竖排</string>
     <string name="opt_disabled">已禁用的模块</string>
     <string name="opt_hidden">已隐藏的模块</string>
     <string name="search">搜索</string>
@@ -103,6 +105,8 @@
     <string name="info_theme_body">可选择深色、浅色或自动。自动将跟随手机的主题。</string>
     <string name="info_banners_body">在每个模块卡片的顶部显示其横幅图片。</string>
     <string name="info_icons_body">在模块名称旁显示其图标。</string>
+    <string name="info_side_types_body">在卡片侧边以彩色条显示模块类型，代替标签芯片。</string>
+    <string name="info_stacked_types_body">模块类型逐字竖排显示，而不是侧向旋转。</string>
     <string name="info_disabled_body">在列表中显示已禁用的模块。关闭后将不再显示。</string>
     <string name="info_hidden_body">显示您已隐藏的模块。默认关闭，因此已隐藏的模块不会出现在列表中。</string>
     <string name="opt_nav_labels">导航标签</string>

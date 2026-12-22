@@ -151,7 +151,7 @@ internal object AppShare {
             .put("hostsMod", item.hostsMod).put("susfsMod", item.susfsMod)
             .put("blend", state.blend).put("iconsOn", state.iconsOn).put("bell", state.bell)
             .put("actionBlocked", state.actionBlocked).put("webuiBlocked", state.webuiBlocked)
-            .put("favourite", state.favourite).put("console", state.console)
+            .put("favourite", state.favourite).put("console", state.console).put("side", state.side).put("stacked", state.stacked)
         state.transparency?.let { o.put("transparency", it.toDouble()) }
         state.scheduled?.let { o.put("scheduled", it) }
         shared.store?.let { o.put("store", it.copy(versions = listOfNotNull(it.latest)).toJson()) }
@@ -266,6 +266,8 @@ internal object AppShare {
                 webuiBlocked = o.optBoolean("webuiBlocked"),
                 favourite = o.optBoolean("favourite"),
                 console = o.optBoolean("console"),
+                side = o.optBoolean("side"),
+                stacked = o.optBoolean("stacked"),
             ),
             o.optJSONObject("store")?.let { RepoParser.module(it, "", "") }?.offline(),
         )

@@ -16,6 +16,8 @@
   <string name="version">バージョン: %s</string>
   <string name="opt_banners">モジュールのバナー</string>
   <string name="opt_icons">モジュールのアイコン</string>
+  <string name="opt_side_types">種類名を側面に表示</string>
+  <string name="opt_stacked_types">種類名を縦積み</string>
   <string name="opt_disabled">無効化されたモジュール</string>
   <string name="opt_hidden">非表示のモジュール</string>
   <string name="search">検索</string>
@@ -103,6 +105,8 @@
   <string name="info_theme_body">ダーク、ライト、自動から選べます。自動は端末のテーマに従います。</string>
   <string name="info_banners_body">各モジュールのバナー画像をカードの上部に表示します。</string>
   <string name="info_icons_body">各モジュールのアイコンを名前の横に表示します。</string>
+  <string name="info_side_types_body">モジュールの種類をチップではなくカード側面の色付き帯に表示します。</string>
+  <string name="info_stacked_types_body">モジュールの種類を横倒しではなく1行に1文字ずつ表示します。</string>
   <string name="info_disabled_body">無効化されたモジュールを一覧に表示します。オフにすると非表示になります。</string>
   <string name="info_hidden_body">非表示にしたモジュールを表示します。デフォルトではオフで、非表示のモジュールは一覧に出ません。</string>
   <string name="opt_nav_labels">ナビゲーションラベル</string>

@@ -3,12 +3,14 @@ package scorpion.stingerlab.sn
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import com.google.android.material.chip.Chip
 import scorpion.stingerlab.sn.databinding.ItemGridModuleBinding
 import scorpion.stingerlab.sn.databinding.ItemModuleBinding
 import scorpion.stingerlab.sn.store.ModuleIcons
@@ -43,6 +45,8 @@ internal data class CardState(
     val webuiBlocked: Boolean,
     val favourite: Boolean,
     val console: Boolean = false,
+    val side: Boolean = false,
+    val stacked: Boolean = false,
 )
 
 internal fun ItemGridModuleBinding.bindGrid(item: MainActivity.Module, strongText: Int, favourite: Boolean, bell: Boolean, scheduled: Boolean) {
@@ -66,20 +70,24 @@ internal fun bindBlockable(button: ImageView, blocked: Boolean, icon: Int, offIc
 }
 
 internal fun ItemModuleBinding.prepareCard(): List<TextView> {
+    val inflater = LayoutInflater.from(root.context)
+    val typeChips = CardType.entries.map { type ->
+        (inflater.inflate(R.layout.item_tag_chip, chipsGroup, false) as Chip).apply {
+            setText(type.label)
+            setChipBackgroundColorResource(type.fill)
+            setTextColor(context.getColor(type.ink))
+            chipsGroup.addView(this, type.ordinal)
+        }
+    }
     val consumeTouch = View.OnTouchListener { _, _ -> true }
     listOf(
         sizeDateChip,
-        tagReboot, statusRemoving, statusDisabled, statusHidden, statusUpdate,
-        tagZygiskImpl, tagZygiskBased, tagMetaImpl,
-        tagMetaBased, tagSystem, tagScript, tagHosts, tagSusfs
-    ).forEach { it.setOnTouchListener(consumeTouch) }
+        tagReboot, statusRemoving, statusDisabled, statusHidden, statusUpdate
+    ).plus(typeChips).forEach { it.setOnTouchListener(consumeTouch) }
     actionsRow.setOnTouchListener(consumeTouch)
     val scale = ChipScale.factor(root.context)
     if (scale > 1f) {
-        listOf(
-            tagReboot, statusUpdate, tagZygiskImpl, tagZygiskBased, tagMetaImpl,
-            tagMetaBased, tagSystem, tagScript, tagHosts, tagSusfs
-        ).forEach { ChipScale.applyTag(it, scale) }
+        typeChips.plus(listOf(tagReboot, statusUpdate)).forEach { ChipScale.applyTag(it, scale) }
         sizeDateChip.minimumHeight = (root.resources.getDimension(R.dimen.chip_meta_height) * scale).toInt()
         ChipScale.applyMetaText(size, scale)
         ChipScale.applyMetaText(date, scale)
@@ -121,14 +129,9 @@ internal fun ItemModuleBinding.bindCard(
     if (state.scheduled != null) scheduled.text = state.scheduled
     sizeDateChip.isVisible = size.isVisible || date.isVisible || isScheduled
     desc.text = item.desc
-    tagZygiskImpl.isVisible = item.zygiskImpl
-    tagZygiskBased.isVisible = item.zygiskBased
-    tagMetaImpl.isVisible = item.metaImpl
-    tagMetaBased.isVisible = item.metaBased
-    tagSystem.isVisible = item.systemMod
-    tagScript.isVisible = item.scriptMod
-    tagHosts.isVisible = item.hostsMod
-    tagSusfs.isVisible = item.susfsMod
+    val types = CardType.entries.filter { it.of(item) }
+    CardType.entries.forEach { chipsGroup.getChildAt(it.ordinal).isVisible = !state.side && it in types }
+    typeStrip.show(if (state.side) types else emptyList(), state.stacked, state.favourite)
     chipsScroll.isVisible = (0 until chipsGroup.childCount).any { chipsGroup.getChildAt(it).isVisible }
     chipsScroll.scrollTo(0, 0)
     val scrim = style.scrim(item.luma, state.transparency)
