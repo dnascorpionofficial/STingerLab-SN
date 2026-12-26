@@ -439,7 +439,7 @@
     <string name="notify_interval">Intervalle de vérification des notifications</string>
     <string name="notify_interval_hours">Toutes les %d h</string>
     <string name="notify_channel">Mises à jour des modules</string>
-    <string name="notify_title">Mises à jour de modules disponibles</string>
+    <string name="notify_title">Mise à jour disponible</string>
     <string name="notify_enabled">Notifications de mise à jour activées</string>
     <string name="notify_disabled">Notifications de mise à jour désactivées</string>
     <string name="notify_releases">Notifier les nouvelles versions</string>

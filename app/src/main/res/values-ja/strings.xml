@@ -439,7 +439,7 @@
     <string name="notify_interval">通知の確認間隔</string>
     <string name="notify_interval_hours">%d 時間ごと</string>
     <string name="notify_channel">モジュールのアップデート</string>
-    <string name="notify_title">モジュールのアップデートがあります</string>
+    <string name="notify_title">アップデートがあります</string>
     <string name="notify_enabled">アップデート通知をオンにしました</string>
     <string name="notify_disabled">アップデート通知をオフにしました</string>
     <string name="notify_releases">新しいリリースを通知</string>

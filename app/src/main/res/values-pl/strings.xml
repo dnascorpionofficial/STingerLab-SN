@@ -439,7 +439,7 @@
     <string name="notify_interval">Częstotliwość sprawdzania powiadomień</string>
     <string name="notify_interval_hours">Co %d godz.</string>
     <string name="notify_channel">Aktualizacje modułów</string>
-    <string name="notify_title">Dostępne aktualizacje modułów</string>
+    <string name="notify_title">Dostępna aktualizacja</string>
     <string name="notify_enabled">Powiadomienia o aktualizacjach włączone</string>
     <string name="notify_disabled">Powiadomienia o aktualizacjach wyłączone</string>
     <string name="notify_releases">Powiadamiaj o nowych wydaniach</string>

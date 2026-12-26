@@ -26,7 +26,7 @@ object UpdateNotifier {
     private const val HOUR_MS = 3_600_000L
     private const val PREFIX = "notify_mod_"
     private const val JOB_ID = 1
-    private const val NOTIFICATION_ID = -2
+    private const val UPDATE_ID = -2
     private const val RELEASE_ID = -3
     private const val CHANNEL = "updates"
 
@@ -57,6 +57,7 @@ object UpdateNotifier {
     fun remove(key: String) {
         prefs.edit { remove(PREFIX + key) }
         notifications.cancel(key, RELEASE_ID)
+        notifications.cancel(key, UPDATE_ID)
     }
 
     fun prune(present: Set<String>) = entries().filter { (key, e) -> e.installed && key !in present }.keys.forEach(::remove)
@@ -76,7 +77,6 @@ object UpdateNotifier {
         val jobs = app.getSystemService(JobScheduler::class.java)
         if (!enabled()) {
             jobs.cancel(JOB_ID)
-            notifications.cancel(NOTIFICATION_ID)
             return
         }
         val period = interval() * HOUR_MS
@@ -105,52 +105,42 @@ object UpdateNotifier {
         if (entries.isEmpty()) return
         val catalog = RepoStore.loadAll().modules.groupBy { it.id }
         val installed = InstalledModules.read().associateBy { it.key }
-        val updates = entries.mapNotNull { (key, e) ->
+        entries.forEach { (key, e) ->
             val module = installed[key]
-            if (module == null && e.installed && installed.isNotEmpty()) return@mapNotNull null
+            if (module == null && e.installed && installed.isNotEmpty()) return@forEach
             val code = module?.versionCode?.takeIf { it > 0 } ?: e.code
-            val release = ModuleUpdateChecker.best(key, e.author, e.updateJson, catalog)
-                ?.takeIf { it.versionCode > code }
-                ?: return@mapNotNull null
+            val release = ModuleUpdateChecker.best(key, e.author, e.updateJson, catalog)?.takeIf { it.versionCode > code }
+            if (!on(key)) return@forEach
+            if (release == null) {
+                notifications.cancel(key, UPDATE_ID)
+                return@forEach
+            }
             val text = "${e.name} ${release.version}"
             if (module != null || e.installed) {
-                if (!e.installed && on(key)) save(key, e.copy(installed = true))
-                return@mapNotNull text
-            }
-            if (key in catalog && release.versionCode > e.seen && on(key) && notifications.areNotificationsEnabled()) {
+                if (!e.installed) save(key, e.copy(installed = true))
+                post(key, UPDATE_ID, app.getString(R.string.notify_title), text)
+            } else if (key in catalog && release.versionCode > e.seen && notifications.areNotificationsEnabled()) {
                 post(key, RELEASE_ID, app.getString(R.string.notify_release_title), text)
                 save(key, e.copy(seen = release.versionCode))
             }
-            null
         }
-        if (updates.isEmpty()) {
-            notifications.cancel(NOTIFICATION_ID)
-            return
-        }
-        post(null, NOTIFICATION_ID, app.getString(R.string.notify_title), updates.joinToString("\n"))
     }
 
-    private fun post(tag: String?, id: Int, title: String, text: String) {
+    private fun post(key: String, id: Int, title: String, text: String) {
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, app.getString(R.string.notify_channel), NotificationManager.IMPORTANCE_DEFAULT)
         )
         val open = Intent(app, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        val pending = if (tag == null) {
-            PendingIntent.getActivity(app, 0, open, flags)
-        } else {
-            val detail = Intent(app, ModuleDetailActivity::class.java).putExtra(ModuleDetailActivity.EXTRA_ID, tag)
-            PendingIntent.getActivities(app, tag.hashCode(), arrayOf(open, detail), flags)
-        }
+        val detail = Intent(app, ModuleDetailActivity::class.java).putExtra(ModuleDetailActivity.EXTRA_ID, key)
+        val pending = PendingIntent.getActivities(app, key.hashCode(), arrayOf(open, detail), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         notifications.notify(
-            tag,
+            key,
             id,
             Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notifications)
                 .setContentTitle(title)
-                .setContentText(text.replace("\n", ", "))
-                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentText(text)
                 .setContentIntent(pending)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)

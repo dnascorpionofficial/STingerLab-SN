@@ -454,7 +454,7 @@
     <string name="notify_interval">Notification check interval</string>
     <string name="notify_interval_hours">Every %d h</string>
     <string name="notify_channel">Module updates</string>
-    <string name="notify_title">Module updates available</string>
+    <string name="notify_title">Update available</string>
     <string name="notify_enabled">Update notifications on</string>
     <string name="notify_disabled">Update notifications off</string>
     <string name="notify_releases">Notify new releases</string>

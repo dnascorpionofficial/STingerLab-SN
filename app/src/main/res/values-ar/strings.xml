@@ -439,7 +439,7 @@
     <string name="notify_interval">فاصل التحقق من الإشعارات</string>
     <string name="notify_interval_hours">كل %d س</string>
     <string name="notify_channel">تحديثات الإضافات</string>
-    <string name="notify_title">تحديثات الإضافات متاحة</string>
+    <string name="notify_title">يتوفر تحديث</string>
     <string name="notify_enabled">تم تشغيل إشعارات التحديثات</string>
     <string name="notify_disabled">تم إيقاف إشعارات التحديثات</string>
     <string name="notify_releases">إشعارات الإصدارات الجديدة</string>
