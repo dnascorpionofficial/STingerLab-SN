@@ -15,6 +15,7 @@ import android.content.Intent
 import androidx.core.content.edit
 import org.json.JSONObject
 import scorpion.stingerlab.sn.store.InstalledModules
+import scorpion.stingerlab.sn.store.ModuleDetailActivity
 import scorpion.stingerlab.sn.store.RepoStore
 
 object UpdateNotifier {
@@ -26,9 +27,10 @@ object UpdateNotifier {
     private const val PREFIX = "notify_mod_"
     private const val JOB_ID = 1
     private const val NOTIFICATION_ID = -2
+    private const val RELEASE_ID = -3
     private const val CHANNEL = "updates"
 
-    private class Entry(val name: String, val author: String, val updateJson: String, val code: Long)
+    private data class Entry(val name: String, val author: String, val updateJson: String, val code: Long, val installed: Boolean, val seen: Long = 0L)
 
     private val app get() = App.instance
     private val prefs get() = app.getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
@@ -42,20 +44,31 @@ object UpdateNotifier {
 
     fun enabled() = keys().isNotEmpty()
 
-    fun put(key: String, name: String, author: String, updateJson: String, code: Long) = prefs.edit {
-        putString(PREFIX + key, JSONObject().put("n", name).put("a", author).put("u", updateJson).put("c", code).toString())
+    fun put(key: String, name: String, author: String, updateJson: String, code: Long, installed: Boolean = true) =
+        save(key, Entry(name, author, updateJson, code, installed))
+
+    private fun save(key: String, e: Entry) {
+        prefs.edit {
+            putString(PREFIX + key, JSONObject().put("n", e.name).put("a", e.author).put("u", e.updateJson).put("c", e.code).put("i", e.installed).put("s", e.seen).toString())
+        }
+        if (e.installed) notifications.cancel(key, RELEASE_ID)
     }
 
-    fun remove(key: String) = prefs.edit { remove(PREFIX + key) }
+    fun remove(key: String) {
+        prefs.edit { remove(PREFIX + key) }
+        notifications.cancel(key, RELEASE_ID)
+    }
+
+    fun prune(present: Set<String>) = entries().filter { (key, e) -> e.installed && key !in present }.keys.forEach(::remove)
 
     fun commit(activity: Activity, enabled: Boolean) {
         if (enabled) activity.requestNotificationPermission()
         schedule()
     }
 
-    fun toggle(activity: Activity, key: String, name: String, author: String, updateJson: String, code: Long) {
+    fun toggle(activity: Activity, key: String, name: String, author: String, updateJson: String, code: Long, installed: Boolean) {
         val enable = !on(key)
-        if (enable) put(key, name, author, updateJson, code) else remove(key)
+        if (enable) put(key, name, author, updateJson, code, installed) else remove(key)
         commit(activity, enable)
     }
 
@@ -81,7 +94,7 @@ object UpdateNotifier {
         if (!k.startsWith(PREFIX)) return@mapNotNull null
         try {
             val o = JSONObject(v as String)
-            k.removePrefix(PREFIX) to Entry(o.getString("n"), o.getString("a"), o.getString("u"), o.getLong("c"))
+            k.removePrefix(PREFIX) to Entry(o.getString("n"), o.getString("a"), o.getString("u"), o.getLong("c"), o.optBoolean("i", true), o.optLong("s"))
         } catch (e: Exception) {
             null
         }
@@ -94,29 +107,51 @@ object UpdateNotifier {
         val installed = InstalledModules.read().associateBy { it.key }
         val updates = entries.mapNotNull { (key, e) ->
             val module = installed[key]
-            if (module == null && installed.isNotEmpty()) return@mapNotNull null
+            if (module == null && e.installed && installed.isNotEmpty()) return@mapNotNull null
             val code = module?.versionCode?.takeIf { it > 0 } ?: e.code
-            ModuleUpdateChecker.best(key, e.author, e.updateJson, catalog)
+            val release = ModuleUpdateChecker.best(key, e.author, e.updateJson, catalog)
                 ?.takeIf { it.versionCode > code }
-                ?.let { "${e.name} ${it.version}" }
+                ?: return@mapNotNull null
+            val text = "${e.name} ${release.version}"
+            if (module != null || e.installed) {
+                if (!e.installed && on(key)) save(key, e.copy(installed = true))
+                return@mapNotNull text
+            }
+            if (release.versionCode > e.seen && on(key) && notifications.areNotificationsEnabled()) {
+                post(key, RELEASE_ID, app.getString(R.string.notify_release_title), text)
+                save(key, e.copy(seen = release.versionCode))
+            }
+            null
         }
         if (updates.isEmpty()) {
             notifications.cancel(NOTIFICATION_ID)
             return
         }
+        post(null, NOTIFICATION_ID, app.getString(R.string.notify_title), updates.joinToString("\n"))
+    }
+
+    private fun post(tag: String?, id: Int, title: String, text: String) {
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, app.getString(R.string.notify_channel), NotificationManager.IMPORTANCE_DEFAULT)
         )
         val open = Intent(app, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val pending = if (tag == null) {
+            PendingIntent.getActivity(app, 0, open, flags)
+        } else {
+            val detail = Intent(app, ModuleDetailActivity::class.java).putExtra(ModuleDetailActivity.EXTRA_ID, tag)
+            PendingIntent.getActivities(app, tag.hashCode(), arrayOf(open, detail), flags)
+        }
         notifications.notify(
-            NOTIFICATION_ID,
+            tag,
+            id,
             Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notifications)
-                .setContentTitle(app.getString(R.string.notify_title))
-                .setContentText(updates.joinToString(", "))
-                .setStyle(Notification.BigTextStyle().bigText(updates.joinToString("\n")))
-                .setContentIntent(PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                .setContentTitle(title)
+                .setContentText(text.replace("\n", ", "))
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(pending)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
                 .build()

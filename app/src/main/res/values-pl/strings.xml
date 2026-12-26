@@ -442,6 +442,11 @@
     <string name="notify_title">Dostępne aktualizacje modułów</string>
     <string name="notify_enabled">Powiadomienia o aktualizacjach włączone</string>
     <string name="notify_disabled">Powiadomienia o aktualizacjach wyłączone</string>
+    <string name="notify_releases">Powiadamiaj o nowych wydaniach</string>
+    <string name="notify_releases_stop">Zatrzymaj powiadomienia o wydaniach</string>
+    <string name="notify_release_title">Nowe wydanie</string>
+    <string name="notify_releases_enabled">Powiadomienia o wydaniach włączone</string>
+    <string name="notify_releases_disabled">Powiadomienia o wydaniach wyłączone</string>
     <string name="notify_marked">Powiadom o aktualizacjach zaznaczonych</string>
     <string name="notify_marked_stop">Zatrzymaj powiadomienia zaznaczonych</string>
     <string name="notify_marked_skipped">Pominięto %1$d zaznaczonych bez źródła aktualizacji</string>

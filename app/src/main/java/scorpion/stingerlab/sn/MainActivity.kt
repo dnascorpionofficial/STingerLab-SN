@@ -970,7 +970,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 favourites = favouriteIds
                 allModules = mods
                 binding.skeleton.isVisible = false
-                (UpdateNotifier.keys() - present).forEach(UpdateNotifier::remove)
+                UpdateNotifier.prune(present)
                 UpdateNotifier.schedule()
                 notifying = UpdateNotifier.keys()
                 forgetRemoved(present)

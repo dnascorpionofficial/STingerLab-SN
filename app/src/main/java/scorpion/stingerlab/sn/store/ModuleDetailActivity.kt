@@ -186,10 +186,17 @@ class ModuleDetailActivity : AppCompatActivity() {
 
         val menu = binding.toolbar.menu
         menu.clear()
-        if (st != null && !watching) {
+        if (st != null && !watching && installedLoaded) {
             val key = InstalledModules.key(id)
             val on = UpdateNotifier.on(key)
-            menu.add(if (on) R.string.notify_updates_stop else R.string.notify_updates)
+            val follow = installed == null
+            val label = when {
+                follow && on -> R.string.notify_releases_stop
+                follow -> R.string.notify_releases
+                on -> R.string.notify_updates_stop
+                else -> R.string.notify_updates
+            }
+            menu.add(label)
                 .setIcon(if (on) R.drawable.ic_notifications else R.drawable.ic_notifications_off)
                 .setIconTintList(
                     ColorStateList.valueOf(
@@ -199,9 +206,13 @@ class ModuleDetailActivity : AppCompatActivity() {
                 .setOnMenuItemClickListener {
                     UpdateNotifier.toggle(
                         this, key, st.name.ifEmpty { inst?.name ?: id }, st.author.ifEmpty { inst?.author.orEmpty() },
-                        inst?.updateJson ?: st.updateJson, inst?.versionCode ?: latest?.versionCode ?: 0L
+                        inst?.updateJson ?: st.updateJson, inst?.versionCode ?: latest?.versionCode ?: 0L, !follow
                     )
-                    showMessage(if (UpdateNotifier.on(key)) R.string.notify_enabled else R.string.notify_disabled, MessageType.SUCCESS)
+                    val message = when {
+                        UpdateNotifier.on(key) -> if (follow) R.string.notify_releases_enabled else R.string.notify_enabled
+                        else -> if (follow) R.string.notify_releases_disabled else R.string.notify_disabled
+                    }
+                    showMessage(message, MessageType.SUCCESS)
                     render()
                     true
                 }
