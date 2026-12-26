@@ -2,6 +2,7 @@ package scorpion.stingerlab.sn.store
 
 import android.content.Context
 import androidx.core.content.edit
+import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 import scorpion.stingerlab.sn.App
@@ -31,6 +32,8 @@ object RepoStore {
 
     class Loaded(val name: String, val modules: List<StoreModule>, val cached: Boolean)
     class Catalog(val modules: List<StoreModule>, val failed: Int, val cached: Boolean)
+
+    private val parsedCache = ConcurrentHashMap<String, Pair<String, List<StoreModule>>>()
 
     private val prefs get() = App.instance.getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
 
@@ -214,45 +217,31 @@ object RepoStore {
         return Catalog(merge(lists), failed, cached)
     }
 
-    fun cachedAll(): List<StoreModule>? {
-        val lists = repos().filter { it.enabled }.mapNotNull { r ->
-            val f = cacheFile(r.url)
-            if (!f.isFile) return@mapNotNull null
-            try {
-                RepoParser.parse(f.readText(), r.url, r.name).modules
-            } catch (e: Exception) {
-                null
-            }
+    private fun cachedModules(repo: Repo): List<StoreModule>? {
+        val f = cacheFile(repo.url)
+        if (!f.isFile) return null
+        val stamp = "${f.lastModified()}:${f.length()}:${repo.name}"
+        parsedCache[repo.url]?.takeIf { it.first == stamp }?.let { return it.second }
+        return try {
+            RepoParser.parse(f.readText(), repo.url, repo.name).modules.also { parsedCache[repo.url] = stamp to it }
+        } catch (e: Exception) {
+            null
         }
+    }
+
+    fun cachedAll(): List<StoreModule>? {
+        val lists = repos().filter { it.enabled }.mapNotNull(::cachedModules)
         return if (lists.isEmpty()) null else merge(lists)
     }
 
-    fun cachedModule(id: String, accept: (StoreModule) -> Boolean = { true }): StoreModule? {
-        var best: StoreModule? = null
-        for (r in repos()) {
-            val f = cacheFile(r.url)
-            if (!f.isFile) continue
-            val m = try {
-                RepoParser.parse(f.readText(), r.url, r.name).modules.firstOrNull { it.id == id && accept(it) }
-            } catch (e: Exception) {
-                null
-            } ?: continue
-            if (best == null || (m.latest?.versionCode ?: 0L) > (best.latest?.versionCode ?: 0L)) best = m
-        }
-        return best
-    }
+    fun cachedModule(id: String, accept: (StoreModule) -> Boolean = { true }): StoreModule? =
+        repos().mapNotNull { r -> cachedModules(r)?.firstOrNull { it.id == id && accept(it) } }
+            .maxByOrNull { it.latest?.versionCode ?: 0L }
 
     fun cachedCatalog(): Map<String, List<StoreModule>> {
         val out = HashMap<String, MutableList<StoreModule>>()
         for (r in repos()) {
-            val f = cacheFile(r.url)
-            if (!f.isFile) continue
-            val mods = try {
-                RepoParser.parse(f.readText(), r.url, r.name).modules
-            } catch (e: Exception) {
-                continue
-            }
-            for (m in mods) out.getOrPut(m.id) { ArrayList() }.add(m)
+            for (m in cachedModules(r).orEmpty()) out.getOrPut(m.id) { ArrayList() }.add(m)
         }
         return out
     }
