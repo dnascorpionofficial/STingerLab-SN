@@ -117,7 +117,7 @@ object UpdateNotifier {
                 if (!e.installed && on(key)) save(key, e.copy(installed = true))
                 return@mapNotNull text
             }
-            if (release.versionCode > e.seen && on(key) && notifications.areNotificationsEnabled()) {
+            if (key in catalog && release.versionCode > e.seen && on(key) && notifications.areNotificationsEnabled()) {
                 post(key, RELEASE_ID, app.getString(R.string.notify_release_title), text)
                 save(key, e.copy(seen = release.versionCode))
             }
