@@ -194,8 +194,6 @@
     <string name="badge_disabled">Desativado</string>
     <string name="badge_hidden">Oculto</string>
     <string name="badge_update">Atualização</string>
-    <string name="badge_archived">Arquivado</string>
-    <string name="badge_prerelease">Pré-lançamento</string>
     <string name="badge_pending_removal">A remover</string>
     <string name="install">Instalar</string>
     <string name="reinstall">Reinstalar</string>

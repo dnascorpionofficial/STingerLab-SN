@@ -194,8 +194,6 @@
     <string name="badge_disabled">無効</string>
     <string name="badge_hidden">非表示</string>
     <string name="badge_update">アップデート</string>
-    <string name="badge_archived">アーカイブ済み</string>
-    <string name="badge_prerelease">プレリリース</string>
     <string name="badge_pending_removal">削除予定</string>
     <string name="install">インストール</string>
     <string name="reinstall">再インストール</string>
