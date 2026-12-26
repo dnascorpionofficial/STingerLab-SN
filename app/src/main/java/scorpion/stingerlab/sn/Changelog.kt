@@ -340,7 +340,10 @@ fun changelogWebView(context: Context, height: Int, scrollable: Boolean): WebVie
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dy = abs(e.rawY - downY)
-                    if (dy > slop && dy > abs(e.rawX - downX)) v.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (dy > slop && dy > abs(e.rawX - downX)) {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                        return@setOnTouchListener !scrollable
+                    }
                 }
             }
             false
