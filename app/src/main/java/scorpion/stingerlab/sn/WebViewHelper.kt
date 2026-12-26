@@ -45,6 +45,7 @@ private const val WEB_DOMAIN = "mui.kernelsu.org"
 private const val KSU_SCHEME = "ksu"
 private const val ICON_HOST = "icon"
 private const val KEY_ERUDA_CENTERED = "eruda_centered"
+private val MODULE_ID = Regex("\\.?[A-Za-z0-9][A-Za-z0-9._-]*")
 private const val PROMPT_CONFIRM = "__ksu_confirm__"
 private const val PROMPT_COPY = "__ksu_copy__"
 private const val PROMPT_COPIED = "__ksu_copied__"
@@ -218,7 +219,7 @@ private fun WebUIActivity.showJsDialog(title: Int, message: String?, result: JsR
 
 fun WebUIActivity.prepareWebView(state: WebUIState): Boolean {
     val moduleId = intent.moduleId
-    if (moduleId == null) {
+    if (moduleId == null || !MODULE_ID.matches(moduleId)) {
         finish()
         return false
     }
