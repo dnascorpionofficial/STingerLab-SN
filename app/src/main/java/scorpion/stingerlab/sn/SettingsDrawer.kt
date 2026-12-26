@@ -7,12 +7,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.core.content.edit
 import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.button.MaterialButtonToggleGroup
 
@@ -95,6 +98,20 @@ fun bindSettingsDrawer(root: View, prefs: SharedPreferences, cb: DrawerCallbacks
         if (!checked || mode == themeMode(prefs)) return@addOnButtonCheckedListener
         prefs.edit { putInt(KEY_THEME_MODE, mode) }
         root.context.findActivity()?.switchNightMode(mode)
+    }
+    themeGroup.doOnLayout {
+        val cramped = themeGroup.children.any { button ->
+            (button as TextView).layout?.let { it.lineCount > 1 || it.getEllipsisCount(0) > 0 } == true
+        }
+        if (cramped) themeGroup.post {
+            themeGroup.orientation = LinearLayout.VERTICAL
+            themeGroup.children.forEach {
+                it.updateLayoutParams<LinearLayout.LayoutParams> {
+                    width = LinearLayout.LayoutParams.MATCH_PARENT
+                    weight = 0f
+                }
+            }
+        }
     }
     if (cb.readOnly) {
         themeGroup.children.forEach { it.isClickable = false }
