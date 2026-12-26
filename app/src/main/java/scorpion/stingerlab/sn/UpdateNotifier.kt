@@ -14,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.edit
 import org.json.JSONObject
+import scorpion.stingerlab.sn.store.InstalledModules
 import scorpion.stingerlab.sn.store.RepoStore
 
 object UpdateNotifier {
@@ -90,9 +91,13 @@ object UpdateNotifier {
         val entries = entries()
         if (entries.isEmpty()) return
         val catalog = RepoStore.loadAll().modules.groupBy { it.id }
+        val installed = InstalledModules.read().associateBy { it.key }
         val updates = entries.mapNotNull { (key, e) ->
+            val module = installed[key]
+            if (module == null && installed.isNotEmpty()) return@mapNotNull null
+            val code = module?.versionCode?.takeIf { it > 0 } ?: e.code
             ModuleUpdateChecker.best(key, e.author, e.updateJson, catalog)
-                ?.takeIf { it.versionCode > e.code }
+                ?.takeIf { it.versionCode > code }
                 ?.let { "${e.name} ${it.version}" }
         }
         if (updates.isEmpty()) {
