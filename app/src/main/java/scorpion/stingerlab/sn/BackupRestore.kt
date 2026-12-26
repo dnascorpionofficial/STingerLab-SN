@@ -14,7 +14,7 @@ internal object BackupRestore {
     const val EXTENSION = ".config"
     private const val FORMAT = 1
     private const val MAX_BYTES = 8L * 1024 * 1024
-    private val EXCLUDED = setOf(PendingReboot.KEY_PENDING_REBOOT, PendingReboot.KEY_PENDING_BOOT)
+    private val EXCLUDED = setOf(PendingReboot.KEY_PENDING_REBOOT, PendingReboot.KEY_PENDING_BOOT, KEY_KNOWN)
 
     fun fileName(): String =
         "$NAME_PREFIX.${SimpleDateFormat("dd-MMM-yyyy.HH-mm-ss", Locale.ENGLISH).format(Date())}$EXTENSION"

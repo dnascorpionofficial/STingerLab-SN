@@ -116,6 +116,7 @@ internal const val KEY_OPT_STACKED = "opt_stacked_types"
 internal const val KEY_OPT_DISABLED = "opt_disabled"
 internal const val KEY_OPT_HIDDEN = "opt_hidden"
 private const val KEY_PINNED = "pinned_modules"
+internal const val KEY_KNOWN = "known_modules"
 internal const val KEY_FAVOURITES = "favourite_modules"
 internal const val KEY_HIDDEN = "hidden_modules"
 private const val STATE_STORE = "store_shown"
@@ -964,6 +965,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 (UpdateNotifier.keys() - present).forEach(UpdateNotifier::remove)
                 UpdateNotifier.schedule()
                 notifying = UpdateNotifier.keys()
+                forgetRemoved(present)
                 if (marked.retainAll(mods.map { it.id }.toSet())) onMarksChanged()
                 applyFilter()
                 binding.swipeRefresh.isRefreshing = false
@@ -973,6 +975,24 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 }
                 checkModuleUpdates(mods)
             }
+        }
+    }
+
+    private fun forgetRemoved(present: Set<String>) {
+        val gone = stringSet(KEY_KNOWN) - present
+        prefs.edit {
+            putStringSet(KEY_KNOWN, present)
+            if (gone.isEmpty()) return@edit
+            listOf(KEY_PINNED, KEY_HIDDEN, KEY_FAVOURITES, KEY_CONSOLE_MODULES, KEY_ACTION_OFF, KEY_WEBUI_OFF)
+                .forEach { putStringSet(it, stringSet(it) - gone) }
+            gone.forEach { remove(KEY_BANNER_ALPHA + it) }
+        }
+        gone.forEach { id ->
+            ModuleSource.remember(id, "")
+            getSharedPreferences("page_bg", MODE_PRIVATE).edit { remove("bg_$id") }
+            customFile("banner_$id.png").delete()
+            customFile("icon_$id.png").delete()
+            clearModuleData(id) {}
         }
     }
 
