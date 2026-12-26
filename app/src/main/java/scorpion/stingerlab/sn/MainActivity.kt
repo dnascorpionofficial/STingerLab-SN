@@ -372,7 +372,8 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 UpdateChecker.available = found
                 withContext(Dispatchers.Main) {
                     showUpdate(found)
-                    if (found) showMessage(R.string.update_title, MessageType.INFO, R.string.update_now to ::openUpdate)
+                    updatePrompt = found
+                    promptUpdate()
                 }
             }
         } else {
@@ -776,6 +777,13 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
 
     private var rootGranted: Boolean? = null
     private var updateShown = false
+    private var updatePrompt = false
+
+    private fun promptUpdate() {
+        if (!updatePrompt || rootGranted != true) return
+        updatePrompt = false
+        showMessage(R.string.update_title, MessageType.INFO, R.string.update_now to ::openUpdate)
+    }
 
     private fun showUpdate(visible: Boolean) {
         updateShown = visible
@@ -786,7 +794,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
         val menu = binding.toolbar.menu
         val tools = rootGranted == true && !updateShown
         if (!tools && !storeShown) menu.findItem(R.id.search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
-        val updateVisible = updateShown && !storeShown
+        val updateVisible = updateShown && rootGranted == true && !storeShown
         menu.findItem(R.id.update)?.isVisible = updateVisible
         menu.findItem(R.id.github)?.isVisible = rootGranted != null && !updateVisible
         menu.findItem(R.id.search)?.isVisible = tools || storeShown
@@ -1465,6 +1473,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             binding.toolbar.navigationIcon = null
             binding.toolbar.navigationContentDescription = null
         }
+        promptUpdate()
     }
 
     override fun onLaunchFailed() {
