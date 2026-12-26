@@ -194,6 +194,7 @@
     <string name="badge_disabled">معطّل</string>
     <string name="badge_hidden">مخفي</string>
     <string name="badge_update">تحديث</string>
+    <string name="badge_archived">مؤرشف</string>
     <string name="badge_prerelease">إصدار تجريبي</string>
     <string name="badge_pending_removal">قيد الإزالة</string>
     <string name="install">تثبيت</string>

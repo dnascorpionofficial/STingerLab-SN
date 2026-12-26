@@ -175,6 +175,11 @@
                 android:text="@string/badge_prerelease" />
 
             <TextView
+                android:id="@+id/badge_archived"
+                style="@style/StoreTag.Archived"
+                android:text="@string/badge_archived" />
+
+            <TextView
                 android:id="@+id/category"
                 style="@style/StoreTag.Category" />
 

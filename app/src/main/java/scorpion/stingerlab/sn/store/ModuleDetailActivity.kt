@@ -259,8 +259,11 @@ class ModuleDetailActivity : AppCompatActivity() {
             row(R.string.detail_installed_version, getString(R.string.detail_not_installed))
         }
         if (latest != null) {
-            val tag = if (latest.prerelease) " \u00b7 " + getString(R.string.badge_prerelease) else ""
-            val version = "${latest.version} (${latest.versionCode})$tag"
+            val version = listOfNotNull(
+                "${latest.version} (${latest.versionCode})",
+                getString(R.string.badge_prerelease).takeIf { latest.prerelease },
+                getString(R.string.badge_archived).takeIf { st.archived },
+            ).joinToString(" \u00b7 ")
             val packages = latest.choices
             if (packages.size == 1) {
                 row(R.string.detail_latest_version, version)

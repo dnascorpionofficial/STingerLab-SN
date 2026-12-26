@@ -81,6 +81,11 @@
         <item name="android:textColor">@color/badge_warning_fg</item>
     </style>
 
+    <style name="StoreTag.Archived">
+        <item name="android:backgroundTint">@color/badge_archived_bg</item>
+        <item name="android:textColor">@color/badge_archived_fg</item>
+    </style>
+
     <style name="StoreTag.Category">
         <item name="android:backgroundTint">@color/badge_category_bg</item>
         <item name="android:textColor">@color/badge_category_fg</item>

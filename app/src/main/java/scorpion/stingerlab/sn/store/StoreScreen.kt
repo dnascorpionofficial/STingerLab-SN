@@ -407,6 +407,7 @@ class StoreScreen(
             val size = latest?.size ?: 0L
             b.size.isVisible = size > 0
             if (size > 0) b.size.text = Formatter.formatShortFileSize(activity, size)
+            b.badgeArchived.isVisible = m.archived
             b.category.isVisible = m.category.isNotEmpty()
             b.category.text = m.category
             b.badgeInstalled.isVisible = cur != null && !update

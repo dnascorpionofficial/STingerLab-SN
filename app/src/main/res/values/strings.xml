@@ -206,6 +206,7 @@
     <string name="badge_disabled">Disabled</string>
     <string name="badge_hidden">Hidden</string>
     <string name="badge_update">Update</string>
+    <string name="badge_archived">Archived</string>
     <string name="badge_prerelease">Pre-release</string>
     <string name="badge_pending_removal">Removing</string>
     <string name="install">Install</string>

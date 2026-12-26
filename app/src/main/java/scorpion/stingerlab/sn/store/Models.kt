@@ -66,6 +66,7 @@ data class StoreModule(
     val repoName: String = "",
     val stars: Int = 0,
     val webui: Boolean? = null,
+    val archived: Boolean = false,
 ) {
     val latest: StoreVersion? get() = versions.maxByOrNull { it.versionCode }
 
@@ -98,7 +99,7 @@ data class StoreModule(
         return JSONObject()
             .put("id", id).put("name", name).put("author", author).put("description", description)
             .put("icon", icon).put("homepage", homepage).put("license", license).put("category", category)
-            .put("updateJson", updateJson).put("versions", vs).put("repoName", repoName).put("stars", stars)
+            .put("updateJson", updateJson).put("versions", vs).put("repoName", repoName).put("stars", stars).put("archived", archived)
             .also { o -> webui?.let { o.put("webui", it) } }
     }
 }

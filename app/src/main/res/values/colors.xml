@@ -29,6 +29,8 @@
     <color name="badge_warning_fg">#8A5A00</color>
     <color name="badge_reboot_bg">#228E24AA</color>
     <color name="badge_reboot_fg">#6A1B9A</color>
+    <color name="badge_archived_bg">#22546E7A</color>
+    <color name="badge_archived_fg">#455A64</color>
     <color name="badge_category_bg">#2200897B</color>
     <color name="badge_category_fg">#00695C</color>
     <color name="badge_link_bg">#221E8E3E</color>

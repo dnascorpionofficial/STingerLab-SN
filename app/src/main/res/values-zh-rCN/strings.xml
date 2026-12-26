@@ -194,6 +194,7 @@
     <string name="badge_disabled">已禁用</string>
     <string name="badge_hidden">已隐藏</string>
     <string name="badge_update">更新</string>
+    <string name="badge_archived">已归档</string>
     <string name="badge_prerelease">预发布</string>
     <string name="badge_pending_removal">移除中</string>
     <string name="install">安装</string>

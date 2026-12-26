@@ -78,6 +78,7 @@ object RepoParser {
             repoName = str(o, "repoName").ifEmpty { repoName },
             stars = o.optInt("stars", 0),
             webui = if (o.has("webui")) o.optBoolean("webui") else null,
+            archived = o.optBoolean("archived"),
         )
     }
 
