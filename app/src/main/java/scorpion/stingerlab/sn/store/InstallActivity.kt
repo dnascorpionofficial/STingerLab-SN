@@ -8,6 +8,7 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.text.Spannable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.Formatter
@@ -16,6 +17,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -106,6 +108,7 @@ class InstallActivity : AppCompatActivity() {
     }
     private var saveJob: java.util.concurrent.Future<*>? = null
     private var night = false
+    private var counter: ForegroundColorSpan? = null
     private var statusError = false
     private var following = true
     private var autoScrolling = false
@@ -209,7 +212,7 @@ class InstallActivity : AppCompatActivity() {
         reapplyTheme()
         setupViews()
         binding.title.text = title
-        binding.log.text = log
+        binding.log.setText(log, TextView.BufferType.SPANNABLE)
         binding.btnReboot.isVisible = rebootVisible
         binding.btnInstall.isVisible = installVisible
         binding.btnSchedule.isVisible = installVisible
@@ -725,21 +728,36 @@ class InstallActivity : AppCompatActivity() {
             val end = span.length
             fun color(c: Int) = span.setSpan(ForegroundColorSpan(c), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             fun bold() = span.setSpan(StyleSpan(Typeface.BOLD), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val green = Color.parseColor("#43A047")
+            val red = Color.parseColor("#E53935")
+            fun mark(c: Int) {
+                val old = counter ?: return
+                val text = binding.log.text as Spannable
+                counter = ForegroundColorSpan(c).also { text.setSpan(it, text.getSpanStart(old), text.getSpanEnd(old), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+                text.removeSpan(old)
+            }
             when (style) {
-                LogStyle.NORMAL -> if (ERROR_WORDS.containsMatchIn(line)) color(Color.parseColor("#E53935"))
+                LogStyle.NORMAL -> if (ERROR_WORDS.containsMatchIn(line)) color(red)
                 LogStyle.HEADER -> {
                     color(com.google.android.material.color.MaterialColors.getColor(binding.log, android.R.attr.colorPrimary))
                     bold()
                     span.setSpan(RelativeSizeSpan(1.25f), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    counter = if (line.startsWith("[")) {
+                        ForegroundColorSpan(green).also { span.setSpan(it, 0, line.indexOf(']') + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+                    } else {
+                        null
+                    }
                 }
                 LogStyle.SUBTLE -> color(com.google.android.material.color.MaterialColors.getColor(binding.log, com.google.android.material.R.attr.colorOnSurfaceVariant))
                 LogStyle.SUCCESS -> {
-                    color(Color.parseColor("#43A047"))
+                    color(green)
                     bold()
+                    mark(green)
                 }
                 LogStyle.ERROR -> {
-                    color(Color.parseColor("#E53935"))
+                    color(red)
                     bold()
+                    mark(red)
                 }
             }
             binding.log.append(span)
