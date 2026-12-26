@@ -68,6 +68,7 @@ import scorpion.stingerlab.sn.databinding.SheetBackupBinding
 import scorpion.stingerlab.sn.databinding.SheetPowerBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 import scorpion.stingerlab.sn.databinding.SheetModulesRebootBinding
+import scorpion.stingerlab.sn.store.InstalledModules
 import scorpion.stingerlab.sn.store.LabState
 import scorpion.stingerlab.sn.store.InstallActivity
 import scorpion.stingerlab.sn.store.ZipPickerActivity
@@ -947,6 +948,7 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
             } else {
                 mods.replaceAll { if (it.id in mountDelegated) it.copy(systemMod = true) else it }
             }
+            val present = fs.getFile("/data/adb/modules").list()!!.mapTo(HashSet()) { InstalledModules.key(it) }
             val pinnedIds = stringSet(KEY_PINNED)
             val hiddenIds = stringSet(KEY_HIDDEN)
             val favouriteIds = stringSet(KEY_FAVOURITES)
@@ -959,6 +961,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 favourites = favouriteIds
                 allModules = mods
                 binding.skeleton.isVisible = false
+                (UpdateNotifier.keys() - present).forEach(UpdateNotifier::remove)
+                UpdateNotifier.schedule()
+                notifying = UpdateNotifier.keys()
                 if (marked.retainAll(mods.map { it.id }.toSet())) onMarksChanged()
                 applyFilter()
                 binding.swipeRefresh.isRefreshing = false
