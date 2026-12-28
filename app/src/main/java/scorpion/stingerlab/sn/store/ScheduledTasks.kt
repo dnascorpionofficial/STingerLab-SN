@@ -44,6 +44,7 @@ object ScheduledTasks {
 
     var listener: ((modulesChanged: Boolean) -> Unit)? = null
 
+    const val TRACE = "\u0001"
     val logFile get() = File(stagingRoot, "last.log")
     private val stagingRoot get() = File(app.filesDir, "scheduled")
 

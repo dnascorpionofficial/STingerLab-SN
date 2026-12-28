@@ -16,6 +16,7 @@ import java.util.concurrent.Executors
 import scorpion.stingerlab.sn.MainActivity
 import scorpion.stingerlab.sn.R
 import scorpion.stingerlab.sn.UpdateNotifier
+import java.io.File
 
 class ScheduleService : Service() {
 
@@ -125,8 +126,12 @@ class ScheduleService : Service() {
                 line("")
                 line("# [${i + 1}/${targets.size}]  ${t.name}")
                 val output = ArrayList<String>()
-                val result = Shell.cmd(ModuleInstaller.command(manager, t.zip)).to(output).exec()
+                val command = ModuleInstaller.command(manager, t.zip)
+                fun trace(text: String) = text.lines().forEach { line(ScheduledTasks.TRACE + it) }
+                trace(ModuleInstaller.describe(File(t.zip)) + "\nCommand: $command")
+                val result = Shell.cmd(command).to(output).exec()
                 output.forEach(::line)
+                trace("Exit code: ${result.code}")
                 if (result.isSuccess) {
                     if (t.id.isNotEmpty()) ModuleSource.remember(t.id, t.source)
                     line("\u2713 " + getString(R.string.bulk_result_ok))

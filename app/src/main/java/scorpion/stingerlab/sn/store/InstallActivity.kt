@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.media.MediaScannerConnection
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.Spannable
@@ -31,7 +32,10 @@ import scorpion.stingerlab.sn.App
 import scorpion.stingerlab.sn.FileSystemService
 import scorpion.stingerlab.sn.PREFS_SETTINGS
 import scorpion.stingerlab.sn.R
-import scorpion.stingerlab.sn.copyText
+import scorpion.stingerlab.sn.BuildConfig
+import scorpion.stingerlab.sn.deviceModel
+import scorpion.stingerlab.sn.exportText
+import scorpion.stingerlab.sn.managerVersion
 import scorpion.stingerlab.sn.fitSystemBars
 import scorpion.stingerlab.sn.databinding.ActivityInstallBinding
 import scorpion.stingerlab.sn.isNightMode
@@ -43,6 +47,9 @@ import scorpion.stingerlab.sn.showScheduleDialog
 import java.io.File
 import java.io.IOException
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.TimeUnit
 
@@ -66,6 +73,8 @@ class InstallActivity : AppCompatActivity() {
         private val MODULE_ID = Regex("[A-Za-z0-9._-]{1,128}")
         private val token = java.util.UUID.randomUUID().toString()
         private val ANSI = Regex("\u001B\\[[0-9;]*[A-Za-z]")
+        private val UNSAFE_NAME = Regex("[\\\\/:*?\"<>|\\s]+")
+        private val UNZIP_LINE = Regex("^(Archive: |\\s+(inflating|creating|extracting|linking): )")
         private val ERROR_WORDS = Regex("(?i)\\b(error|failed|failure|abort|cannot|denied)\\b|^!")
 
         fun fromUrl(context: Context, url: String, name: String, sha256: String = "", source: String = "", origin: TaskOrigin = TaskOrigin.STORE): Intent =
@@ -100,7 +109,7 @@ class InstallActivity : AppCompatActivity() {
     private enum class LogStyle { NORMAL, HEADER, SUBTLE, SUCCESS, ERROR }
 
     private lateinit var binding: ActivityInstallBinding
-    private val plainLog = StringBuilder()
+    private val fullLog = StringBuilder()
     private val sink = object : CallbackList<String>() {
         override fun onAddElement(e: String) {
             appendLog(e)
@@ -154,7 +163,7 @@ class InstallActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.fitSystemBars(top = true, bottom = true)
         binding.btnClose.setOnClickListener { finish() }
-        binding.btnCopy.setOnClickListener { copyLog() }
+        binding.btnExport.setOnClickListener { exportLog() }
         binding.btnAbort.setOnClickListener { requestAbort() }
         binding.btnInstall.setOnClickListener { startInstall() }
         binding.btnSchedule.setOnClickListener {
@@ -302,7 +311,7 @@ class InstallActivity : AppCompatActivity() {
                 fail(getString(R.string.install_not_module))
                 return@execute
             }
-            pendingId = props["id"].orEmpty()
+            pendingProps = props
             pendingSource = if (external) "" else intent.getStringExtra(EXTRA_SOURCE).orEmpty()
             pendingOrigin = if (external) TaskOrigin.FILE else TaskOrigin.of(intent.getStringExtra(EXTRA_ORIGIN))
             val modName = props["name"].orEmpty().ifEmpty { name }
@@ -315,7 +324,8 @@ class InstallActivity : AppCompatActivity() {
         }
     }
 
-    private var pendingId = ""
+    private var pendingProps = emptyMap<String, String>()
+    private val pendingId get() = pendingProps["id"].orEmpty()
     private var pendingSource = ""
     private var pendingOrigin: TaskOrigin? = null
     private var saved = ""
@@ -488,6 +498,7 @@ class InstallActivity : AppCompatActivity() {
         App.executor.execute {
             runCatching { ScheduledTasks.logFile.readLines() }.getOrDefault(emptyList()).forEach {
                 when {
+                    it.startsWith(ScheduledTasks.TRACE) -> trace(it.removePrefix(ScheduledTasks.TRACE))
                     it.startsWith("# ") -> appendLog(it.removePrefix("# "), LogStyle.HEADER)
                     it.startsWith("\u2713") -> appendLog(it, LogStyle.SUCCESS)
                     it.startsWith("\u2717") -> appendLog(it, LogStyle.ERROR)
@@ -514,9 +525,8 @@ class InstallActivity : AppCompatActivity() {
             setStatus(getString(R.string.install_running), busy = true)
         }
         val manager = requireManager() ?: return
-        val command = ModuleInstaller.command(manager, zip.absolutePath)
         appendLog("# ${manager.type.label}")
-        val result = Shell.cmd(command).to(sink).exec()
+        val result = execLogged(ModuleInstaller.command(manager, zip.absolutePath), ModuleInstaller.describe(zip, pendingProps))
         cleanup(zip)
         LabState.modulesChanged = true
         runOnUiThread {
@@ -631,7 +641,7 @@ class InstallActivity : AppCompatActivity() {
                 appendLog(meta, LogStyle.SUBTLE)
                 appendLog("")
             }
-            val result = Shell.cmd(ModuleInstaller.command(manager, zip.absolutePath)).to(sink).exec()
+            val result = execLogged(ModuleInstaller.command(manager, zip.absolutePath), ModuleInstaller.describe(zip, props))
             cleanup(zip)
             LabState.modulesChanged = true
             lastCode = result.code
@@ -684,7 +694,7 @@ class InstallActivity : AppCompatActivity() {
             return
         }
         val manager = ModuleInstaller.detect()
-        val result = Shell.cmd(ModuleInstaller.actionCommand(manager, id)).to(sink).exec()
+        val result = execLogged(ModuleInstaller.actionCommand(manager, id))
         runOnUiThread {
             phase = Phase.DONE
             if (result.isSuccess) {
@@ -693,6 +703,18 @@ class InstallActivity : AppCompatActivity() {
                 setStatus(getString(R.string.action_failed, result.code), busy = false, error = true)
             }
         }
+    }
+
+    private fun execLogged(command: String, info: String? = null): Shell.Result {
+        info?.let(::trace)
+        trace("Command: $command")
+        val result = Shell.cmd(command).to(sink).exec()
+        trace("Exit code: ${result.code}")
+        return result
+    }
+
+    private fun trace(text: String) {
+        runOnUiThread { fullLog.appendLine(text) }
     }
 
     private fun fail(message: String) {
@@ -723,7 +745,8 @@ class InstallActivity : AppCompatActivity() {
     private fun appendLog(raw: String, style: LogStyle = LogStyle.NORMAL) {
         val line = ANSI.replace(raw, "")
         runOnUiThread {
-            plainLog.append(line).append('\n')
+            fullLog.appendLine(line)
+            if (UNZIP_LINE.containsMatchIn(line)) return@runOnUiThread
             val span = SpannableString(line + "\n")
             val end = span.length
             fun color(c: Int) = span.setSpan(ForegroundColorSpan(c), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -764,8 +787,21 @@ class InstallActivity : AppCompatActivity() {
         }
     }
 
-    private fun copyLog() {
-        copyText("log", plainLog)
-        showMessage(R.string.log_copied, MessageType.SUCCESS)
+    private fun exportLog() {
+        val title = binding.title.text.toString()
+        val body = "Name: $title\nStatus: ${binding.status.text}\n\n$fullLog"
+        val name = "install-log_${title.replace(UNSAFE_NAME, "-").take(60)}_" +
+            "${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.log"
+        App.executor.execute {
+            val manager = if (Shell.getShell().isRoot) ModuleInstaller.detect() else null
+            val header = "STingerLab-SN ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                "$deviceModel, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
+                manager?.let { "${it.type.label} ${managerVersion(it).orEmpty()}\n" }.orEmpty()
+            val saved = exportText(name, header + body)
+            runOnUiThread {
+                if (saved) showMessage(getString(R.string.log_exported, "${ModuleInstaller.DOWNLOAD_FOLDER}/$name"), MessageType.SUCCESS)
+                else showMessage(R.string.file_save_failed, MessageType.ERROR)
+            }
+        }
     }
 }

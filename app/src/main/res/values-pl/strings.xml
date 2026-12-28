@@ -244,8 +244,8 @@
     <string name="install_copy_failed">Nie udało się odczytać pliku: %s</string>
     <string name="install_confirm_title">Zainstalować %s?</string>
     <string name="install_confirm_message">Wersja %1$s autorstwa %2$s</string>
-    <string name="copy_log">Kopiuj log</string>
-    <string name="log_copied">Skopiowano log</string>
+    <string name="export_log">Eksportuj log</string>
+    <string name="log_exported">Zapisano w %s</string>
     <string name="close">Zamknij</string>
     <string name="detail_changelog">Lista zmian</string>
     <string name="detail_no_changelog">Brak listy zmian</string>

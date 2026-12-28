@@ -1,5 +1,7 @@
 package scorpion.stingerlab.sn
 
+import android.media.MediaScannerConnection
+import java.io.File
 import android.app.Activity
 import android.app.Dialog
 import android.content.ClipData
@@ -36,6 +38,7 @@ import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
+import scorpion.stingerlab.sn.store.ModuleInstaller
 
 internal const val DANGER_RED = 0xFFE53935.toInt()
 
@@ -125,6 +128,15 @@ fun Resources.dp(value: Int): Int = (value * density).toInt()
 
 fun Context.copyText(label: String, text: CharSequence) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+fun Context.exportText(name: String, text: String): Boolean {
+    val temp = File(cacheDir, name).apply { writeText(text) }
+    val target = "${ModuleInstaller.DOWNLOAD_DIR}/$name"
+    val saved = ModuleInstaller.copy(temp.path, target)
+    temp.delete()
+    if (saved) MediaScannerConnection.scanFile(this, arrayOf(target), null, null)
+    return saved
 }
 
 object ShEnv {

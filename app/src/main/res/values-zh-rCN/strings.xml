@@ -244,8 +244,8 @@
     <string name="install_copy_failed">无法读取文件：%s</string>
     <string name="install_confirm_title">安装 %s？</string>
     <string name="install_confirm_message">版本 %1$s，作者 %2$s</string>
-    <string name="copy_log">复制日志</string>
-    <string name="log_copied">日志已复制</string>
+    <string name="export_log">导出日志</string>
+    <string name="log_exported">已保存到 %s</string>
     <string name="close">关闭</string>
     <string name="detail_changelog">更新日志</string>
     <string name="detail_no_changelog">暂无更新日志</string>

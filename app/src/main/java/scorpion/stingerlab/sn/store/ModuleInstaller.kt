@@ -49,20 +49,21 @@ object ModuleInstaller {
         val bin = quote(info.bin)
         val path = quote(zip)
         val install = when (info.type) {
-            Manager.MAGISK -> "$bin --install-module $path"
+            Manager.MAGISK -> "MAGISKTMP=\"\$($bin --path)\" BOOTMODE=true OUTFD=1 ZIPFILE=$path ASH_STANDALONE=1 " +
+                "/data/adb/magisk/busybox sh -c '. /data/adb/magisk/util_functions.sh; install_module; exit 0'"
             Manager.KERNELSU -> "$bin module install $path"
             Manager.APATCH -> "$bin module install $path"
         }
-        return "${ShEnv.EXPORT}; $install"
+        return "${ShEnv.EXPORT}; $install 2>&1"
     }
 
     fun actionCommand(info: ManagerInfo?, id: String): String {
         val dir = modulePath(id)
         if (info != null && info.type != Manager.MAGISK) {
-            return "${ShEnv.EXPORT}; ${quote(info.bin)} module action ${quote(id)}"
+            return "${ShEnv.EXPORT}; ${quote(info.bin)} module action ${quote(id)} 2>&1"
         }
         return "${ShEnv.EXPORT}; cd $dir && if [ -x /data/adb/magisk/busybox ]; then " +
-            "ASH_STANDALONE=1 /data/adb/magisk/busybox sh ./action.sh; else sh ./action.sh; fi"
+            "ASH_STANDALONE=1 /data/adb/magisk/busybox sh ./action.sh; else sh ./action.sh; fi 2>&1"
     }
 
     fun readProps(zip: File): Map<String, String>? = try {
@@ -76,6 +77,11 @@ object ModuleInstaller {
         }
     } catch (e: Exception) {
         null
+    }
+
+    fun describe(zip: File, props: Map<String, String> = readProps(zip).orEmpty()): String {
+        return "ID: ${props["id"].orEmpty()}\nVersion: ${props["version"].orEmpty()} (${props["versioncode"].orEmpty()})\n" +
+            "Zip: ${zip.name} (${zip.length()} bytes)"
     }
 
     fun restore(from: String, sha256: String, to: String): Boolean = withNewRootShell {

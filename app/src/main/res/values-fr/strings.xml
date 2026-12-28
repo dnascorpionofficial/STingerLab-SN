@@ -244,8 +244,8 @@
     <string name="install_copy_failed">Impossible de lire le fichier : %s</string>
     <string name="install_confirm_title">Installer %s ?</string>
     <string name="install_confirm_message">Version %1$s par %2$s</string>
-    <string name="copy_log">Copier le journal</string>
-    <string name="log_copied">Journal copié.</string>
+    <string name="export_log">Exporter le journal</string>
+    <string name="log_exported">Enregistré dans %s</string>
     <string name="close">Fermer</string>
     <string name="detail_changelog">Journal des modifications</string>
     <string name="detail_no_changelog">Aucun journal des modifications disponible.</string>

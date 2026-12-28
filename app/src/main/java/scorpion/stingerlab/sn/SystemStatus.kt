@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
-import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -17,7 +16,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -32,15 +30,6 @@ import scorpion.stingerlab.sn.store.ManagerInfo
 import scorpion.stingerlab.sn.store.ModuleInstaller
 import scorpion.stingerlab.sn.store.RepoStore
 
-private fun Context.exportStatus(report: String): Boolean {
-    val temp = File(cacheDir, "system-status.txt").apply { writeText(report) }
-    val target = "${ModuleInstaller.DOWNLOAD_DIR}/system-status-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.txt"
-    val saved = ModuleInstaller.copy(temp.path, target)
-    temp.delete()
-    if (saved) MediaScannerConnection.scanFile(this, arrayOf(target), null, null)
-    return saved
-}
-
 internal class StatusRow(val label: String, val value: String)
 
 internal class StatusSection(val title: String, val rows: List<StatusRow>, val numbered: Boolean = false)
@@ -52,7 +41,7 @@ private fun row(label: String, count: Int) = row(label, count.takeIf { it > 0 }?
 private fun shellLines(command: String): List<String> =
     Shell.cmd(command).exec().out.map { it.trim() }.filter { it.isNotEmpty() }
 
-private fun managerVersion(info: ManagerInfo): String? {
+internal fun managerVersion(info: ManagerInfo): String? {
     val bin = ModuleInstaller.quote(info.bin)
     if (info.type != Manager.MAGISK) return shellLines("$bin --version").firstOrNull()
     val out = shellLines("$bin -v; $bin -V")
@@ -197,7 +186,7 @@ internal fun AppCompatActivity.showStatus(sections: List<StatusSection>, title: 
     if (title == null) {
         dialog.setPositiveButton(R.string.status_export) { _, _ ->
             lifecycleScope.launch {
-                val saved = withContext(Dispatchers.IO) { exportStatus(statusReport(sections)) }
+                val saved = withContext(Dispatchers.IO) { exportText("system-status-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.txt", statusReport(sections)) }
                 if (saved) showMessage(getString(R.string.status_exported, ModuleInstaller.DOWNLOAD_FOLDER), MessageType.SUCCESS) else showMessage(R.string.file_save_failed, MessageType.ERROR)
             }
         }

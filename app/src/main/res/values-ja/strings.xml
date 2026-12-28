@@ -244,8 +244,8 @@
     <string name="install_copy_failed">ファイルを読み取れませんでした: %s</string>
     <string name="install_confirm_title">%s をインストールしますか？</string>
     <string name="install_confirm_message">バージョン %1$s (作成者: %2$s)</string>
-    <string name="copy_log">ログをコピー</string>
-    <string name="log_copied">ログをコピーしました</string>
+    <string name="export_log">ログをエクスポート</string>
+    <string name="log_exported">%s に保存しました</string>
     <string name="close">閉じる</string>
     <string name="detail_changelog">変更履歴</string>
     <string name="detail_no_changelog">変更履歴はありません</string>

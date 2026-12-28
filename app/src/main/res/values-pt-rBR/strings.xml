@@ -244,8 +244,8 @@
     <string name="install_copy_failed">Não foi possível ler o arquivo: %s</string>
     <string name="install_confirm_title">Instalar %s?</string>
     <string name="install_confirm_message">Versão %1$s por %2$s</string>
-    <string name="copy_log">Copiar log</string>
-    <string name="log_copied">Log copiado</string>
+    <string name="export_log">Exportar log</string>
+    <string name="log_exported">Salvo em %s</string>
     <string name="close">Fechar</string>
     <string name="detail_changelog">Registro de alterações</string>
     <string name="detail_no_changelog">Nenhum registro de alterações disponível</string>

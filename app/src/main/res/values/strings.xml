@@ -258,8 +258,8 @@
     <string name="install_copy_failed">Could not read the file: %s</string>
     <string name="install_confirm_title">Install %s?</string>
     <string name="install_confirm_message">Version %1$s by %2$s</string>
-    <string name="copy_log">Copy log</string>
-    <string name="log_copied">Log copied</string>
+    <string name="export_log">Export log</string>
+    <string name="log_exported">Saved to %s</string>
     <string name="close">Close</string>
     <string name="detail_changelog">Changelog</string>
     <string name="detail_no_changelog">No changelog available</string>

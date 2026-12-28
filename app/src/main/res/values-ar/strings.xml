@@ -244,8 +244,8 @@
     <string name="install_copy_failed">تعذّرت قراءة الملف: %s</string>
     <string name="install_confirm_title">تثبيت %s؟</string>
     <string name="install_confirm_message">الإصدار %1$s من %2$s</string>
-    <string name="copy_log">نسخ السجل</string>
-    <string name="log_copied">تم نسخ السجل</string>
+    <string name="export_log">تصدير السجل</string>
+    <string name="log_exported">تم الحفظ في %s</string>
     <string name="close">إغلاق</string>
     <string name="detail_changelog">سجل التغييرات</string>
     <string name="detail_no_changelog">لا يتوفر سجل تغييرات</string>
