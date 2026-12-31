@@ -694,7 +694,7 @@ class InstallActivity : AppCompatActivity() {
             return
         }
         val manager = ModuleInstaller.detect()
-        val result = execLogged(ModuleInstaller.actionCommand(manager, id))
+        val result = execLogged(ModuleInstaller.actionCommand(manager, id), ModuleInstaller.describeInstalled(id))
         runOnUiThread {
             phase = Phase.DONE
             if (result.isSuccess) {

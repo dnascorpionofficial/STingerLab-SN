@@ -88,9 +88,18 @@ object ModuleInstaller {
     }
 
     fun describe(zip: File, props: Map<String, String> = readProps(zip).orEmpty()): String {
-        return "ID: ${props["id"].orEmpty()}\nVersion: ${props["version"].orEmpty()} (${props["versioncode"].orEmpty()})\n" +
-            "Zip: ${zip.name} (${zip.length()} bytes)"
+        return "${summary(props)}\nzip = ${zip.name} (${zip.length()} bytes)"
     }
+
+    fun describeInstalled(id: String): String {
+        val props = HashMap<String, String>()
+        Shell.cmd("cat ${modulePath(id, "module.prop")}").exec().out.forEach { props.putProp(it) }
+        return summary(props)
+    }
+
+    private fun summary(props: Map<String, String>) =
+        "module id = ${props["id"].orEmpty()}\nmodule name = ${props["name"].orEmpty()}\n" +
+            "version = ${props["version"].orEmpty()}\nversionCode = ${props["versioncode"].orEmpty()}"
 
     fun restore(from: String, sha256: String, to: String): Boolean = withNewRootShell {
         val src = quote(from)
