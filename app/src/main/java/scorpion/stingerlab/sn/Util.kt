@@ -1,7 +1,5 @@
 package scorpion.stingerlab.sn
 
-import android.media.MediaScannerConnection
-import java.io.File
 import android.app.Activity
 import android.app.Dialog
 import android.content.ClipData
@@ -14,6 +12,7 @@ import android.graphics.Bitmap
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
+import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -27,18 +26,19 @@ import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.Shell
-import java.util.Locale
-import java.util.WeakHashMap
 import scorpion.stingerlab.sn.databinding.DialogConfirmBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetActionBinding
 import scorpion.stingerlab.sn.databinding.ItemSheetGroupBinding
 import scorpion.stingerlab.sn.databinding.SheetModuleSettingsBinding
 import scorpion.stingerlab.sn.store.ModuleInstaller
+import java.io.File
+import java.util.Locale
+import java.util.WeakHashMap
 
 internal const val DANGER_RED = 0xFFE53935.toInt()
 
