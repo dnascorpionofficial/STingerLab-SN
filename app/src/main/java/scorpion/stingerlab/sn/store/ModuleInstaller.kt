@@ -67,7 +67,7 @@ object ModuleInstaller {
     }
 
     fun traced(command: String, info: String?, trace: (String) -> Unit, run: () -> Shell.Result): Shell.Result {
-        info?.let(trace)
+        info?.let { trace("$it\n") }
         trace("Command: $command")
         val result = run()
         trace("Exit code: ${result.code}")

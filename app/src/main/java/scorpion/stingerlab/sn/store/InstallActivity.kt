@@ -784,7 +784,7 @@ class InstallActivity : AppCompatActivity() {
 
     private fun exportLog() {
         val title = binding.title.text.toString()
-        val body = "Name: $title\nStatus: ${binding.status.text}\n\n$fullLog"
+        val body = "Status: ${binding.status.text}\n\n$fullLog"
         val kind = if (intent.action != Intent.ACTION_VIEW && intent.hasExtra(EXTRA_ACTION)) "action" else "install"
         val name = "$kind-log_${title.replace(UNSAFE_NAME, "-").take(60)}_" +
             "${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.log"
