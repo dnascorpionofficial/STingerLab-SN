@@ -8,7 +8,7 @@ Um gestor de módulos para Magisk, KernelSU e APatch com um host de [KernelSU We
 
 - **Modules:** todos os módulos instalados numa única lista. Ative, desative, desinstale, fixe, oculte e abra a WebUI.
 - **Store:** navegue pelos repositórios, instale e atualize módulos. Formato dos repositórios: [Formato do ficheiro](REPOSITORY.pt-PT.md#formato-do-ficheiro).
-- **Installer:** instale a partir de um repositório, do armazenamento ou de uma ligação, com registo de instalação em tempo real. Um módulo acabado de instalar ou atualizar é marcado como **Reboot required**, e a sua WebUI e Action ficam bloqueadas até reiniciar (veja [Depois de instalar](REPOSITORY.pt-PT.md#depois-de-instalar)).
+- **Installer:** instale a partir de um repositório, do armazenamento ou de uma ligação, com registo de instalação em tempo real que pode ser exportado como ficheiro `.log` (execuções de Action também). Um módulo acabado de instalar ou atualizar é marcado como **Reboot required**, e a sua WebUI e Action ficam bloqueadas até reiniciar (veja [Depois de instalar](REPOSITORY.pt-PT.md#depois-de-instalar)).
 - **WebUI:** consola por módulo, gestor de ficheiros, editor e recarregamento em tempo real. O host é construído a partir do meu próprio [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
 
 ## Scripts de módulo

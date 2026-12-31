@@ -145,7 +145,7 @@ STingerLab-SN 内置了一个仓库：
 
 1. zip 会带进度地下载到应用缓存，并在提供 `sha256` 时进行校验。
 2. zip 必须包含 `module.prop`，否则安装会停止。
-3. 应用会检测 root 管理器并使用它进行安装：Magisk（`magisk --install-module`）、KernelSU（`ksud module install`）或 APatch（`apd module install`）。会实时显示安装日志。
+3. 应用会检测 root 管理器并使用它进行安装：Magisk（通过 Magisk 的 BusyBox 运行其 `install_module` 函数）、KernelSU（`ksud module install`）或 APatch（`apd module install`）。会实时显示安装日志，**导出日志** 会将其保存到 `Download/STingerLab-SN`。
 4. 也可以通过 Modules 标签页的安装按钮从存储空间安装 zip，或用本应用打开 `.zip` 文件进行安装（会先要求确认）。
 
 ### 安装之后

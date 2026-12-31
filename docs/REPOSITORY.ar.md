@@ -145,7 +145,7 @@ REPOSITORY: [English](REPOSITORY.md) | **العربية** | [Français](REPOSITO
 
 1. يُنزَّل ملف zip إلى ذاكرة التخزين المؤقت للتطبيق مع عرض التقدم، ويُفحص مقابل `sha256` إن وُجد.
 2. يجب أن يحتوي zip على `module.prop` وإلا توقف التثبيت.
-3. يكتشف التطبيق مدير الروت ويثبّت به: Magisk (`magisk --install-module`) أو KernelSU (`ksud module install`) أو APatch (`apd module install`). يُعرض سجل التثبيت المباشر.
+3. يكتشف التطبيق مدير الروت ويثبّت به: Magisk (دالة `install_module` الخاصة به، وتُشغَّل عبر BusyBox الخاص بـ Magisk) أو KernelSU (`ksud module install`) أو APatch (`apd module install`). يُعرض سجل التثبيت المباشر، ويحفظه **تصدير السجل** في `Download/STingerLab-SN`.
 4. يمكن أيضًا تثبيت ملف zip من التخزين بزر التثبيت في تبويب Modules، أو بفتح ملف `.zip` بالتطبيق (يطلب التأكيد أولًا).
 
 ### بعد التثبيت

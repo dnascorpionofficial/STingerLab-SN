@@ -145,7 +145,7 @@ Strona szczegółów pokazuje wersję zainstalowaną i najnowszą oraz oferuje *
 
 1. Plik zip jest pobierany do pamięci podręcznej aplikacji, z postępem, i sprawdzany względem `sha256`, jeśli podano.
 2. Plik zip musi zawierać `module.prop`, w przeciwnym razie instalacja zostaje przerwana.
-3. Aplikacja wykrywa menedżera roota i instaluje za jego pomocą: Magisk (`magisk --install-module`), KernelSU (`ksud module install`) lub APatch (`apd module install`). Wyświetlany jest dziennik instalacji na żywo.
+3. Aplikacja wykrywa menedżera roota i instaluje za jego pomocą: Magisk (jego funkcja `install_module` uruchamiana przez BusyBox Magiska), KernelSU (`ksud module install`) lub APatch (`apd module install`). Wyświetlany jest dziennik instalacji na żywo, a **Eksportuj log** zapisuje go w `Download/STingerLab-SN`.
 4. Plik zip można też zainstalować z pamięci urządzenia przyciskiem instalacji na karcie Modules lub otwierając plik `.zip` w aplikacji (najpierw prosi o potwierdzenie).
 
 ### Po instalacji

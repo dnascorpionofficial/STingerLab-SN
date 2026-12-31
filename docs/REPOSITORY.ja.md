@@ -145,7 +145,7 @@ GitHub のリンクに `modules.json` がない場合、アプリはリポジト
 
 1. zip はアプリのキャッシュに進捗付きでダウンロードされ、`sha256` があればそれと照合されます。
 2. zip には `module.prop` が含まれている必要があり、ない場合はインストールが停止します。
-3. アプリは root マネージャーを検出し、それを使ってインストールします: Magisk（`magisk --install-module`）、KernelSU（`ksud module install`）、APatch（`apd module install`）。インストールログがリアルタイムで表示されます。
+3. アプリは root マネージャーを検出し、それを使ってインストールします: Magisk（Magisk の BusyBox で実行する `install_module` 関数）、KernelSU（`ksud module install`）、APatch（`apd module install`）。インストールログがリアルタイムで表示され、**ログをエクスポート** で `Download/STingerLab-SN` に保存できます。
 4. zip は、Modules タブのインストールボタンからストレージ経由で、または `.zip` ファイルをアプリで開いてインストールすることもできます（先に確認が表示されます）。
 
 ### インストール後
