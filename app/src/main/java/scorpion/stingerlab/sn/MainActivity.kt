@@ -99,6 +99,10 @@ import java.util.Date
 import java.util.Locale
 
 private val MOUNT_DIRS = setOf("system", "vendor", "product", "system_ext", "odm")
+private val DATE_FILES = listOf(
+    "webroot/index.html", "sepolicy.rule", "service.sh", "post-fs-data.sh", "post-mount.sh",
+    "action.sh", "uninstall.sh", "system.prop", "boot-completed.sh", "module.prop"
+)
 private val SCRIPT_FILES = setOf("service.sh", "post-fs-data.sh", "boot-completed.sh")
 internal const val KEY_OPT_BANNERS = "opt_banners"
 internal const val DEFAULT_OPT_BANNERS = true
@@ -933,11 +937,9 @@ class MainActivity : AppCompatActivity(), FileSystemService.Listener {
                 val ownIcon = if (showIcons) ownIconBytes(fs, f.path, iconRaw) else null
                 val banner = if (showBanners) loadBanner(ownBanner, id) else null
                 val icon = if (showIcons) loadIcon(ownIcon, id) else null
-                val modified = try {
-                    fs.getFile(if (hasWebUI) "${f.path}/webroot/index.html" else "${f.path}/module.prop").lastModified()
-                } catch (e: Exception) {
-                    0L
-                }
+                val modified = DATE_FILES.firstNotNullOfOrNull { file ->
+                    runCatching { fs.getFile(f, file).lastModified() }.getOrNull()?.takeIf { it > 0 }
+                } ?: 0L
                 val size = sizes[id]?.let { formatSize(it) } ?: ""
                 val date = if (modified > 0) {
                     SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(modified))
