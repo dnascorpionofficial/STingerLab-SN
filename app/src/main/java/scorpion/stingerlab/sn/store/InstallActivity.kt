@@ -705,13 +705,8 @@ class InstallActivity : AppCompatActivity() {
         }
     }
 
-    private fun execLogged(command: String, info: String? = null): Shell.Result {
-        info?.let(::trace)
-        trace("Command: $command")
-        val result = Shell.cmd(command).to(sink).exec()
-        trace("Exit code: ${result.code}")
-        return result
-    }
+    private fun execLogged(command: String, info: String? = null): Shell.Result =
+        ModuleInstaller.traced(command, info, ::trace) { Shell.cmd(command).to(sink).exec() }
 
     private fun trace(text: String) {
         runOnUiThread { fullLog.appendLine(text) }
@@ -790,7 +785,8 @@ class InstallActivity : AppCompatActivity() {
     private fun exportLog() {
         val title = binding.title.text.toString()
         val body = "Name: $title\nStatus: ${binding.status.text}\n\n$fullLog"
-        val name = "install-log_${title.replace(UNSAFE_NAME, "-").take(60)}_" +
+        val kind = if (intent.action != Intent.ACTION_VIEW && intent.hasExtra(EXTRA_ACTION)) "action" else "install"
+        val name = "$kind-log_${title.replace(UNSAFE_NAME, "-").take(60)}_" +
             "${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ENGLISH).format(Date())}.log"
         App.executor.execute {
             val manager = if (Shell.getShell().isRoot) ModuleInstaller.detect() else null

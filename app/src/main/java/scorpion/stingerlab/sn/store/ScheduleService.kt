@@ -128,10 +128,9 @@ class ScheduleService : Service() {
                 val output = ArrayList<String>()
                 val command = ModuleInstaller.command(manager, t.zip)
                 fun trace(text: String) = text.lines().forEach { line(ScheduledTasks.TRACE + it) }
-                trace(ModuleInstaller.describe(File(t.zip)) + "\nCommand: $command")
-                val result = Shell.cmd(command).to(output).exec()
-                output.forEach(::line)
-                trace("Exit code: ${result.code}")
+                val result = ModuleInstaller.traced(command, ModuleInstaller.describe(File(t.zip)), ::trace) {
+                    Shell.cmd(command).to(output).exec().also { output.forEach(::line) }
+                }
                 if (result.isSuccess) {
                     if (t.id.isNotEmpty()) ModuleSource.remember(t.id, t.source)
                     line("\u2713 " + getString(R.string.bulk_result_ok))

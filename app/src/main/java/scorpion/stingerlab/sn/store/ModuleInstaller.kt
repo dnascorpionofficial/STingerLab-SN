@@ -66,6 +66,14 @@ object ModuleInstaller {
             "ASH_STANDALONE=1 /data/adb/magisk/busybox sh ./action.sh; else sh ./action.sh; fi 2>&1"
     }
 
+    fun traced(command: String, info: String?, trace: (String) -> Unit, run: () -> Shell.Result): Shell.Result {
+        info?.let(trace)
+        trace("Command: $command")
+        val result = run()
+        trace("Exit code: ${result.code}")
+        return result
+    }
+
     fun readProps(zip: File): Map<String, String>? = try {
         ZipFile(zip).use { z ->
             val entry = z.getEntry("module.prop") ?: return@use null
