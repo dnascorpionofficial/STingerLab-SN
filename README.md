@@ -8,7 +8,7 @@ A module manager for Magisk, KernelSU and APatch with a built-in [KernelSU WebUI
 
 - **Modules:** all installed modules in one list. Enable, disable, uninstall, pin, hide, and open the WebUI.
 - **Store:** browse repositories, install and update modules. Repository format: [File format](docs/REPOSITORY.md#file-format).
-- **Installer:** install from a repository, from storage or from a link, with a live install log. A freshly installed or updated module is marked **Reboot required** and its WebUI and Action stay blocked until you reboot (see [After installing](docs/REPOSITORY.md#after-installing)).
+- **Installer:** install from a repository, from storage or from a link, with a live install log that you can export as a `.log` file (Action runs too). A freshly installed or updated module is marked **Reboot required** and its WebUI and Action stay blocked until you reboot (see [After installing](docs/REPOSITORY.md#after-installing)).
 - **WebUI:** per-module console, file browser, editor and live reload. The host is built from my own [KsuWebUI-SN](https://github.com/dnascorpionofficial/KsuWebUI-SN).
 
 ## Module scripts
